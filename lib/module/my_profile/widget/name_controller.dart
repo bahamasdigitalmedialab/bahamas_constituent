@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+class NameContainer extends StatelessWidget {
+  const NameContainer({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 190,
+      decoration: BoxDecoration(
+        color: const Color(0XFFE5F1F3),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.vertical,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Full Name', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
+                  Text(
+                    'Cameron Williamson',
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      fontFamily: GoogleFonts.montserrat().fontFamily
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Email', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
+                  Text(
+                    'estherhoward@gmail.com',
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                        fontFamily: GoogleFonts.montserrat().fontFamily
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Gender', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
+                  Text(
+                    'Male',
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                        fontFamily: GoogleFonts.montserrat().fontFamily
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Date of Birth', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
+                  Text(
+                    '26 sep 2001',
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                        fontFamily: GoogleFonts.montserrat().fontFamily
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Interests', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
+                  Text(
+                    'HealthCare, Education',
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                        fontFamily: GoogleFonts.montserrat().fontFamily
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
