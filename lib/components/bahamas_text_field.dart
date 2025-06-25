@@ -1,23 +1,25 @@
-import 'package:bahamas_constituent/components/bahamas_text_widget.dart';
+import 'dart:developer';
 import 'package:bahamas_constituent/components/sizes_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import '../small-widgets/app_colors.dart';
+import 'bahamas_text_widget.dart';
 
 class NoLeadingSpaceFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    // Prevent leading spaces
     if (newValue.text.startsWith(' ')) {
       return oldValue;
     }
     return newValue;
   }
 }
+
 class BahamasTextFormField extends StatelessWidget {
   final Color? cursorColor;
   final Color? enabledBorderColor;
@@ -43,7 +45,6 @@ class BahamasTextFormField extends StatelessWidget {
   final Widget? prefixIcon;
   final bool? enabled;
   final int? maxLines;
-
   // final Key? textFieldKey;
   final FocusNode? focusNode;
   final Function()? onVisibilityIconTap;
@@ -51,6 +52,7 @@ class BahamasTextFormField extends StatelessWidget {
   final TextAlign textAlign;
   final double? radiusTop;
   final double? radiusBottom;
+  final bool isValidator;
   final String? label;
   final TextEditingController? controller;
   final EdgeInsetsGeometry? contentPadding;
@@ -63,6 +65,7 @@ class BahamasTextFormField extends StatelessWidget {
     this.keyboardType,
     this.focusNode,
     this.ontap,
+    this.isValidator =true,
     this.readOnly,
     this.obscureText = false,
     this.showBorder = true,
@@ -92,6 +95,7 @@ class BahamasTextFormField extends StatelessWidget {
     this.radiusBottom = 8,
     this.controller,
   });
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -153,16 +157,15 @@ class BahamasTextFormField extends StatelessWidget {
                 cursorColor: cursorColor,
                 keyboardType: keyboardType,
                 obscureText: obscureText,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'This field cannot be empty';
-                  }
+                validator:isValidator ? (value) {
                   if (validator != null) {
                     return validator!(value);
                   }
-
+                  if (value == null || value.trim().isEmpty) {
+                    return 'This field cannot be empty';
+                  }
                   return null;
-                },
+                }: null,
 
                 enabled: enabled,
                 maxLines: maxLines,
@@ -183,18 +186,20 @@ class BahamasTextFormField extends StatelessWidget {
                   fillColor: fillColor,
                   errorMaxLines: 3,
                   hintText: hintText,
+
                   hintStyle: GoogleFonts.montserrat(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
+
                       color: AppColors.placeholder),
                   suffixIcon: isPassword
                       ? InkWell(
-                          onTap: onVisibilityIconTap,
-                          child: obscureText
-                              ? Icon(Icons.visibility_off_outlined,
-                                  color: AppColors.black)
-                              : Icon(Icons.visibility_outlined,
-                                  color: AppColors.black))
+                      onTap: onVisibilityIconTap,
+                      child: obscureText
+                          ? Icon(Icons.visibility_off_outlined,
+                          color: AppColors.black)
+                          : Icon(Icons.visibility_outlined,
+                          color: AppColors.black))
                       : suffixIcon,
                   prefixIcon: prefixIcon,
                   prefixText: prefixText,

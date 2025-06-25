@@ -1,63 +1,71 @@
 import 'package:bahamas_constituent/small-widgets/app_colors.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
+import 'package:bahamas_constituent/utils/app_providers.dart';
+import 'package:bahamas_constituent/utils/routes/navigator_service.dart';
+import 'package:bahamas_constituent/utils/routes/route_manager.dart';
+import 'package:bahamas_constituent/utils/routes/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'core/routes/route_manager.dart';
-import 'core/routes/routes.dart';
-import 'core/navigator_service/navigator_service.dart';
-import 'module/authentication/provider/authentication_provider.dart';
-import 'module/change_password/provider/change_password_provider.dart';
-import 'module/home/provider/dashboard_provider.dart';
-import 'module/massage/provider/massage_provider.dart';
-import 'module/mp_team/provider/mp_team_provider.dart';
-import 'module/my_profile/provider/my_profile_provider.dart';
-import 'module/onBoarding/provider/on_boarding_provider.dart';
-import 'module/polls_and_surveys/provider/polls_provider.dart';
-import 'module/splash/provider/splash_provider.dart';
 
+import 'data/services/storage/shared_prefrence.dart';
+SpUtil? sp;
+void lockOrientation() {
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    // DeviceOrientation.portraitDown,
+  ]);
+}
+void systemUI() {
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarBrightness: Brightness.dark,
+      statusBarColor: AppColors.white,
+      systemNavigationBarColor: AppColors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: Brightness.dark,
+    ),
+  );
+}
+Future<void> initStartUpServices() async {
+  lockOrientation();
+}
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  lockOrientation();
+  sp = await SpUtil.getInstance();
 
   runApp(BahamasConstituent());
 }
 
-class BahamasConstituent extends StatefulWidget {
+class BahamasConstituent extends StatelessWidget {
   const BahamasConstituent({super.key});
 
   @override
-  State<BahamasConstituent> createState() => _BahamasConnectState();
-}
-
-class _BahamasConnectState extends State<BahamasConstituent> {
-  @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (context) => SplashProvider()),
-        ChangeNotifierProvider(create: (context) => OnBoardingProvider()),
-        ChangeNotifierProvider(create: (context) => AuthenticationProvider()),
-         ChangeNotifierProvider(create: (context) => DashboardProvider()),
-         ChangeNotifierProvider(create: (context) => MpTeamProvider()),
-         ChangeNotifierProvider(create: (context) => GroupListProvider()),
-        ChangeNotifierProvider(create: (context) => PollsSurveysProvider()),
-         ChangeNotifierProvider(create: (context) => MyProfileProvider()),
-         ChangeNotifierProvider(create: (context) => ChangePasswordProvider()),
-      ],
-      child: MaterialApp(
+      providers: AppProvider.appProviders,
+      child: ScreenUtilInit(
+        designSize: const Size(390, 846),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        useInheritedMediaQuery: true,
+        child: MaterialApp(
           title: 'Bahamas Connect',
           debugShowCheckedModeBanner: false,
           navigatorKey: NavigatorService.navigatorKey,
           initialRoute: AppRoutes.splash,
-          routes: RouteManager.routes,
+          // routes: RouteManager.getroutes(RouteSettings("/")),
+          onGenerateRoute: (settings) {
+            final routes = RouteManager.getRoutes(settings) ;
+            final WidgetBuilder? builder = routes[settings.name] ;
+            return MaterialPageRoute(builder: builder!, settings: settings );
+          },
           theme: ThemeData(
             scaffoldBackgroundColor: AppColors.white,
             useMaterial3: true,
-          )
+          ),
+        ),
       ),
     );
   }

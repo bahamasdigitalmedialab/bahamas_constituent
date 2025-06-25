@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../core/navigator_service/navigator_service.dart';
+import '../utils/routes/navigator_service.dart';
+
 
 const double hBox = 5.0;
 const double hBox1 = 10.0;
@@ -33,7 +34,6 @@ const SizedBox wSizedBox2 = SizedBox(width: wBox2);
 const SizedBox wSizedBox3 = SizedBox(width: wBox3);
 const SizedBox wSizedBox4 = SizedBox(width: wBox4);
 const SizedBox wSizedBox5 = SizedBox(width: wBox5);
-
 double h = 400;
 double w =
     MediaQuery.of(NavigatorService.navigatorKey.currentContext!).size.width;

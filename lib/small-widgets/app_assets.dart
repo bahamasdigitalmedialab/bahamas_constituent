@@ -3,6 +3,8 @@ class AppAssets {
 
   //ICONS
   static const String logoWhite = 'assets/icons/logo-white.png';
+  static const String iconLocation = 'assets/icons/icon_location.png';
+  static const String iconTemple = 'assets/icons/icon_temple.png';
   static const String userIcon = 'assets/icons/user-icon.png';
   static const String mailIcon = 'assets/icons/mail-icon.png';
   static const String lockIcon = 'assets/icons/lock-icon.png';
@@ -28,6 +30,8 @@ class AppAssets {
   static const String fileIcon = 'assets/icons/file.png';
   static const String gpsIcon = 'assets/icons/gps.png';
   static const String liveDotIcon = 'assets/icons/live.png';
+  static const String iconRightBg = 'assets/icons/icon_rignt_bg.png';
+
 
   // IMAGES
   static const String onBoarding1 = 'assets/images/onBoarding1.png';
@@ -41,6 +45,7 @@ class AppAssets {
   static const String blockIcon= 'assets/images/blockIcon.png';
   static const String filter= 'assets/images/filter.png';
   static const String deleteIcon= 'assets/images/deleteIcon.png';
+  static const String iconReply= 'assets/images/reply-line.png';
   static const String cross= 'assets/images/cross.png';
   static const String pushPin= 'assets/images/pushPin.png';
   static const String tropy= 'assets/images/trophy-line.png';
