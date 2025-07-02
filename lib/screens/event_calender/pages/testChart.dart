@@ -15,6 +15,8 @@ class MoveTrackerWidget extends StatelessWidget {
     ChartData('18:00', 1100),
   ];
 
+  MoveTrackerWidget({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Padding(

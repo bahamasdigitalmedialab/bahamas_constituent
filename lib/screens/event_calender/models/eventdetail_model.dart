@@ -4,23 +4,25 @@ class EventDetails {
   List<String>? image;
   String? description;
   String? constituencyId;
-  dynamic category;
+  CategoryDetail? category;
   String? venue;
   double? latitude;
   double? longitude;
   String? status;
   String? createdBy;
   String? time;
+  String? endTime;
   bool? isFeedback;
   bool? isRsvp;
   dynamic isLive;
   bool? isActive;
   bool? isDelete;
-  String? sId;
+  dynamic sId;
   String? date;
   String? createdAt;
   String? updatedAt;
   int? iV;
+  dynamic totalAttendees;
 
   EventDetails(
       {this.venueLocation,
@@ -35,6 +37,7 @@ class EventDetails {
         this.status,
         this.createdBy,
         this.time,
+        this.endTime,
         this.isFeedback,
         this.isRsvp,
         this.isLive,
@@ -44,23 +47,29 @@ class EventDetails {
         this.date,
         this.createdAt,
         this.updatedAt,
-        this.iV});
+        this.iV,
+        this.totalAttendees,
+
+      });
 
   EventDetails.fromJson(Map<String, dynamic> json) {
     venueLocation = json['venue_location'] != null
-        ? new VenueLocation.fromJson(json['venue_location'])
+        ? VenueLocation.fromJson(json['venue_location'])
         : null;
     title = json['title'];
     image = json['image'].cast<String>();
     description = json['description'];
     constituencyId = json['constituency_id'];
-    category = json['category'];
+    category = json['category'] != null
+        ? CategoryDetail.fromJson(json['category'])
+        : null;
     venue = json['venue'];
     latitude = json['latitude'];
     longitude = json['longitude'];
     status = json['status'];
     createdBy = json['created_by'];
     time = json['time'];
+    endTime = json['end_Time'];
     isFeedback = json['is_feedback'];
     isRsvp = json['is_rsvp'];
     isLive = json['is_live'];
@@ -71,38 +80,60 @@ class EventDetails {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     iV = json['__v'];
+    totalAttendees = json['total_attendees'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.venueLocation != null) {
-      data['venue_location'] = this.venueLocation!.toJson();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (venueLocation != null) {
+      data['venue_location'] = venueLocation!.toJson();
     }
-    data['title'] = this.title;
-    data['image'] = this.image;
-    data['description'] = this.description;
-    data['constituency_id'] = this.constituencyId;
-    data['category'] = this.category;
-    data['venue'] = this.venue;
-    data['latitude'] = this.latitude;
-    data['longitude'] = this.longitude;
-    data['status'] = this.status;
-    data['created_by'] = this.createdBy;
-    data['time'] = this.time;
-    data['is_feedback'] = this.isFeedback;
-    data['is_rsvp'] = this.isRsvp;
-    data['is_live'] = this.isLive;
-    data['is_active'] = this.isActive;
-    data['is_delete'] = this.isDelete;
-    data['_id'] = this.sId;
-    data['date'] = this.date;
-    data['created_at'] = this.createdAt;
-    data['updated_at'] = this.updatedAt;
-    data['__v'] = this.iV;
+    data['title'] = title;
+    data['image'] = image;
+    data['description'] = description;
+    data['constituency_id'] = constituencyId;
+    if (category != null) {
+      data['category'] = category!.toJson();
+    }
+    data['venue'] = venue;
+    data['latitude'] = latitude;
+    data['longitude'] = longitude;
+    data['status'] = status;
+    data['created_by'] = createdBy;
+    data['time'] = time;
+    data['end_Time'] = endTime;
+    data['is_feedback'] = isFeedback;
+    data['is_rsvp'] = isRsvp;
+    data['is_live'] = isLive;
+    data['is_active'] = isActive;
+    data['is_delete'] = isDelete;
+    data['_id'] = sId;
+    data['date'] = date;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
+    data['__v'] = iV;
+    data['total_attendees'] = totalAttendees;
     return data;
   }
 }
+class CategoryDetail {
+  String? name;
+  String? sId;
 
+  CategoryDetail({this.name, this.sId});
+
+  CategoryDetail.fromJson(Map<String, dynamic> json) {
+    name = json['name'];
+    sId = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['name'] = name;
+    data['_id'] = sId;
+    return data;
+  }
+}
 class VenueLocation {
   String? type;
   List<double>? coordinates;
@@ -115,9 +146,9 @@ class VenueLocation {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['type'] = this.type;
-    data['coordinates'] = this.coordinates;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['type'] = type;
+    data['coordinates'] = coordinates;
     return data;
   }
 }
@@ -150,15 +181,15 @@ class FeedbackSummary {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['question_id'] = this.questionId;
-    data['question'] = this.question;
-    data['type'] = this.type;
-    if (this.percentages != null) {
-      data['percentages'] = this.percentages!;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['question_id'] = questionId;
+    data['question'] = question;
+    data['type'] = type;
+    if (percentages != null) {
+      data['percentages'] = percentages!;
     }
-    if (this.responses != null) {
-      data['responses'] = this.responses!.map((v) => v.toJson()).toList();
+    if (responses != null) {
+      data['responses'] = responses!.map((v) => v.toJson()).toList();
     }
     return data;
   }

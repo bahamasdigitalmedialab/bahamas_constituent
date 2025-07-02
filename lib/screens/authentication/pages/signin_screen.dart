@@ -179,7 +179,6 @@ class _SigninScreenState extends State<SigninScreen> {
                       onTap: () {
                         if(signinFormKey.currentState?.validate() ?? false){
                           loginProvider.login(context);
-
                         }
                       },
                       buttonText: "Log In",
@@ -191,15 +190,15 @@ class _SigninScreenState extends State<SigninScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        hSizedBox2,
-                        Center(
-                          child: InkWell(
-                            child: BahamasTextWidget(
-                              text: "Continue as Guest",
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
+                        // hSizedBox2,
+                        // Center(
+                        //   child: InkWell(
+                        //     child: BahamasTextWidget(
+                        //       text: "Continue as Guest",
+                        //       decoration: TextDecoration.underline,
+                        //     ),
+                        //   ),
+                        // ),
                         hSizedBox2,
                         Center(
                           child: RichText(

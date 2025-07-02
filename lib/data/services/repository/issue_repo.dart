@@ -1,7 +1,5 @@
 import 'package:bahamas_constituent/utils/app_imports.dart';
 
-import '../../../main.dart';
-import '../storage/local_config.dart';
 
 
 class IssueRepo {
@@ -21,7 +19,7 @@ class IssueRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
   Future<ResponseHelper?> fetchIssueDetail(String issueId) async {
@@ -38,7 +36,7 @@ final url = BhamasaApiConstant.fetchIssueDetailApi + issueId;
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
   Future<ResponseHelper?> createIssue(dynamic data) async {
@@ -55,7 +53,7 @@ final url = BhamasaApiConstant.createNewIssue;
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
 }

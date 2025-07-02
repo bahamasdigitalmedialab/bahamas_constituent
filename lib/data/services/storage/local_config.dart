@@ -27,6 +27,9 @@ class LocalConfig {
   static const uploadGovernmentID = 'uploadGovernmentID';
   static const uploadedImage = 'uploadImage';
   static const selectConstituency = 'selectConstituency';
+  static const selectCountry = 'selectCountry';
+  static const selectState = 'selectState';
+  // static const select = 'selectConstituency';
   static const token = 'token';
   static const mpId = 'mpId';
   static const rememberEmail = 'rememberEmail';

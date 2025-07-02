@@ -19,13 +19,55 @@ class AppRoutes {
   static const submissionConfirmationScreen = "/submissionConfirmationScreen";
 
 
+
+
+  /// Resource Center
+  static const resourceCategoryList = "/resourceCategoryList";
+  static const resourcesList = "/resourcesList";
+
+  /// Faq's
+  static const faqQuestionsScreen = "/faqQuestionsScreen";
+
+
+
+  /// Notification
+  static const notification = "/notification";
+  /// Polls and survey
+  static const ownPollsScreen = "/ownPollsScreen";
+  static const addNewPollScreen = "/addNewPollScreen";
+  static const addNewSurveyScreen = "/addNewSurveyScreen";
+  static const editSurveysScreen = "/editSurveysScreen";
+  static const pollsAndSurveysScreen = "/pollsAndSurveysScreen";
+  static const createSurveyScreen = "/createSurveyScreen";
+  static const pollsQuestionScreen = "/pollsQuestionScreen";
+  static const surveyQuestionScreen = "/surveyQuestionScreen";
+  static const createPollsScreen = "/createPollsScreen";
+  static const pollsDownloadScreen = "/pollsDownloadScreen";
+  static const surveyDownloadScreen = "/surveyDownloadScreen";
+
   /// Calender Event
-  static const liveEventDetails = "/liveEventDetails";
+  static const liveEventDetailScreen = "/liveEventDetailScreen";
+  // static const liveEventDetails = "/liveEventDetails";
+  static const rsvpSubmitScreen = "/rsvpSubmitScreen";
   static const createNewEventScreen = "/createNewEventScreen";
   static const completedEventDetails = "/completedEventDetails";
-  static const reviewPage = "/reviewPage";
+  static const reviewScreen = "/reviewScreen";
+  static const rateScreen = "/rateScreen";
 
 
+  /// Location and Map Picker
+  static const mapPickerScreen = "/mapPickerScreen";
+  // static const reviewPage = "/reviewPage";
+
+
+  ///Profile
+  static const myProfile = "/myProfile";
+  static const editProfile = "/editProfile";
+
+
+  /// policy
+  static const policyListScreen = "/policyListScreen";
+  static const policyDetailScreen = "/policyDetailScreen";
   /// Term And Policy
   static const termsAndPoliciesScreen = "/termsAndPoliciesScreen";
   static const aboutUsScreen = "/aboutUsScreen";

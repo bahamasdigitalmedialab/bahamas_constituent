@@ -14,19 +14,19 @@ class EventDetailModel {
     status = json['status'];
     statusText = json['statusText'];
     message = json['message'];
-    data = json['data'] != null ? new Data.fromJson(json['data']) : null;
+    data = json['data'] != null ? Data.fromJson(json['data']) : null;
     exeTime = json['exeTime'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['status'] = this.status;
-    data['statusText'] = this.statusText;
-    data['message'] = this.message;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['status'] = status;
+    data['statusText'] = statusText;
+    data['message'] = message;
     if (this.data != null) {
       data['data'] = this.data!.toJson();
     }
-    data['exeTime'] = this.exeTime;
+    data['exeTime'] = exeTime;
     return data;
   }
 }
@@ -38,23 +38,23 @@ class Data {
   Data({this.event, this.feedbackSummary});
 
   Data.fromJson(Map<String, dynamic> json) {
-    event = json['event'] != null ? new EventDetails.fromJson(json['event']) : null;
+    event = json['event'] != null ? EventDetails.fromJson(json['event']) : null;
     if (json['feedback_summary'] != null) {
       feedbackSummary = <FeedbackSummary>[];
       json['feedback_summary'].forEach((v) {
-        feedbackSummary!.add(new FeedbackSummary.fromJson(v));
+        feedbackSummary!.add(FeedbackSummary.fromJson(v));
       });
     }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.event != null) {
-      data['event'] = this.event!.toJson();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (event != null) {
+      data['event'] = event!.toJson();
     }
-    if (this.feedbackSummary != null) {
+    if (feedbackSummary != null) {
       data['feedback_summary'] =
-          this.feedbackSummary!.map((v) => v.toJson()).toList();
+          feedbackSummary!.map((v) => v.toJson()).toList();
     }
     return data;
   }

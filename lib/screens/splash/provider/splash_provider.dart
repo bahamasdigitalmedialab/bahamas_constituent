@@ -1,9 +1,6 @@
 import 'dart:developer';
 import 'package:bahamas_constituent/screens/my_profile/provider/my_profile_provider.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../../data/services/storage/local_config.dart';
-import '../../../main.dart';
 
 class SplashProvider extends ChangeNotifier {
   Future<void> navigateToMainScreen(BuildContext context) async {
@@ -22,13 +19,10 @@ class SplashProvider extends ChangeNotifier {
             AppRoutes.signin,
                 (route) => false,
           );}else {
-          // myProfileProvider.validateJWT();
-            Navigator.pushNamedAndRemoveUntil(
-              NavigatorService.navigatorKey.currentContext!,
-              // navKey.currentContext!,
-            AppRoutes.dashboard,
-                (route) => false,
-          );
+          myProfileProvider.validateJWT();
+
+
+
         }
 //         final bool isValidated =  await profileProvider.validateJWT();
 //         log("splash provider token avaiable ==> $token");

@@ -4,10 +4,8 @@ import 'dart:developer';
 import 'package:bahamas_constituent/screens/access_forums/provider/thread_provider.dart';
 import 'package:bahamas_constituent/screens/health/pages/typeMassage.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../../components/bahamas_text_field.dart';
 import '../../../utils/app_imports.dart';
 import '../../access_forums/provider/access_forums_provider.dart';
-import '../widget/health_widgets.dart';
 
 class ReplyScreen extends StatefulWidget {
   final String pageTitle;
@@ -93,7 +91,7 @@ provider.fetchThreadDetail(widget.threadID);
 
   @override
   Widget build(BuildContext context) {
-    final  userId = sp?.getString(LocalConfig.mpId);
+    final  userId = sp?.getString(LocalConfig.userId);
     log("this is userId $userId");
     final threadProvider =
     Provider.of<ThreadProvider>(context, listen: false);
@@ -105,10 +103,9 @@ provider.fetchThreadDetail(widget.threadID);
         child: Consumer2<AccessForumsProvider, ThreadProvider>(
           builder: (BuildContext context, controller,threadProvider, Widget? child) {
             final commentKey = GlobalKey<FormState>();
-
             return threadProvider.isTextFieldStatus == true
                 ? SizedBox(
-              height: 60.h,
+              height: 66.h,
               child: Row(
                 children: [
                   Expanded(
@@ -120,13 +117,12 @@ provider.fetchThreadDetail(widget.threadID);
                         prefixIcon: Icon(Icons.search),
                       )),
                   SizedBox(width: 10),
-                  threadProvider.isLoading ? Center(child: CircularProgressIndicator()):InkWell(
+                  threadProvider.isButtonLoading ? Center(child: CircularProgressIndicator()):InkWell(
                     onTap:
                         () async {
                       if(threadProvider.commentController.text.trim().isNotEmpty){
                         if(threadProvider.isEditingComment == false){
                           await threadProvider.commentOnthread(widget.threadID,);
-
                         }else {
                           await threadProvider.editComment(threadProvider.selectedCommentId, widget.threadID,);
 
@@ -198,12 +194,34 @@ provider.fetchThreadDetail(widget.threadID);
                                 borderRadius: BorderRadius.circular(35.r),
                                 child: threadDetails.createdBy.image.isEmpty ??false ?Center(child: Icon(Icons.person_outline_rounded),) :
                                 CachedNetworkImage(
-                                    placeholder: (context, url) =>
-                                        CircularProgressIndicator(),
+                                    // placeholder: (context, url) =>
+                                    //     CircularProgressIndicator(),
+                                    placeholder: (context, url) => Container(
+                                        width: 35.w,
+                                        height: 35.w,
+                                      color: Color(0xffEAF7FB),
+                                      child: Icon(
+                                        Icons.person,
+                                        size: 35.w,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                    errorWidget: (context, url, error) =>
+                                        Container(
+                                            width: 35.w,
+                                            height: 35.w,
+                                          color: Color(0xffEAF7FB),
+                                          child: Icon(
+                                            Icons.person,
+                                            size: 35.w,
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
                                     imageUrl: threadDetails.createdBy.image ?? "",
                                     fit: BoxFit.cover,
                                     width: 35.w,
-                                    height: 35.w),
+                                    height: 35.w
+                                ,),
 
                               ),
                               SizedBox(width: 7.w),
@@ -223,7 +241,7 @@ provider.fetchThreadDetail(widget.threadID);
                                   overflow: TextOverflow.ellipsis,
                                   fontWeight: FontWeight.w400),
                               SizedBox(width: 5.w),
-                              GestureDetector(
+                             threadProvider.isYou(threadDetails.id)? GestureDetector(
                                   onTap: () {
                                     showModalBottomSheet(
                                       context: context,
@@ -497,7 +515,7 @@ provider.fetchThreadDetail(widget.threadID);
                                   child: Icon(
                                     Icons.more_horiz_outlined,
                                     color: AppColors.blackBlue,
-                                  ))
+                                  )) : SizedBox.shrink()
                             ],
                           ),
                           SizedBox(height: 10.h),
@@ -523,11 +541,13 @@ provider.fetchThreadDetail(widget.threadID);
                             color: AppColors.blackBlue,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w700),
+                        // Text("${sp?.getString(LocalConfig.userId)}"),
                         InkWell(
                           onTap: () {
                             threadProvider.clearController();
                             threadProvider.openTextField(true,isEditing: false);
                           },
+
                           child: Row(
                             children: [
                               Image.asset(AppAssets.iconReply,
@@ -544,10 +564,8 @@ provider.fetchThreadDetail(widget.threadID);
                       ],
                     ),
                     SizedBox(height: 20.h),
-
                     thread?.isEmpty?? true ? Center(child: Text("No Replies for this thread"),):
                     ListView.builder(
-
                       physics: NeverScrollableScrollPhysics(),
                       itemCount: thread?.length,
                       shrinkWrap: true,
@@ -561,8 +579,27 @@ provider.fetchThreadDetail(widget.threadID);
                           leading: ClipRRect(
                             borderRadius: BorderRadius.circular(35.r),
                             child: CachedNetworkImage(
-                                placeholder: (context, url) =>
-                                    CircularProgressIndicator(),
+                                placeholder: (context, url) => Container(
+                                  width: 35.w,
+                                  height: 35.w,
+                                  color: Color(0xffEAF7FB),
+                                  child: Icon(
+                                    Icons.person,
+                                    size: 35.w,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                                errorWidget: (context, url, error) =>
+                                    Container(
+                                      width: 35.w,
+                                      height: 35.w,
+                                      color: Color(0xffEAF7FB),
+                                      child: Icon(
+                                        Icons.person,
+                                        size: 35.w,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
                                 imageUrl: replies?.userImage ?? "",
                                 fit: BoxFit.cover,
                                 width: 35.w,
@@ -594,289 +631,289 @@ provider.fetchThreadDetail(widget.threadID);
                               color: AppColors.blackBlue,
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w400),
-                          trailing: InkWell(
-                            onTap: () {
-                              log("comment menu clicked");
-                              showModalBottomSheet(
-                                context: context,
-                                builder: (context) {
-                                  return Consumer<AccessForumsProvider>(
-                                    builder: (BuildContext context,
-                                        controller, Widget? child) {
-                                      return ListView(
-                                        shrinkWrap: true,
-                                        padding: EdgeInsets.only(
-                                            left: 16.w,
-                                            bottom: 40.h,
-                                            right: 16.w,
-                                            top: 5.h),
-                                        children: [
-                                          Center(
-                                            child: Container(
-                                              height: 3.h,
-                                              width: 30.w,
-                                              color: AppColors.blackBlue,
-                                            ),
-                                          ),
-                                          SizedBox(height: 40.h),
-                                          InkWell(
-                                            onTap: () {
-                                              controller.changeEdit(true);
-                                              Navigator.of(context).pop();
-                                              threadProvider.commentController.text = replies!.content;
-                                              threadProvider.selectedCommentId = replies.id;
-                                              threadProvider.openTextField(true,isEditing: true);
-                                              // threadProvider.editComment(replies.id, threadDetails!.id);
-                                              // Navigator.pushNamed(
-                                              //   context,
-                                              //   AppRoutes
-                                              //       .editThreadScreen,);
-                                            },
-                                            child: Container(
-                                              height: 45.h,
-                                              width: double.infinity,
-                                              decoration: BoxDecoration(
-                                                  borderRadius:
-                                                  BorderRadius.circular(
-                                                      100.r),
-                                                  border: Border.all(
-                                                      color: controller
-                                                          .isSelected ==
-                                                          true
-                                                          ? AppColors
-                                                          .primary
-                                                          : AppColors
-                                                          .transparent,
-                                                      width: 1.w)),
-                                              child: Center(
-                                                child: Row(
-                                                  crossAxisAlignment:
-                                                  CrossAxisAlignment
-                                                      .center,
-                                                  mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .center,
-                                                  children: [
-                                                    Icon(Icons.edit,
-                                                        color: controller
-                                                            .isSelected ==
-                                                            true
-                                                            ? AppColors
-                                                            .primary
-                                                            : AppColors
-                                                            .blackBlue),
-                                                    SizedBox(width: 5.w),
-                                                    BahamasTextWidget(
-                                                        text: "Edit",
-                                                        color: controller
-                                                            .isSelected ==
-                                                            true
-                                                            ? AppColors
-                                                            .primary
-                                                            : AppColors
-                                                            .blackBlue,
-                                                        fontSize: 18.sp,
-                                                        fontWeight:
-                                                        FontWeight
-                                                            .w700),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(height: 20.h),
-                                          // InkWell(
-                                          //   onTap: () {
-                                          //     controller.changeEdit(false);
-                                          //     Navigator.of(context).pop();
-                                          //     showDialog(
-                                          //       context: context,
-                                          //       builder:
-                                          //           (BuildContext context) {
-                                          //         return AlertDialog(
-                                          //           contentPadding:
-                                          //           EdgeInsets
-                                          //               .symmetric(
-                                          //               vertical:
-                                          //               10.h,
-                                          //               horizontal:
-                                          //               10.w),
-                                          //           backgroundColor:
-                                          //           AppColors.white,
-                                          //           content: SizedBox(
-                                          //             height: 250.h,
-                                          //             child: Column(
-                                          //               crossAxisAlignment:
-                                          //               CrossAxisAlignment
-                                          //                   .center,
-                                          //               children: [
-                                          //                 Row(
-                                          //                   crossAxisAlignment:
-                                          //                   CrossAxisAlignment
-                                          //                       .start,
-                                          //                   mainAxisAlignment:
-                                          //                   MainAxisAlignment
-                                          //                       .spaceBetween,
-                                          //                   children: [
-                                          //                     SizedBox(
-                                          //                         height:
-                                          //                         30.h,
-                                          //                         width:
-                                          //                         30.w),
-                                          //                     Image.asset(
-                                          //                         AppAssets
-                                          //                             .iconDeleteCircle,
-                                          //                         height:
-                                          //                         100.w,
-                                          //                         width: 100
-                                          //                             .w),
-                                          //                     InkWell(
-                                          //                         onTap:
-                                          //                             () {
-                                          //
-                                          //                           // Navigator.of(context)
-                                          //                           //     .pop();
-                                          //                         },
-                                          //                         child: Image.asset(
-                                          //                             AppAssets
-                                          //                                 .iconClear,
-                                          //                             height: 35
-                                          //                                 .w,
-                                          //                             width: 35
-                                          //                                 .w,
-                                          //                             fit: BoxFit
-                                          //                                 .fill)),
-                                          //                   ],
-                                          //                 ),
-                                          //                 SizedBox(
-                                          //                     height: 10.h),
-                                          //                 BahamasTextWidget(
-                                          //                   text:
-                                          //                   "Are you sure?",
-                                          //                   fontSize: 20.sp,
-                                          //                   fontWeight:
-                                          //                   FontWeight
-                                          //                       .w600,
-                                          //                   color: AppColors
-                                          //                       .blackBlue,
-                                          //                 ),
-                                          //                 BahamasTextWidget(
-                                          //                   text:
-                                          //                   "Are you sure you want to Delete this comment?",
-                                          //                   fontSize: 16.sp,
-                                          //                   fontWeight:
-                                          //                   FontWeight
-                                          //                       .w400,
-                                          //                   color: AppColors
-                                          //                       .grey,
-                                          //                 ),
-                                          //                 SizedBox(
-                                          //                     height: 15.h),
-                                          //                 Padding(
-                                          //                   padding: EdgeInsets
-                                          //                       .symmetric(
-                                          //                       horizontal:
-                                          //                       45.w),
-                                          //                   child:
-                                          //                   BahamasButton(
-                                          //                     height: 40.h,
-                                          //                     textStyle: GoogleFonts.montserrat(
-                                          //                         fontSize:
-                                          //                         14.sp,
-                                          //                         fontWeight:
-                                          //                         FontWeight
-                                          //                             .w700,
-                                          //                         color: AppColors
-                                          //                             .white),
-                                          //                     radius: BorderRadius
-                                          //                         .circular(
-                                          //                         50.r),
-                                          //                     onTap: () {
-                                          //                       log("confirm Delete comment");
-                                          //                       // log(replies.id);
-                                          //                       threadProvider.deleteComment(replies!.id);
-                                          //                       Navigator.of(
-                                          //                           context)
-                                          //                           .pop();
-                                          //
-                                          //                     },
-                                          //                     buttonText:
-                                          //                     'Yes, Confirm',
-                                          //                   ),
-                                          //                 ),
-                                          //               ],
-                                          //             ),
-                                          //           ),
-                                          //         );
-                                          //       },
-                                          //     );
-                                          //   },
-                                          //   child: Container(
-                                          //     height: 45.h,
-                                          //     width: double.infinity,
-                                          //     decoration: BoxDecoration(
-                                          //         borderRadius:
-                                          //         BorderRadius.circular(
-                                          //             100.r),
-                                          //         border: Border.all(
-                                          //             color: controller
-                                          //                 .isSelected ==
-                                          //                 false
-                                          //                 ? AppColors
-                                          //                 .primary
-                                          //                 : AppColors
-                                          //                 .transparent,
-                                          //             width: 1.w)),
-                                          //     child: Center(
-                                          //       child: Row(
-                                          //         crossAxisAlignment:
-                                          //         CrossAxisAlignment
-                                          //             .center,
-                                          //         mainAxisAlignment:
-                                          //         MainAxisAlignment
-                                          //             .center,
-                                          //         children: [
-                                          //           Image.asset(
-                                          //               AppAssets
-                                          //                   .iconDelect,
-                                          //               color: controller
-                                          //                   .isSelected ==
-                                          //                   false
-                                          //                   ? AppColors
-                                          //                   .primary
-                                          //                   : AppColors
-                                          //                   .blackBlue,
-                                          //               width: 20.w,
-                                          //               height: 20.w),
-                                          //           SizedBox(width: 8.w),
-                                          //           BahamasTextWidget(
-                                          //               text: "Delete",
-                                          //               color: controller
-                                          //                   .isSelected ==
-                                          //                   false
-                                          //                   ? AppColors
-                                          //                   .primary
-                                          //                   : AppColors
-                                          //                   .blackBlue,
-                                          //               fontSize: 18.sp,
-                                          //               fontWeight:
-                                          //               FontWeight
-                                          //                   .w700),
-                                          //         ],
-                                          //       ),
-                                          //     ),
-                                          //   ),
-                                          // ),
-                                        ],
-                                      );
+                          trailing:
+threadProvider.isYou(replies!.userId) ? InkWell(
+  onTap: () {
+    log("comment menu clicked");
+    showModalBottomSheet(
+      context: context,
+      builder: (context) {
+        return Consumer<AccessForumsProvider>(
+          builder: (BuildContext context,
+              controller, Widget? child) {
+            return ListView(
+              shrinkWrap: true,
+              padding: EdgeInsets.only(
+                  left: 16.w,
+                  bottom: 40.h,
+                  right: 16.w,
+                  top: 5.h),
+              children: [
+                Center(
+                  child: Container(
+                    height: 3.h,
+                    width: 30.w,
+                    color: AppColors.blackBlue,
+                  ),
+                ),
+                SizedBox(height: 40.h),
+                InkWell(
+                  onTap: () {
+                    controller.changeEdit(true);
+                    Navigator.of(context).pop();
+                    threadProvider.commentController.text = replies.content;
+                    threadProvider.selectedCommentId = replies.id;
+                    threadProvider.openTextField(true,isEditing: true);
+                    // threadProvider.editComment(replies.id, threadDetails!.id);
+                    // Navigator.pushNamed(
+                    //   context,
+                    //   AppRoutes
+                    //       .editThreadScreen,);
+                  },
+                  child: Container(
+                    height: 45.h,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                        borderRadius:
+                        BorderRadius.circular(
+                            100.r),
+                        border: Border.all(
+                            color: controller
+                                .isSelected ==
+                                true
+                                ? AppColors
+                                .primary
+                                : AppColors
+                                .transparent,
+                            width: 1.w)),
+                    child: Center(
+                      child: Row(
+                        crossAxisAlignment:
+                        CrossAxisAlignment
+                            .center,
+                        mainAxisAlignment:
+                        MainAxisAlignment
+                            .center,
+                        children: [
+                          Icon(Icons.edit,
+                              color: controller
+                                  .isSelected ==
+                                  true
+                                  ? AppColors
+                                  .primary
+                                  : AppColors
+                                  .blackBlue),
+                          SizedBox(width: 5.w),
+                          BahamasTextWidget(
+                              text: "Edit",
+                              color: controller
+                                  .isSelected ==
+                                  true
+                                  ? AppColors
+                                  .primary
+                                  : AppColors
+                                  .blackBlue,
+                              fontSize: 18.sp,
+                              fontWeight:
+                              FontWeight
+                                  .w700),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 20.h),
+                InkWell(
+                  onTap: () {
+                    controller.changeEdit(false);
+                    Navigator.of(context).pop();
+                    showDialog(
+                      context: context,
+                      builder:
+                          (BuildContext context) {
+                        return AlertDialog(
+                          contentPadding:
+                          EdgeInsets
+                              .symmetric(
+                              vertical:
+                              10.h,
+                              horizontal:
+                              10.w),
+                          backgroundColor:
+                          AppColors.white,
+                          content: SizedBox(
+                            height: 250.h,
+                            child: Column(
+                              crossAxisAlignment:
+                              CrossAxisAlignment
+                                  .center,
+                              children: [
+                                Row(
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment
+                                      .start,
+                                  mainAxisAlignment:
+                                  MainAxisAlignment
+                                      .spaceBetween,
+                                  children: [
+                                    SizedBox(
+                                        height:
+                                        30.h,
+                                        width:
+                                        30.w),
+                                    Image.asset(
+                                        AppAssets
+                                            .iconDeleteCircle,
+                                        height:
+                                        100.w,
+                                        width: 100
+                                            .w),
+                                    InkWell(
+                                        onTap:
+                                            () {
+
+                                          // Navigator.of(context)
+                                          //     .pop();
+                                        },
+                                        child: Image.asset(
+                                            AppAssets
+                                                .iconClear,
+                                            height: 35
+                                                .w,
+                                            width: 35
+                                                .w,
+                                            fit: BoxFit
+                                                .fill)),
+                                  ],
+                                ),
+                                SizedBox(
+                                    height: 10.h),
+                                BahamasTextWidget(
+                                  text:
+                                  "Are you sure?",
+                                  fontSize: 20.sp,
+                                  fontWeight:
+                                  FontWeight
+                                      .w600,
+                                  color: AppColors
+                                      .blackBlue,
+                                ),
+                                BahamasTextWidget(
+                                  text:
+                                  "Are you sure you want to Delete this comment?",
+                                  fontSize: 16.sp,
+                                  fontWeight:
+                                  FontWeight
+                                      .w400,
+                                  color: AppColors
+                                      .grey,
+                                ),
+                                SizedBox(
+                                    height: 15.h),
+                                Padding(
+                                  padding: EdgeInsets
+                                      .symmetric(
+                                      horizontal:
+                                      45.w),
+                                  child:
+                                  BahamasButton(
+                                    height: 40.h,
+                                    textStyle: GoogleFonts.montserrat(
+                                        fontSize:
+                                        14.sp,
+                                        fontWeight:
+                                        FontWeight
+                                            .w700,
+                                        color: AppColors
+                                            .white),
+                                    radius: BorderRadius
+                                        .circular(
+                                        50.r),
+                                    onTap: () {
+                                      log("confirm Delete comment");
+                                      // log(replies.id);
+                                      threadProvider.deleteComment(replies.id);
+                                      Navigator.of(
+                                          context)
+                                          .pop();
                                     },
-                                  );
-                                },
-                              );
-                              // threadProvider.openTextField(true);
-                            },
-                            child: Icon(Icons.more_vert),
+                                    buttonText:
+                                    'Yes, Confirm',
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
+                        );
+                      },
+                    );
+                  },
+                  child: Container(
+                    height: 45.h,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                        borderRadius:
+                        BorderRadius.circular(
+                            100.r),
+                        border: Border.all(
+                            color: controller
+                                .isSelected ==
+                                false
+                                ? AppColors
+                                .primary
+                                : AppColors
+                                .transparent,
+                            width: 1.w)),
+                    child: Center(
+                      child: Row(
+                        crossAxisAlignment:
+                        CrossAxisAlignment
+                            .center,
+                        mainAxisAlignment:
+                        MainAxisAlignment
+                            .center,
+                        children: [
+                          Image.asset(
+                              AppAssets
+                                  .iconDelect,
+                              color: controller
+                                  .isSelected ==
+                                  false
+                                  ? AppColors
+                                  .primary
+                                  : AppColors
+                                  .blackBlue,
+                              width: 20.w,
+                              height: 20.w),
+                          SizedBox(width: 8.w),
+                          BahamasTextWidget(
+                              text: "Delete",
+                              color: controller
+                                  .isSelected ==
+                                  false
+                                  ? AppColors
+                                  .primary
+                                  : AppColors
+                                  .blackBlue,
+                              fontSize: 18.sp,
+                              fontWeight:
+                              FontWeight
+                                  .w700),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    // threadProvider.openTextField(true);
+  },
+  child: Icon(Icons.more_vert),
+):SizedBox.shrink()
                         );
                       },
                     )

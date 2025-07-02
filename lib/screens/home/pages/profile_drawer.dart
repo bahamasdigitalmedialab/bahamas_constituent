@@ -1,13 +1,9 @@
-import 'package:bahamas_constituent/screens/my_profile/pages/edit_profile.dart';
-import 'package:flutter/material.dart';
-import '../../../components/bahamas_text_widget.dart';
-import '../../../components/sizes_box.dart';
-import '../../../small-widgets/app_assets.dart';
-import '../../../small-widgets/app_colors.dart';
-import '../../../utils/routes/routes.dart';
+import 'package:bahamas_constituent/screens/my_profile/provider/profile_provider.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../change_password/change_password_screen.dart';
-import '../../faq,s/page/faq_screen.dart';
-import '../../polls_and_surveys/pages/polls_and_surveys.dart';
+import '../../faqs/page/faq_screen.dart';
+import '../../notification/providers/notification_provider.dart';
 import '../../resourceCenter/pages/resource_centre.dart';
 
 class ProfileDrawer extends StatefulWidget {
@@ -18,7 +14,7 @@ class ProfileDrawer extends StatefulWidget {
 }
 
 class _ProfileDrawerState extends State<ProfileDrawer> {
-  bool _notificationsEnabled = false;
+  final bool _notificationsEnabled = false;
 
   @override
   Widget build(BuildContext context) {
@@ -42,100 +38,125 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   hSizedBox4,
-                  SizedBox(
-                    height: 103,
-                    width: 103,
-                    child: Stack(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                                color: AppColors.primary.withOpacity(0.3),
-                                width: 2),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(100),
-                            child: Image.network(
-                              "Mobile Application for Constituent",
-                              height: 100,
-                              width: 100,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(
-                                  AppAssets.user1,
-                                  height: 100,
-                                  width: 100,
-                                  fit: BoxFit.cover,
-                                );
-                              },
+                  Consumer<ProfileProvider>(
+                    builder: (context, profileProvider, child) {
+                      final profileData = profileProvider.profile;
+                      return Column(
+                        children: [
+                          SizedBox(
+                            height: 103,
+                            width: 103,
+                            child: Stack(
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: AppColors.primary.withOpacity(0.3),
+                                        width: 2),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(100),
+                                    child: CachedNetworkImage(imageUrl: profileData?.image ?? "",
+                                      height: 100,
+                                      width: 100,
+                                      fit: BoxFit.cover,
+placeholder: (context, url) => Container(
+  height: 60,
+  width: 60,
+  color: Color(0xffEAF7FB),
+  child: Icon(
+    Icons.person,
+    size: 40,
+    color: AppColors.primary,
+  ),
+),
+errorWidget: (context, url, error) {
+  return Container(
+    height: 60,
+    width: 60,
+    color: Color(0xffEAF7FB),
+    child: Icon(
+      Icons.person,
+      size: 40,
+      color: AppColors.primary,
+    ),
+  );
+},
+                                    ),
+
+
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  hSizedBox1,
-                  BahamasTextWidget(
-                    text: "Esther Howard",
-                    fontSize: 19,
-                  ),
-                  BahamasTextWidget(
-                    text: "esther.howard@gmail.com",
-                    fontSize: 14, 
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.grey,
-                  ),
-                  BahamasTextWidget(
-                    text: "Citizen points",
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.grey,
-                  ),
-                  SizedBox(height: 8,),
-                  Center(
-                    child: Container(
-                      height: MediaQuery.of(context).size.height * 0.048,
-                      width: MediaQuery.of(context).size.width * 0.25 ,
-                      decoration: BoxDecoration(
-                        color: Colors.deepOrange.shade50,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Color(0XFFE07819))
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              '1,500',
-                              style: TextStyle(
-                                color: AppColors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                          hSizedBox1,
+                          BahamasTextWidget(
+                            text: profileData?.name ??"",
+                            fontSize: 19,
+                          ),
+                          BahamasTextWidget(
+                            text: profileData?.email ?? "Email Not Found",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.grey,
+                          ),
+                          BahamasTextWidget(
+                            text: "Citizen points",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.grey,
+                          ),
+                          SizedBox(height: 8,),
+                          Center(
+                            child: Container(
+                              height: MediaQuery.of(context).size.height * 0.048,
+                              width: MediaQuery.of(context).size.width * 0.25 ,
+                              decoration: BoxDecoration(
+                                  color: Colors.deepOrange.shade50,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: Color(0XFFE07819))
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      profileData?.citizenPoints.toString() ?? "N/a",
+                                      style: TextStyle(
+                                        color: AppColors.black,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    SizedBox(width: 2),
+                                    Image.asset(
+                                      AppAssets.points,
+                                      height: 24,
+                                      width: 24,
+                                      errorBuilder: (context, error, stackTrace) {
+                                        return Icon(Icons.star, color: AppColors.white, size: 24);
+                                      },
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            SizedBox(width: 2),
-                            Image.asset(
-                              AppAssets.points,
-                              height: 24,
-                              width: 24,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Icon(Icons.star, color: AppColors.white, size: 24);
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                          ),
+                        ],
+                      );
+                    },
+
                   ),
                   hSizedBox2,
                   profile(
                     title: "My Profile",
                     image: AppAssets.userProfileIcon,
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context)=> EditProfile()));
+                      Navigator.pushNamed(context,AppRoutes.myProfile);
                     },
                   ),
                   profile(
@@ -169,10 +190,20 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                     },
                   ),
                   profile(
+                    title: "Access Policy",
+                    image: AppAssets.issuesProfileIcon,
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.policyListScreen,
+                      );
+                    },
+                  ),
+                  profile(
                     title: "Polls & Surveys",
                     image: AppAssets.pollProfileIcon,
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => PollsAndSurveys()));
+                      Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen);
                     },
                   ),
                   profile(
@@ -194,6 +225,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                     image: AppAssets.notificationIcon,
                     onTap: () {
                     },
+
                   ),
                   profile(
                     title: "Change Password",
@@ -206,7 +238,76 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                     title: "Logout",
                     image: AppAssets.logoutIcon,
                     onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.signin);
+                      showDialog(
+                        context:
+                        context,
+                        builder:
+                            (BuildContext
+                        context) {
+                          return AlertDialog(
+                            contentPadding: EdgeInsets.symmetric(
+                                vertical: 10.h,
+                                horizontal: 10.w),
+                            backgroundColor:
+                            AppColors.white,
+                            content:
+                            SizedBox(
+                              height:
+                              250.h,
+                              child:
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      SizedBox(height: 30.h, width: 30.w),
+                                      Image.asset(AppAssets.lockIcon, height: 100.w, width: 100.w),
+                                      InkWell(
+                                          onTap: () {
+                                            Navigator.of(context).pop();
+                                          },
+                                          child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
+                                    ],
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  BahamasTextWidget(
+                                    text: "Are you sure?",
+                                    fontSize: 20.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.blackBlue,
+                                  ),
+                                  BahamasTextWidget(
+                                    text: "Are you sure you want to Logout",
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.grey,
+                                  ),
+                                  SizedBox(height: 15.h),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: 45.w),
+                                    child: BahamasButton(
+                                      height: 40.h,
+                                      textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                                      radius: BorderRadius.circular(50.r),
+                                      onTap: () {
+                                        sp?.putString(LocalConfig.token, "SignIn");
+                                        Navigator.of(context).pop();
+                                        Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+                                        // log("confirm Delete thread");
+                                      },
+                                      buttonText: 'Yes, Confirm',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                      // sp?.putString(LocalConfig.token, "SignIn");
+                      // Navigator.pushNamed(context, AppRoutes.signin);
 
                     },
                   ),
@@ -223,6 +324,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
     required String image,
     required VoidCallback onTap,
   }) {
+    final notiValue = sp?.getBool(LocalConfig.notiOnOff);
+
     return InkWell(
       onTap:onTap,
       child: Container(
@@ -254,15 +357,26 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
               ),
             ),
             if (title == "Notifications")
-              Switch(
-                value: _notificationsEnabled,
-                onChanged: (bool value) {
-                  setState(() {
-                    _notificationsEnabled = value;
-                  });
-                },
-                activeColor: Colors.white,
-                activeTrackColor: Color(0XFF00778B),
+              SizedBox(
+                height: 30.h,
+                width: 40.w,
+                child: FittedBox(
+                    fit: BoxFit.fill,
+                    child: Consumer<NotificationProvider>(
+                      builder: (BuildContext context, notificationProvider, Widget? child) {
+                        return Switch(
+                            activeTrackColor: AppColors.primary,
+                            overlayColor: WidgetStateProperty.all(AppColors.primary),
+                            inactiveTrackColor: AppColors.primary.withOpacity(.2),
+                            trackOutlineColor: WidgetStateProperty.all(AppColors.primary),
+                            inactiveThumbColor: AppColors.primary,
+                            value: notiValue ?? true,
+                            onChanged: (value) {
+                              notificationProvider.turnOnOff();
+                              notificationProvider.updateNotification(value);
+                            });
+                      },
+                    )),
               )
             else
               Icon(

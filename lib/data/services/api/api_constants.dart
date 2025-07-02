@@ -8,18 +8,38 @@ class BhamasaApiConstant {
 
 
 
-  /// Event
-  static final submitEventFeedBack = "${BASE_URL}mp/event/submit-feedback/";
-  static final getRsvpList = "${BASE_URL}mp/event/RSVP-list/";
+  /// faq's
+  static final faqCategoryListApi = "${BASE_URL}constituent/faq/category-list";
+  static final faqQuestionListApi = "${BASE_URL}constituent/faq/faq-by-category";
 
+  /// Resource Center
+  static final resouceCategoryListApi = "${BASE_URL}constituent/resource-centre/category-list";
+  static final resourceDetailApi = "${BASE_URL}constituent/resource-centre/list-by-category";
+
+
+
+  /// Event
+  static final submitEventFeedBack = "${BASE_URL}constituent/event/submit-feedback/";
+  static final getRsvpList = "${BASE_URL}constituent/event/RSVP-list/";
+
+  //Polls & Survey endpoints
+  static final ownPollApiList = "${BASE_URL}constituent/polls-surveys/list?Own=true";
+  static final pollsSurveyListApi = "${BASE_URL}constituent/polls-surveys/list?type=";
+  static final deletePollSurveyApi = "${BASE_URL}constituent/polls-surveys/delete/";
+  static final createPollApi = "${BASE_URL}constituent/polls-surveys/create";
+  static final editPollSurveyApi = "${BASE_URL}constituent/polls-surveys/add-edit/";
+  static final changeStatusPollSurveyApi = "${BASE_URL}constituent/polls-surveys/status-change/";
+  static final pollSurveyQuestionListApi = "${BASE_URL}constituent/polls-surveys/questions-list/";
+  static final pollResultApi = "${BASE_URL}constituent/polls-surveys/question-options-average/";
+  static final submitQnaResponseApi = "${BASE_URL}constituent/polls-surveys/submit-response/";
 
 
 
   static final loginApiUrl = "${BASE_URL}constituent/auth/login";
   static final signUpApiUrl = "${BASE_URL}constituent/auth/sign-up";
   static final socialLogin = "";
-  static final resetpasswordApiUrl = "app/auth/forget-password";
-  static final changepasswordApiUrl = "app/auth/forget-password";
+  static final resetpasswordApiUrl = "${BASE_URL}constituent/auth/reset-password";
+  static final changepasswordApiUrl = "${BASE_URL}constituent/auth/change-password";
   static final forgetpasswordApiUrl = "app/auth/forget-password";
   static final verifyotpApiUrl = "${BASE_URL}constituent/auth/send-otp";
   static final reSendOtpVerify = "app/auth/resend-otp";
@@ -30,6 +50,12 @@ class BhamasaApiConstant {
 
   /// Mp Team
   static final mpteamListApi = "${BASE_URL}constituent/mp-team/list";
+
+
+  /// Policy
+  static final getPolicyList = "${BASE_URL}constituent/policy/list";
+  static final getPolicyDetail = "${BASE_URL}constituent/policy/view/";
+
   /// Forum
   static final getForumListApi = "${BASE_URL}constituent/forum/list";
 
@@ -41,6 +67,8 @@ class BhamasaApiConstant {
 
 /// Get Profile
   static final fetchProfileApi = "${BASE_URL}constituent/auth/get-profile";
+  static final updateProfile = "${BASE_URL}constituent/auth/update-profile";
+
 
 
 
@@ -48,6 +76,7 @@ class BhamasaApiConstant {
   static final eventList = "${BASE_URL}constituent/event/list?";
   static final eventDetail = "${BASE_URL}constituent/event/view/";
   static final submitRsvp = "${BASE_URL}constituent/event/submit-rsvp/";
+  static final joinLiveEvent = "${BASE_URL}constituent/event/join-event";
   static final createEvent = "${BASE_URL}constituent/event/add-edit";
   static final createFeedBackQuestion = "${BASE_URL}constituent/event/create-feedback";
   static final eventCategoryList = "${BASE_URL}common/category-list";
@@ -63,9 +92,9 @@ class BhamasaApiConstant {
   static final deleteThread = "${BASE_URL}constituent/forum/thread-delete/";
 
   //comments Section
-  static final commentOnThread = "${BASE_URL}mp/forum/comment-add-edit/";
-  static final deleteComment = "${BASE_URL}mp/forum/comment-delete/";
-  static final editComment = "${BASE_URL}mp/forum/comment-add-edit/";
+  static final commentOnThread = "${BASE_URL}constituent/forum/comment-add-edit/";
+  static final deleteComment = "${BASE_URL}constituent/forum/comment-delete/";
+  static final editComment = "${BASE_URL}constituent/forum/comment-add-edit/";
   static final threadWithComment = "${BASE_URL}constituent/forum/thread-with-comments/";
 
 
@@ -76,14 +105,14 @@ class BhamasaApiConstant {
   static final assignIssue = "${BASE_URL}mp/issue-reported/assign-issue/";
 
   //Send and verify Otp
-  static final sendOtpApi = "${BASE_URL}mp/auth/send-otp";
-  static final verifyOtpApi = "${BASE_URL}mp/auth/verify-otp";
-  static final resetPassword = "${BASE_URL}mp/auth/reset-password";
-  static final mpTeamList = "${BASE_URL}mp/mp-team/list";
-  static final deleteMpTeamMember = "${BASE_URL}mp/mp-team/delete/";
-  static final memberStatusChange = "${BASE_URL}mp/mp-team/status-change/";
-  static final addEditMpTeam = "${BASE_URL}mp/mp-team/add-edit/";
-  static final editMpTeam = "${BASE_URL}mp/mp-team/add-edit/";
+  static final sendOtpApi = "${BASE_URL}constituent/auth/send-otp";
+  static final verifyOtpApi = "${BASE_URL}constituent/auth/verify-otp";
+  static final resetPassword = "${BASE_URL}constituent/auth/reset-password";
+  static final mpTeamList = "${BASE_URL}constituent/mp-team/list";
+  static final deleteMpTeamMember = "${BASE_URL}constituent/mp-team/delete/";
+  static final memberStatusChange = "${BASE_URL}constituent/mp-team/status-change/";
+  static final addEditMpTeam = "${BASE_URL}constituent/mp-team/add-edit/";
+  static final editMpTeam = "${BASE_URL}constituent/mp-team/add-edit/";
 
   ///term and Policy
   static final termContent = "${BASE_URL}common/content/";
@@ -102,10 +131,10 @@ class BhamasaApiConstant {
 
   static final occupationGetApi = "app/common/occupation";
   static final notificationGetApi = "${BASE_URL}constituent/notification/all-list";
-  static final readAllNotificationGetApi = "${BASE_URL}mp/notification/read/";
-  static final unReadAllNotificationGetApi = "${BASE_URL}mp/notification/unread/";
-  static final deleteNotificationGetApi = "${BASE_URL}mp/notification/delete/";
-  static final turnOnOffApiPostApi = "${BASE_URL}mp/notification/turn-on-off";
+  static final readAllNotificationGetApi = "${BASE_URL}constituent/notification/read/";
+  static final unReadAllNotificationGetApi = "${BASE_URL}constituent/notification/unread/";
+  static final deleteNotificationGetApi = "${BASE_URL}constituent/notification/delete/";
+  static final turnOnOffApiPostApi = "${BASE_URL}constituent/notification/turn-on-off";
   static final readNotificationPutApi =
       "app/notification/read-notification?notificationId=";
   static final notificationDeleteApi =
@@ -116,6 +145,8 @@ class BhamasaApiConstant {
   static final constituencyListApi = "${BASE_URL}common/constituency-list";
   //get country-list
   static final countryListApi = "${BASE_URL}common/country-list";
+  static final stateListByCountryApi = "${BASE_URL}common/state/";
+  static final cityListByStateApi = "${BASE_URL}common/city/";
   // here 101 is the country of india
   static final stateGetApi = "app/common/state/101";
   static final cityGetApi = "app/common/city/";

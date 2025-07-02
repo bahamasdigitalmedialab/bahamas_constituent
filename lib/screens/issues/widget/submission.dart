@@ -1,14 +1,10 @@
-import 'package:bahamas_constituent/components/Common_appbar.dart';
-import 'package:bahamas_constituent/small-widgets/app_assets.dart';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
 
-import '../../../components/bahamas_button.dart';
-import '../../../small-widgets/app_colors.dart';
 
 
 class SubmissionConfirmationScreen extends StatelessWidget {
-  const SubmissionConfirmationScreen({super.key});
+ final  String issueTitleId;
+  const SubmissionConfirmationScreen({super.key, required this.issueTitleId});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +51,7 @@ class SubmissionConfirmationScreen extends StatelessWidget {
                     ),
                   ),
                   TextSpan(
-                    text: "#BK0002212",
+                    text: issueTitleId,
                     style: GoogleFonts.poppins(
                       fontSize: 16,
                       color: AppColors.black,
@@ -79,6 +75,7 @@ class SubmissionConfirmationScreen extends StatelessWidget {
             BahamasButton(
               buttonText: "View Citizen Points",
               onTap: () {
+                Navigator.popAndPushNamed(context, AppRoutes.issuesReported,);
               },
               buttonColor:Color(0XFF00778B),
               textColor: AppColors.white,

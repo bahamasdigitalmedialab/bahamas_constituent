@@ -20,7 +20,7 @@ class ForumRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
   Future<ResponseHelper?> fetchThreadDetail(String threadId) async {
@@ -41,7 +41,7 @@ class ForumRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
   Future<ResponseHelper?> fetchThreadList(String forumId) async {
@@ -61,7 +61,7 @@ class ForumRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
   Future<ResponseHelper?> fetchThreadWithComments(String threadId) async {
@@ -82,7 +82,7 @@ class ForumRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
   Future<ResponseHelper?> commentOnThread(String threadId, String content) async {
@@ -97,16 +97,13 @@ class ForumRepo {
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
-
     };
 
     try {
-      ResponseHelper? response = await _apiServices.getPostApiResponse(url,jsonEncode(data) ,headers, showMessage: false);
+      ResponseHelper? response = await _apiServices.getPostApiResponse(url,data ,headers, showMessage: false);
       return response;
     } catch (e) {
-
-
-      throw e;
+      rethrow;
     }
   }
   Future<ResponseHelper?> deleteComment(String commentId,) async {
@@ -123,43 +120,32 @@ class ForumRepo {
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
-
     };
-
     try {
-      ResponseHelper? response = await _apiServices.getGetApiResponse(url, headers, showMessage: false);
+      ResponseHelper? response = await _apiServices.getPostApiResponse(url,
+          {},headers, showMessage: false);
       return response;
     } catch (e) {
-
-
-      throw e;
+      rethrow;
     }
   }
   Future<ResponseHelper?> editComment(String commentId,String threadId, String content) async {
     final url = BhamasaApiConstant.editComment + commentId;
-
     final Map<String, dynamic>data = {
       "content": content,
       "thread_id" :threadId
     };
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
-
-
-
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
-
     };
-
     try {
-      ResponseHelper? response = await _apiServices.getPostApiResponse(url, jsonEncode(data),headers, showMessage: false);
+      ResponseHelper? response = await _apiServices.getPostApiResponse(url,data,headers, showMessage: false);
       return response;
     } catch (e) {
-
-
-      throw e;
+      rethrow;
     }
   }
   //thread Section
@@ -189,7 +175,7 @@ class ForumRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
 

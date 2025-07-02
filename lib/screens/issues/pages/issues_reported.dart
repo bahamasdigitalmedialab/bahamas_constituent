@@ -1,13 +1,9 @@
 import 'dart:developer';
 
-import 'package:intl/intl.dart';
 
-import '../../../components/bahamas_button.dart';
-import '../../../components/bahamas_text_field.dart';
 
 import '../../../utils/app_imports.dart';
 import '../provider/issue_provider.dart';
-import '../widget/issueReported_resloved.dart';
 import '../widget/issues_reported_widgets.dart';
 import '../widget/report_new_issues.dart';
 
@@ -19,6 +15,7 @@ class IssuesReportedScreen extends StatefulWidget {
 }
 
 class _IssuesReportedScreenState extends State<IssuesReportedScreen> {
+  @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<IssueProvider>(context, listen : false);
@@ -245,14 +242,14 @@ class _IssuesReportedScreenState extends State<IssuesReportedScreen> {
                       showFilterDialog(context);
                     },
                     child: Container(
-                      height: 48,
-                      width: 48,
+                      height: 48.sp,
+                      width: 48.sp,
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
-                      padding: EdgeInsets.all(15),
-                      child: Image.asset(AppAssets.filterIcon),
+                      padding: EdgeInsets.all(5),
+                      child: Image.asset(AppAssets.filterIcon, height: 40.sp, width: 40.sp,),
                     ),
                   ),
                 ],
@@ -277,7 +274,7 @@ class _IssuesReportedScreenState extends State<IssuesReportedScreen> {
                       String formattedTime = changeDateFormatDHA(issueData.dateReported);
                       final date = changeDateFormatHs(parsed.toString());
                       log(formattedTime);
-                      return   IssuesReportedWidget(status: issueData.status == "Open" ? "Revieved" : issueData.status,
+                      return   IssuesReportedWidget(status: issueData.status == "Open" ? "Recieved" : issueData.status,
                         // title: issueData.title,
                         // reportedBy: ,
                         reportedBy: issueData.reportedByName,

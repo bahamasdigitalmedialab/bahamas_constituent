@@ -5,6 +5,7 @@ import 'package:bahamas_constituent/screens/authentication/provider/otp_provider
 import 'package:bahamas_constituent/screens/authentication/provider/signup_provider.dart';
 import 'package:bahamas_constituent/screens/home/provider/home_provider.dart';
 import 'package:bahamas_constituent/screens/issues/provider/issue_provider.dart';
+import 'package:bahamas_constituent/screens/manage_policy/provider/policy_provider.dart';
 import 'package:bahamas_constituent/screens/notification/providers/notification_provider.dart';
 import 'package:bahamas_constituent/screens/terms_and_policies/provider/term_provider.dart';
 import 'package:nested/nested.dart';
@@ -17,13 +18,16 @@ import '../screens/authentication/provider/sigin_provider.dart';
 import '../screens/change_password/provider/change_password_provider.dart';
 import '../screens/event_calender/provider/calender_provider.dart';
 import '../screens/event_calender/provider/event_provider.dart';
+import '../screens/event_calender/provider/feedback_provider.dart';
+import '../screens/faqs/provider/faq_provider.dart';
 import '../screens/home/provider/dashboard_provider.dart';
 import '../screens/massage/provider/massage_provider.dart';
 import '../screens/mp_team/provider/mp_team_provider.dart';
 import '../screens/my_profile/provider/my_profile_provider.dart';
 import '../screens/my_profile/provider/profile_provider.dart';
 import '../screens/onBoarding/provider/on_boarding_provider.dart';
-import '../screens/polls_and_surveys/provider/polls_provider.dart';
+import '../screens/polls_and_surveys/provider/polls_surveys_provider.dart';
+import '../screens/resourceCenter/provider/resource_provider.dart';
 import '../screens/splash/provider/splash_provider.dart';
 
 class AppProvider {
@@ -49,7 +53,7 @@ class AppProvider {
 
     ChangeNotifierProvider(create: (context) => MpTeamProvider()),
     ChangeNotifierProvider(create: (context) => GroupListProvider()),
-    ChangeNotifierProvider(create: (context) => PollsSurveysProvider()),
+    ChangeNotifierProvider(create: (context) => PollsAndSurveysProvider()),
     ChangeNotifierProvider(create: (context) => MyProfileProvider()),
     ChangeNotifierProvider(create: (context) => ChangePasswordProvider()),
 
@@ -58,19 +62,30 @@ class AppProvider {
     ChangeNotifierProvider(create: (context) => TermProvider()),
 
 
+    ///Faq Provider
+    ChangeNotifierProvider(create: (context) => FaqProvider()),
+
+
     ///Notification Provider
     ChangeNotifierProvider(create: (context) => NotificationProvider()),
+    ///Resource Provider
+    ChangeNotifierProvider(create: (context) => ResourceProvider()),
 
     /// event Calender
 
     ChangeNotifierProvider(create: (context) => EventProvider()),
     ChangeNotifierProvider(create: (context) => CalenderProvider()),
+    ChangeNotifierProvider(create: (context) => FeedbackProvider()),
 
     ///Forum Provider & Thread Provider
     ChangeNotifierProvider(create: (context) => AccessForumsProvider()),
     ChangeNotifierProvider(create: (context) => ThreadProvider()),
     ///Profile Provider
     ChangeNotifierProvider(create: (context) => ProfileProvider()),
+
+
+    ///Policy Provider
+    ChangeNotifierProvider(create: (context) => PolicyProvider()),
 
 
     /// Issue Reported

@@ -3,7 +3,6 @@ import 'dart:developer';
 
 import 'package:bahamas_constituent/utils/app_imports.dart';
 
-import '../routes/navigator_service.dart';
 
 class CustomSnackbar {
   CustomSnackbar._();

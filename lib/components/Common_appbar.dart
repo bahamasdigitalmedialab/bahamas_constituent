@@ -10,12 +10,12 @@ class CommonAppbar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onTap;
 
   const CommonAppbar({
-    Key? key,
+    super.key,
     this.actions,
     required this.title,
     this.isCenter,
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(90);

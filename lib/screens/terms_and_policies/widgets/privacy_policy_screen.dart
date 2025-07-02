@@ -1,6 +1,5 @@
 import 'package:bahamas_constituent/utils/app_imports.dart';
 
-import '../../../components/sizes_box.dart';
 import '../provider/term_provider.dart';
 
 class PrivacyPolicyScreen extends StatefulWidget {

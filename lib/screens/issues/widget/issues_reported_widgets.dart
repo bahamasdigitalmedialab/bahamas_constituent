@@ -1,12 +1,6 @@
 
-import 'package:bahamas_constituent/small-widgets/app_date_time_formatter.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
-import 'package:flutter/material.dart';
 
-import '../../../components/bahamas_text_widget.dart';
-import '../../../components/sizes_box.dart';
-import '../../../small-widgets/app_colors.dart';
-import '../pages/issue_detailed.dart';
 
 class IssuesReportedWidget extends StatelessWidget {
   final String? status;
@@ -128,6 +122,5 @@ class IssuesReportedWidget extends StatelessWidget {
         ),
       ),
     );
-    ;
   }
 }

@@ -1,6 +1,14 @@
 import 'package:bahamas_constituent/screens/notification/providers/notification_provider.dart';
+import 'package:provider/provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import '../../utils/app_imports.dart';
+
+import '../../components/Common_appbar.dart';
+import '../../components/bahamas_text_widget.dart';
+import '../../small-widgets/app_assets.dart';
+import '../../small-widgets/app_colors.dart';
+import '../../small-widgets/app_date_time_formatter.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -10,114 +18,121 @@ class NotificationScreen extends StatefulWidget {
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
-
-  List daysList = ["Today", "Yesterday", "Monday"];
+  List daysList = ["Today", "Yesterday", "Earlier"];
   @override
   void initState() {
     // TODO: implement initState
+    super.initState();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final provider = Provider.of<NotificationProvider>(context, listen: false);
       provider.fetchNotifications();
     },);
-    super.initState();
   }
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final provider = context.watch<NotificationProvider>();
+    final groups = provider.groupedNotifications;
+
 
     return Scaffold(
       appBar: CommonAppbar(
         title: 'Notification',
         actions: PopupMenuButton(
           color: AppColors.white,
-          offset: const Offset(0, 40),
+          offset: Offset(0, 40),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           onSelected: (value) {
             if (value == 0) {
+              provider.readNotification();
+              // Handle Read All
             } else if (value == 1) {
+              provider.unReadNotification();
+
+              // Handle Unread All
             } else if (value == 2) {
+              provider.deleteNotification();
+
+              // Handle Delete All
             }
           },
           itemBuilder: (context) => [
             PopupMenuItem(
-              height: screenHeight * 0.059,
+              height: 48.h,
               value: 0,
               child: Column(
                 children: [
                   Row(
                     children: [
-                      Image.asset(AppAssets.readAll, height: screenWidth * 0.075, width: screenWidth * 0.075),
-                      SizedBox(width: screenWidth * 0.02),
+                      Image.asset(AppAssets.iconReadAll, height: 30.w, width: 30.w),
+                      SizedBox(width: 8.w),
                       BahamasTextWidget(
                         text: "Read All",
-                        fontSize: screenWidth * 0.037,
+                        fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.blackBlue,
+                        color: AppColors.black0303,
                       )
                     ],
                   ),
-                  SizedBox(height: screenHeight * 0.012),
+                  SizedBox(height: 10.h),
                   Container(
-                    height: screenHeight * 0.0012,
+                    height: 1.h,
                     width: double.infinity,
-                    color: AppColors.blackBlue,
+                    color: AppColors.lightDivider,
                   )
                 ],
               ),
             ),
             PopupMenuItem(
-              height: screenHeight * 0.059,
+              height: 48.h,
               value: 1,
               child: Column(
                 children: [
                   Row(
                     children: [
-                      Image.asset(AppAssets.unreadAll, height: screenWidth * 0.075, width: screenWidth * 0.075),
-                      SizedBox(width: screenWidth * 0.02),
+                      Image.asset(AppAssets.iconUnreadAll, height: 30.w, width: 30.w),
+                      SizedBox(width: 8.w),
                       BahamasTextWidget(
                         text: "Unread All",
-                        fontSize: screenWidth * 0.037,
+                        fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.blackBlue,
+                        color: AppColors.black0303,
                       )
                     ],
                   ),
-                  SizedBox(height: screenHeight * 0.012),
+                  SizedBox(height: 10.h),
                   Container(
-                    height: screenHeight * 0.0012,
+                    height: 1.h,
                     width: double.infinity,
-                    color: AppColors.blackBlue,
+                    color: AppColors.lightDivider,
                   )
                 ],
               ),
             ),
             PopupMenuItem(
-              height: screenHeight * 0.049,
+              height: 40.h,
               value: 2,
               child: Row(
                 children: [
-                  Image.asset(AppAssets.deleteAll, height: screenWidth * 0.075, width: screenWidth * 0.075),
-                  SizedBox(width: screenWidth * 0.02),
+                  Image.asset(AppAssets.iconDelectRed, height: 30.w, width: 30.w),
+                  SizedBox(width: 8.w),
                   BahamasTextWidget(
-                    text: "Delete",
-                    fontSize: screenWidth * 0.037,
+                    text: "Delete All",
+                    fontSize: 14.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.blackBlue,
+                    color: AppColors.black0303,
                   )
                 ],
               ),
             ),
           ],
           child: Padding(
-            padding: EdgeInsets.only(right: screenWidth * 0.04),
-            child: Image.asset(AppAssets.groupChats, height: screenWidth * 0.075, width: screenWidth * 0.075),
+            padding: EdgeInsets.only(right: 16.w),
+            child: Image.asset(AppAssets.iconPopUpMenu, height: 30.w, width: 30.w),
           ),
         ),
       ),
       body: Consumer<NotificationProvider>(
-        builder: (context, provider, child) {
-          final groups = provider.groupedNotifications;
+        builder: (context, notificationProvider, child) {
           if (provider.isLoading) {
             return Center(child: CircularProgressIndicator());
           }
@@ -128,159 +143,160 @@ class _NotificationScreenState extends State<NotificationScreen> {
             onRefresh: () {
               return provider.fetchNotifications();
             },
-            child: ListView(physics: AlwaysScrollableScrollPhysics(),
-
+            child: ListView(
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
               children: [
-                if (groups.isEmpty)
-                  SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.9,
-                      child: Center(child: BahamasTextWidget(text: "No notifications found."))),
-                if (groups.isNotEmpty)
+                if (groups?.docs.isEmpty ?? true)
+                       SizedBox(
+                         height: MediaQuery.of(context).size.height * 0.9,
+                           child: Center(child: BahamasTextWidget(text: "No notifications found."))),
+                if (groups?.docs.isNotEmpty ?? false)
                   ListView.builder(
                     shrinkWrap: true,
-                    physics: AlwaysScrollableScrollPhysics(),
-                    itemCount: groups.length,
-                    padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),
-                    itemBuilder: (context, index) {
-                      var daysName = daysList[index];
-                      final group = groups[index];
-                      final items = group.notifications;
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 20.h),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            BahamasTextWidget(
-                              text: group.id,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.black,
-                            ),
-                            Column(children: items.map((noti) {
-                              return Slidable(
-                                closeOnScroll: true,
-                                endActionPane: ActionPane(extentRatio: .21, motion: const ScrollMotion(), children: [
-                                  InkWell(
-                                    onTap : (){
-                                      provider.deleteNotification(notificationId: noti.id);
-                                    },
-                                    child: Container(
-                                      width: MediaQuery.of(context).size.width * .18,
-                                      color: AppColors.red,
-                                      child: Center(
-                                        child: Image.asset(AppAssets.deleteIcon, width: 25.w, height: 25.w),
+                      physics: AlwaysScrollableScrollPhysics(),
+                      itemCount: groups?.docs.length,
+                      padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),
+                      itemBuilder: (context, index) {
+                    var daysName = daysList[index];
+                    final group = groups?.docs[index];
+                    final items = group?.notifications;
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 20.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          BahamasTextWidget(
+                            text: group?.id ?? "",
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.black,
+                          ),
+                          Column(children: items!.map((noti) {
+                      return Slidable(
+                        closeOnScroll: true,
+                        endActionPane: ActionPane(extentRatio: .21, motion: const ScrollMotion(), children: [
+                InkWell(
+                  onTap : (){
+                    provider.deleteNotification(notificationId: noti.id);
+                  },
+                  child: Container(
+                        width: MediaQuery.of(context).size.width * .18,
+                        color: AppColors.red,
+                        child: Center(
+                          child: Image.asset(AppAssets.iconDelect, width: 25.w, height: 25.w),
+                        ),
+                  ),
+                )
+                        ]),
+                        child: InkWell(
+                          onTap: () => provider.readNotification(notificationId: noti.id),
+                          child: ListTile(
+                                      selected: true,
+                                      selectedColor: Color(0xf8d7cfc8),
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Image.asset(AppAssets.iconTemple, height: 40.w, width: 40.w),
+
+                                      title: BahamasTextWidget(
+                                            text: noti.title,
+                                            fontSize: 16.sp,
+                                            textAlign: TextAlign.start,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.black2424,
                                       ),
-                                    ),
-                                  )
-                                ]),
-                                child: InkWell(
-                                  onTap: () => provider.readNotification(notificationId: noti.id),
-                                  child: ListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    leading: Image.asset(AppAssets.iconTemple, height: 40.w, width: 40.w),
+                                      subtitle: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
 
-                                    title: BahamasTextWidget(
-                                      text: noti.title,
-                                      fontSize: 16.sp,
+                                            children: [
+                                    BahamasTextWidget(
+                                      text: noti.message,
+                                      fontSize: 11.sp,
                                       textAlign: TextAlign.start,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.black,
-                                    ),
-                                    subtitle: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      maxLines: 5,
+                                      overflow: TextOverflow.ellipsis,
 
-                                      children: [
-                                        BahamasTextWidget(
-                                          text: noti.message,
-                                          fontSize: 11.sp,
-                                          textAlign: TextAlign.start,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-
-                                          fontWeight: FontWeight.w400,
-                                          color: AppColors.black,
-                                        ),
-                                        SizedBox(height: 5.h),
-                                        Align(
-                                          alignment: Alignment.centerRight,
-                                          child: BahamasTextWidget(
-                                            text: changeDateFormat(noti.startDate),
-                                            fontSize: 11.sp,
-                                            fontWeight: FontWeight.w400,
-                                            color: AppColors.black,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },).toList(),),
-                            // ListView.builder(
-                            //   padding: EdgeInsets.zero,
-                            //   itemCount: 4,
-                            //   physics: NeverScrollableScrollPhysics(),
-                            //   shrinkWrap: true,
-                            //   itemBuilder: (BuildContext context, int index2) {
-                            //     return Slidable(
-                            //       endActionPane: ActionPane(extentRatio: .25, motion: const ScrollMotion(), children: [
-                            //         Container(
-                            //           width: MediaQuery.of(context).size.width * .23,
-                            //           color: AppColors.red,
-                            //           child: Center(
-                            //             child: Image.asset(AppAssets.iconDelect, width: 25.w, height: 25.w),
-                            //           ),
-                            //         )
-                            //       ]),
-                            //       child: ListTile(
-                            //         contentPadding: EdgeInsets.zero,
-                            //         leading: Image.asset(AppAssets.iconTemple, height: 40.w, width: 40.w),
-                            //         title: BahamasTextWidget(
-                            //           text: "Lorem ipsum dolor sit amet ",
-                            //           fontSize: 16.sp,
-                            //           textAlign: TextAlign.start,
-                            //           fontWeight: FontWeight.w600,
-                            //           color: AppColors.black2424,
-                            //         ),
-                            //         subtitle: Column(
-                            //           crossAxisAlignment: CrossAxisAlignment.start,
-                            //           children: [
-                            //             BahamasTextWidget(
-                            //               text: "Eget tortor ultricies turpis at pellentesque fam",
-                            //               fontSize: 11.sp,
-                            //               textAlign: TextAlign.start,
-                            //               fontWeight: FontWeight.w400,
-                            //               color: AppColors.black2424,
-                            //             ),
-                            //             SizedBox(height: 5.h),
-                            //             Align(
-                            //               alignment: Alignment.centerRight,
-                            //               child: BahamasTextWidget(
-                            //                 text: "12:20  10/05/2024",
-                            //                 fontSize: 11.sp,
-                            //                 fontWeight: FontWeight.w400,
-                            //                 color: AppColors.black4848,
-                            //               ),
-                            //             ),
-                            //           ],
-                            //         ),
-                            //       ),
-                            //     );
-                            //   },
-                            // ),
-                          ],
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.black2424,
+                          ),
+                          SizedBox(height: 5.h),
+                          Align(
+                                      alignment: Alignment.centerRight,
+                                      child: BahamasTextWidget(
+                                        text: changeDateFormat(noti.startDate),
+                                        fontSize: 11.sp,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.black4848,
+                                      ),
+                          ),
+                                            ],
+                                      ),
+                          ),
                         ),
                       );
-                    },
-                  ),
+                          },).toList(),),
+                          // ListView.builder(
+                          //   padding: EdgeInsets.zero,
+                          //   itemCount: 4,
+                          //   physics: NeverScrollableScrollPhysics(),
+                          //   shrinkWrap: true,
+                          //   itemBuilder: (BuildContext context, int index2) {
+                          //     return Slidable(
+                          //       endActionPane: ActionPane(extentRatio: .25, motion: const ScrollMotion(), children: [
+                          //         Container(
+                          //           width: MediaQuery.of(context).size.width * .23,
+                          //           color: AppColors.red,
+                          //           child: Center(
+                          //             child: Image.asset(AppAssets.iconDelect, width: 25.w, height: 25.w),
+                          //           ),
+                          //         )
+                          //       ]),
+                          //       child: ListTile(
+                          //         contentPadding: EdgeInsets.zero,
+                          //         leading: Image.asset(AppAssets.iconTemple, height: 40.w, width: 40.w),
+                          //         title: BahamasTextWidget(
+                          //           text: "Lorem ipsum dolor sit amet ",
+                          //           fontSize: 16.sp,
+                          //           textAlign: TextAlign.start,
+                          //           fontWeight: FontWeight.w600,
+                          //           color: AppColors.black2424,
+                          //         ),
+                          //         subtitle: Column(
+                          //           crossAxisAlignment: CrossAxisAlignment.start,
+                          //           children: [
+                          //             BahamasTextWidget(
+                          //               text: "Eget tortor ultricies turpis at pellentesque fam",
+                          //               fontSize: 11.sp,
+                          //               textAlign: TextAlign.start,
+                          //               fontWeight: FontWeight.w400,
+                          //               color: AppColors.black2424,
+                          //             ),
+                          //             SizedBox(height: 5.h),
+                          //             Align(
+                          //               alignment: Alignment.centerRight,
+                          //               child: BahamasTextWidget(
+                          //                 text: "12:20  10/05/2024",
+                          //                 fontSize: 11.sp,
+                          //                 fontWeight: FontWeight.w400,
+                          //                 color: AppColors.black4848,
+                          //               ),
+                          //             ),
+                          //           ],
+                          //         ),
+                          //       ),
+                          //     );
+                          //   },
+                          // ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           );
         },
 
       ),
-
     );
   }
 }
-

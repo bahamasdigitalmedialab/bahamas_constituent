@@ -18,7 +18,7 @@ class BahamasTextWidget extends StatelessWidget {
   final TextStyle? styleOverride;
 
   const BahamasTextWidget({
-    Key? key,
+    super.key,
     required this.text,
     this.fontSize = 14,
     this.fontWeight = FontWeight.w500,
@@ -31,7 +31,7 @@ class BahamasTextWidget extends StatelessWidget {
     this.height,
     this.textDirection,
     this.styleOverride,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

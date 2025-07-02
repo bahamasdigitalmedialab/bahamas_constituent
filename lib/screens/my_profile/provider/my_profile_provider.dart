@@ -1,15 +1,10 @@
-import 'dart:convert';
 import 'dart:developer';
 
 import 'package:bahamas_constituent/data/services/repository/profile_repo.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../data/services/api/api_constants.dart';
-import '../../../data/services/network/networkapiServices.dart';
-import '../../../data/services/storage/local_config.dart';
-import '../../../utils/utils.dart';
+import '../../authentication/biometric/biometric_config.dart';
+import '../../authentication/biometric/biometric_helper.dart';
 
 
 class MyProfileProvider with ChangeNotifier{
@@ -39,14 +34,39 @@ class MyProfileProvider with ChangeNotifier{
             (route) => false,
       );
     }
-    else if(result != null && result.message == "ProfileGet"){
-      log("JWT Token validated && ${result.status}");
-      Navigator.pushNamedAndRemoveUntil(
-       NavigatorService.navigatorKey.currentContext!,
-        // navKey.currentContext!,
-        AppRoutes.dashboard,
-            (route) => false,
-      );
+    else if(result?.message == "Profile Fetched Successfully"){
+      log("JWT Token validated && ${result?.status}");
+      authenticate() async {
+
+        log("dashboard Opened");
+        final prefs = await SharedPreferences.getInstance();
+        final biometricHelper = BiometricHelper();
+        final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+        log('is biometric available ==> $isBiomatric and can auth ${biometricHelper.canAuthenticate()}');
+        if(await biometricHelper.canAuthenticate()){
+          final isAuthenticated = await biometricHelper.authenticate();
+          if(isAuthenticated == false){
+            Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.signin, (route) => false,);
+          }
+        }else {
+          return null ;
+        }
+      }
+
+      authenticate().then((value) {
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          // navKey.currentContext!,
+          AppRoutes.dashboard,
+              (route) => false,
+        );
+      },);
+      // Navigator.pushNamedAndRemoveUntil(
+      //  NavigatorService.navigatorKey.currentContext!,
+      //   // navKey.currentContext!,
+      //   AppRoutes.dashboard,
+      //       (route) => false,
+      // );
     }
     return true;
   }

@@ -1,8 +1,5 @@
-import 'dart:convert';
-import 'dart:developer';
 
 import 'package:bahamas_constituent/data/services/network/networkapiServices.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../utils/utils.dart';
 import '../api/api_constants.dart';
@@ -33,12 +30,12 @@ class ProfileRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
 
   Future<ResponseHelper?> updateProfile(dynamic data) async {
-    final url = BhamasaApiConstant.fetchProfileApi;
+    final url = BhamasaApiConstant.updateProfile;
 
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
@@ -53,7 +50,7 @@ class ProfileRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
 

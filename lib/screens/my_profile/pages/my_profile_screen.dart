@@ -1,182 +1,172 @@
+import 'package:bahamas_constituent/screens/my_profile/provider/profile_provider.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
-import 'package:country_code_picker/country_code_picker.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-
-import '../../../components/Common_appbar.dart';
-import '../../../components/bahamas_button.dart' show BahamasButton;
-import '../../../components/bahamas_text_field.dart';
-import '../../../components/bahamas_text_widget.dart';
-import '../../../small-widgets/app_assets.dart';
-import '../../../small-widgets/app_colors.dart';
 import '../provider/my_profile_provider.dart';
+import '../widget/name_controller.dart';
 
-class MyProfileScreen extends StatefulWidget {
+
+class MyProfileScreen extends StatelessWidget {
   const MyProfileScreen({super.key});
 
-  @override
-  State<MyProfileScreen> createState() => _MyProfileScreenState();
-}
-
-class _MyProfileScreenState extends State<MyProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
+    final cameraProvider = Provider.of<MyProfileProvider>(context);
+    double responsiveSize(double size) {
+      return size * (screenWidth / 375);
+    }
+
     return Scaffold(
-      appBar: CommonAppbar(title: "My Profile"),
+      appBar: const CommonAppbar(title: 'My Profile Screen'),
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04, vertical: screenHeight * 0.024),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Align(
-                alignment: Alignment.center,
-                child: SizedBox(
-                  height: screenHeight * 0.126,
-                  width: screenWidth * 0.256,
-                  child: Stack(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 2),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(100),
-                          child: Image.network(
-                            "",
-                            height: screenHeight * 0.123,
-                            width: screenWidth * 0.256,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Image.asset(
-                                AppAssets.user1,
-                                height: screenHeight * 0.123,
-                                width: screenWidth * 0.256,
-                                fit: BoxFit.cover,
-                              );
-                            },
-                          ),
-                        ),
+          padding: const EdgeInsets.all(10.0),
+          child: Consumer<ProfileProvider>(
+            builder:  (context, profileProvider, child) {
+              final profileData = profileProvider.profile;
+              return  Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: GestureDetector(
+                      child: ClipRRect(
+                      borderRadius: BorderRadius.circular(100),
+              child:CachedNetworkImage(imageUrl:profileData?.image ?? "",
+              height: 100.sp,
+              width: 100.sp,
+              // height: screenHeight * 0.123,
+              // width: screenWidth * 0.256,
+              fit: BoxFit.cover,
+              placeholder: (context, url) => Container(
+              height: 60,
+              width: 60,
+              color: Color(0xffEAF7FB),
+              child: Icon(
+              Icons.person,
+              size: 40,
+              color: AppColors.primary,
+              ),
+              ),
+              errorWidget: (context, url, error) =>
+              Container(
+              height: 60,
+              width: 60,
+              color: Color(0xffEAF7FB),
+              child: Icon(
+              Icons.person,
+              size: 40,
+              color: AppColors.primary,
+              ),
+              )
+              //     Image.asset(
+              // AppAssets.user1,
+              // height: screenHeight * 0.123,
+              // width: screenWidth * 0.256,
+              // fit: BoxFit.cover,
+              // ) ,
+              ),
+
+
+
+              ),
+              )
+
+                    ),
+                  ),
+                  hSizedBox,
+                   BahamasTextWidget(
+                    text: profileData?.name ?? "",
+                    fontSize: 19,
+                  ),
+                   BahamasTextWidget(
+                    text: profileData?.email ?? "",
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.grey,
+                  ),
+                   BahamasTextWidget(
+                    text: "Citizen points",
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.grey,
+                  ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: Container(
+                      height: MediaQuery.of(context).size.height * 0.047,
+                      width: MediaQuery.of(context).size.width * 0.25 ,
+                      decoration: BoxDecoration(
+                        color: Colors.deepOrange.shade50,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0XFFE07819)),
                       ),
-                      Positioned(
-                        right: 0,
-                        bottom: 4,
-                        child: InkWell(
-                          onTap: () {
-                            showModalBottomSheet(
-                              context: context,
-                              builder: (context) {
-                                return ListView(
-                                  shrinkWrap: true,
-                                  children: [
-                                    SizedBox(height: screenHeight * 0.012),
-                                    Center(
-                                      child: Container(height: screenHeight * 0.0037, width: screenWidth * 0.102, color: AppColors.blackBlue),
-                                    ),
-                                    SizedBox(height: screenHeight * 0.03),
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: InkWell(
-                                              onTap: () {},
-                                              child: Container(
-                                                height: screenHeight * 0.055,
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.primary,
-                                                  borderRadius: BorderRadius.circular(10),
-                                                ),
-                                                child: Center(
-                                                  child: Text("Camera",
-                                                      style: GoogleFonts.poppins(fontSize: screenWidth * 0.04, fontWeight: FontWeight.w600, color: AppColors.white)),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(width: screenWidth * 0.025),
-                                          Expanded(
-                                            child: InkWell(
-                                              onTap: () {},
-                                              child: Container(
-                                                height: screenHeight * 0.055,
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.primary,
-                                                  borderRadius: BorderRadius.circular(10),
-                                                ),
-                                                child: Center(
-                                                  child: Text("Gallery",
-                                                      style: GoogleFonts.poppins(fontSize: screenWidth * 0.04, fontWeight: FontWeight.w600, color: AppColors.white)),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            );
-                          },
-                          child: Container(
-                            height: 30,
-                            width: 30,
-                            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                            child: Icon(
-                              Icons.camera_alt_outlined,
-                              color: AppColors.white,
-                              size: 20,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              profileData?.citizenPoints.toString() ?? "",
+                              style: TextStyle(
+                                color: AppColors.black,
+                                fontSize: responsiveSize(16),
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 2),
+                            Image.asset(
+                              AppAssets.points ?? "",
+                              height: responsiveSize(24),
+                              width: responsiveSize(24),
+                              errorBuilder: (context, error, stackTrace) {
+                                return Icon(Icons.star, color: AppColors.white, size: responsiveSize(24));
+                              },
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-              BahamasTextFormField(
-                label: "Full Name",
-                hintText: "Esther Howard",
-              ),
-              BahamasTextFormField(
-                label: "Email Address",
-                hintText: "esther.howard@gmail.com",
-              ),
-              BahamasTextFormField(
-                label: "Gender",
-                hintText: "Male",
-                suffixIcon: Icon(Icons.male_rounded,color: Colors.black,),
-              ),
-              BahamasTextFormField(
-                label: "Date of Birth",
-                hintText: "Select interest",
-                suffixIcon: Icon(Icons.keyboard_arrow_down_outlined),
-              ),
-              BahamasTextFormField(
-                label: "Interests   ",
-              ),
-              SizedBox(height: screenHeight * 0.036),
-              BahamasButton(
-                  textStyle: GoogleFonts.montserrat(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: screenWidth * 0.050,
+                  const SizedBox(height: 47),
+                   NameContainer(fullName: profileData?.name ?? "",
+                   email:  profileData?.email ?? "",
+                   gender:  profileData!.gender.isEmpty ?"Not Found" : profileData.gender,
+dateofBirth: profileData.dob?.isEmpty ?? true ? "Not Found" :changeDateFormatDMYTSD(profileData.dob ?? ""),
+interests:  profileData.interests,
+// interests: ["HealthCare", "Education"],
+                   ),
+                  const SizedBox(height: 50),
+
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25.0),
+                      ),
+                      fixedSize: Size(responsiveSize(346), responsiveSize(55)),
+                      backgroundColor: const Color(0XFF00778B),
+                    ),
+                    onPressed: () {
+                      Navigator.pushReplacementNamed(context, AppRoutes.editProfile);
+                    },
+                    child:  Text(
+                      'Edit Profile',
+                      style: TextStyle(color: Colors.white, fontSize: 22,fontFamily: GoogleFonts.montserrat().fontFamily),
+                    ),
                   ),
-                  radius: BorderRadius.circular(screenWidth * 0.25),
-                  onTap: () {},
-                  buttonText: 'Save Change', width: null, height: null,)
-            ],
+                ],
+              );
+            },
+
           ),
         ),
       ),
     );
   }
 }
-

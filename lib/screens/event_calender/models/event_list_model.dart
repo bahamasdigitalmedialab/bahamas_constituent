@@ -198,9 +198,7 @@ class Event {
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
       v: json['__v'],
-      createdBy: json['created_by'] != null
-          ? json['created_by']
-          : '',
+      createdBy: json['created_by'] ?? '',
       // createdBy: json['created_by'] != null
       //     ? EventCreatedBy.fromJson(json['created_by'])
       //     : EventCreatedBy.empty(),

@@ -9,6 +9,8 @@ import '../provider/dashboard_provider.dart';
 import '../provider/home_provider.dart';
 
 class HorizontalDatePicker extends StatefulWidget {
+  const HorizontalDatePicker({super.key});
+
   @override
   _HorizontalDatePickerState createState() => _HorizontalDatePickerState();
 }

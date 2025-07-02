@@ -1,10 +1,12 @@
 import 'dart:developer';
-import '../../../data/services/repository/notification_repository.dart';
+import 'package:bahamas_constituent/data/services/repository/notification_repository.dart';
+import 'package:flutter/material.dart';
+import '../../../data/services/storage/local_config.dart';
 import '../../../main.dart';
-import '../../../utils/app_imports.dart';
 import '../../../utils/utils.dart';
 import '../models/NotificationListModel.dart';
 class NotificationProvider with ChangeNotifier {
+  final NotificationRepo notiRepo = NotificationRepo();
   bool _isLoading = false;
   bool get isLoading => _isLoading;
   setLoading(bool value){
@@ -14,8 +16,8 @@ class NotificationProvider with ChangeNotifier {
   setButtonLoading(bool value){
     _isButtonLoading = false;
   }
-  List<NotificationGroup> _notificationGroups = [];
-  List<NotificationGroup> get groupedNotifications => _notificationGroups;
+  NotificationListData? _notificationGroups;
+  NotificationListData? get groupedNotifications => _notificationGroups;
   bool isNotification = true;
   void updateNotification(bool notificationStatus) {
     isNotification = notificationStatus;
@@ -24,17 +26,17 @@ class NotificationProvider with ChangeNotifier {
   Future<void> fetchNotifications() async {
 setLoading(true);
 
-    final response = await NotificationRepo().NotificationList();
+    final response = await notiRepo.NotificationList();
 
 
 log("Successfully Fetch Notification List Response Result => ${response?.status} & Response Status => ${response?.statusText}");
 
-    if (response != null && response.status == 200) {
+    if (response?.status && response?.statusText == "SUCCESS" ) {
       setLoading(false);
-      _notificationGroups =  response.body['data'];
+      _notificationGroups = NotificationListData.fromJson(response?.body['data']);
     } else {
        setLoading(false);
-      _notificationGroups = [];
+      // _notificationGroups = [];
     }
 
     notifyListeners();
@@ -44,15 +46,16 @@ setLoading(true);
 
     final response = await NotificationRepo().ReadNotification(notificationId!);
 
+log("Successfully Read Notifications => Response Result => ${response?.status} & Response Status => ${response?.statusText}");
 
 
-    if (response != null && response.status == 200) {
+    if (response?.status && response?.statusText == "SUCCESS") {
       setLoading(false);
-      Utils.greenToastMessage(response.message ?? "All Notification Read Successfully");
-      log("Successfully Read Notifications => Response Result => ${response.status} & Response Status => ${response.statusText}");
+      Utils.greenToastMessage(response?.message ?? "All Notification Read Successfully");
     } else {
        setLoading(false);
-       log("Failed to Read Notifications => Response Result => ${response?.status} & Response Status => ${response?.statusText}");
+      Utils.toastMessage(response?.message ?? "Failed to Read Notification");
+
 
     }
 
@@ -63,38 +66,28 @@ setLoading(true);
 
     final response = await NotificationRepo().unReadNotification(notificationId!);
 
-
-
-    if (response != null && response.status == 200) {
+log("Failed to Read All Notification => Response Result => ${response?.status} & Response Status => ${response?.statusText}");
+    if (response?.status && response?.statusText == "SUCCESS") {
       setLoading(false);
-      Utils.greenToastMessage(response.message ??"All Notification Read Successfully");
+      Utils.greenToastMessage(response?.message ??"All Notification Read Successfully");
       fetchNotifications();
-      log("Successfully Read All Notification => Response Result => ${response.status} & Response Status => ${response.statusText}");
-    } else {
+     } else {
        setLoading(false);
-       log("Failed to Read All Notification => Response Result => ${response?.status} & Response Status => ${response?.statusText}");
-
     }
 
     notifyListeners();
   }
   Future<void> deleteNotification({String? notificationId = ""}) async {
-setLoading(true);
-
+    setLoading(true);
     final response = await NotificationRepo().deleteNotification(notificationId!);
-
-
-
-    if (response != null && response.status == 200) {
+    log("Successfully Read All Notification => Response Result => ${response?.status} & Response Status => ${response?.statusText}");
+    if (response?.status && response?.statusText == "SUCCESS") {
       setLoading(false);
-      Utils.greenToastMessage(response.message ??"Notification Deleted Read Successfully");
-      log("Successfully Read All Notification => Response Result => ${response.status} & Response Status => ${response.statusText}");
+      Utils.greenToastMessage(response?.message ??"Notification Deleted Read Successfully");
+      fetchNotifications();
     } else {
        setLoading(false);
-       log("Failed to Read All Notification => Response Result => ${response?.status} & Response Status => ${response?.statusText}");
-
     }
-
     notifyListeners();
   }
   // bool? noti = sp?.getBool(LocalConfig.notiOnOff);
@@ -111,21 +104,22 @@ setLoading(true);
     final response = await NotificationRepo().turnOnOff();
 
 
+log("Successfully Read All Notification => Response Result => ${response?.status} & Response Status => ${response?.statusText}");
 
-    if (response != null && response.status == true) {
+    if (response?.status) {
       setLoading(false);
-      Utils.greenToastMessage(response.message ?? "Notication Status Changed Successfully",);
-      if(response.message == "Notification turn on successfully"){
+      Utils.greenToastMessage(response?.message ?? "Notication Status Changed Successfully",);
+      if(response?.message == "Notification turn on successfully"){
         sp?.putBool(LocalConfig.notiOnOff , true);
 
       }
-      if(response.message == "Notification turn off successfully"){
+      if(response?.message == "Notification turn off successfully"){
         sp?.putBool(LocalConfig.notiOnOff , false);
-        Utils.greenToastMessage(response.message ?? "Notification turn off successfully");
+        Utils.greenToastMessage(response?.message ?? "Notification turn off successfully");
 
 
       }
-      log("Successfully Turn on/Off Notification => Response Result => ${response.status} & Response Status => ${response.statusText}");
+      log("Successfully Turn on/Off Notification => Response Result => ${response?.status} & Response Status => ${response?.statusText}");
     } else {
        setLoading(false);
        log("Failed to Turn on/Off Notification => Response Result => ${response?.status} & Response Status => ${response?.statusText}");

@@ -29,7 +29,7 @@ class NetworkApiService {
           ? uri.replace(queryParameters: params)
           : uri;
 
-      final response = await http.get(finalUri, headers: headers).timeout(Duration(seconds: 15));
+      final response = await http.get(finalUri, headers: headers,).timeout(Duration(seconds: 10));
 
       responseJson = await validateResponse(response, showMessage, false);
     } on SocketException {
@@ -67,7 +67,7 @@ class NetworkApiService {
     ResponseHelper? responseJson;
 
     try {
-      http.Response response = await http.post(Uri.parse(url), body: jsonEncode(data), headers: headers).timeout(const Duration(seconds: 15));
+      http.Response response = await http.post(Uri.parse(url), body: jsonEncode(data), headers: headers).timeout(const Duration(seconds: 10));
 
       responseJson = await validateResponse(response, showMessage, false);
     } on SocketException {

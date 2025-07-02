@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'dart:developer';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 class HomeRepo {
   final NetworkApiService _apiServices = NetworkApiService();
@@ -18,7 +16,7 @@ final url = BhamasaApiConstant.getHomeData + date;
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
 }

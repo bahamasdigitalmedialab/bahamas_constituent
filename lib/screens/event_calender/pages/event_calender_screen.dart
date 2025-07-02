@@ -15,6 +15,7 @@ import '../../../small-widgets/app_assets.dart';
 import '../../../small-widgets/app_colors.dart';
 import '../../../small-widgets/app_date_time_formatter.dart';
 import '../../../utils/routes/routes.dart';
+import '../../../utils/utils.dart';
 import '../provider/calender_provider.dart';
 import '../provider/event_provider.dart';
 
@@ -69,23 +70,23 @@ DateTime selected = DateTime.now();
                     children: [
                       CommonAppbar(
                         title: "Calendar",
-                        actions: InkWell(
-                          onTap: () {
-                            Navigator.pushNamed(context, AppRoutes.createNewEventScreen);
-                          },
-                          child: Container(
-                            margin: EdgeInsets.only(right: 15),
-                            padding: EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.add,
-                              color: AppColors.blackBlue,
-                            ),
-                          ),
-                        ),
+                        // actions: InkWell(
+                        //   onTap: () {
+                        //     Navigator.pushNamed(context, AppRoutes.createNewEventScreen);
+                        //   },
+                        //   child: Container(
+                        //     margin: EdgeInsets.only(right: 15),
+                        //     padding: EdgeInsets.all(3),
+                        //     decoration: BoxDecoration(
+                        //       color: AppColors.primaryLight,
+                        //       shape: BoxShape.circle,
+                        //     ),
+                        //     child: Icon(
+                        //       Icons.add,
+                        //       color: AppColors.blackBlue,
+                        //     ),
+                        //   ),
+                        // ),
                       ),
                       hSizedBox1,
                       Container(
@@ -154,72 +155,77 @@ DateTime selected = DateTime.now();
               final completedEventList = eventProvider.completedEventList?.docs ?? [];
               final upcomingEventList = eventProvider.upcomingEventList?.docs ?? [];
               // log('${eventListData.length} <== data log');
-              return TabBarView(controller: _tabController, children: [
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                child: TabBarView(controller: _tabController, children: [
 
-                eventListData.isEmpty ?  Center(child: Text("No Event Found"),):
-                ListView.builder(itemCount: eventListData.length,
-                  itemBuilder: (context, index) {
+                  eventListData.isEmpty ?  Center(child: Text("No Event Found"),):
+                  ListView.builder(itemCount: eventListData.length,
+                    itemBuilder: (context, index) {
 
-                    final eventData = eventListData[index];
-                    // log('${eventData.id} <== data log');
-                    return  eventCard(
-                      id: eventData.id,
-                      title: eventData.title ?? "N/a",
-                      address: eventData.venue,
-                      lat: eventData.lat,
-                      lang: eventData.lang,
-                      description: eventData.description,
-                      imageUrl: eventData.image?.isEmpty ?? true ? null : eventData.image?.first ,
-                      eventType: "MP’s Public Appearance",
-                      isRsvp: eventData.isRsvp ? true:false,
-                      isLive: eventData.isLive,
-                    );
-                  },              ),
+                      final eventData = eventListData[index];
+                      // log('${eventData.id} <== data log');
+                      return  eventCard(
+                        id: eventData.id,
+                        title: eventData.title ?? "N/a",
+                        address: eventData.venue,
+                        lat: eventData.lat,
+                        lang: eventData.lang,
+                        description: eventData.description,
+                        imageUrl: eventData.image?.isEmpty ?? true ? null : eventData.image?.first ,
+                        eventType: eventData.category?.name ?? "General Event",
+                        isRsvp: eventData.isRsvp ? true:false,
+                        isLive: eventData.isLive,
+                        isCompleted:eventData.isFeedback
+                      );
+                    },              ),
 
-                upcomingEventList.isEmpty ?  Center(child: Text("No Upcoming Event Found"),):
-                ListView.builder(itemCount: upcomingEventList.length,
-                  itemBuilder: (context, index) {
+                  upcomingEventList.isEmpty ?  Center(child: Text("No Upcoming Event Found"),):
+                  ListView.builder(itemCount: upcomingEventList.length,
+                    itemBuilder: (context, index) {
 
-                    final eventData = upcomingEventList[index];
-                    // log('${eventData.id} <== data log');
-                    return  eventCard(
-                      id: eventData.id,
-                      title: eventData.title,
-                      address: eventData.venue,
-                      description: eventData.description,
-                      lat: eventData.lat,
-                      lang: eventData.lang,
-                      imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "N/a",
-                      eventType: "MP’s Public Appearance",
-                      isRsvp: eventData.isRsvp ? true:false,
-                      isLive: eventData.isLive
-                      // isLive: eventData.isLive
-                      // isLive: eventData.i,
-                    );
-                  },              ),
-                completedEventList.isEmpty ?  Center(child: Text("No Completed Event Found"),):
-                ListView.builder(
-                  itemCount: completedEventList.length,
-                  itemBuilder: (context, index) {
-                    final eventData = completedEventList[index];
-                    return  eventCard(
-                      id: eventData.id,
-                      title: eventData.title ?? "N/a",
-                      address: eventData.venue ?? "N/a",
-                      description: eventData.description,
-                      isCompleted: true,
-                      lat: eventData.lat,
-                      lang: eventData.lang,
-                      imageUrl: eventData.image?.isEmpty ?? true ? "N/a":eventData.image?.firstOrNull,
-                      eventType:eventData.category?.name ?? "General Event",
-                      isRsvp: eventData.isRsvp,
-                      isLive: eventData.isLive,
-                    );
-                  },
+                      final eventData = upcomingEventList[index];
+                      // log('${eventData.id} <== data log');
+                      return  eventCard(
+                        id: eventData.id,
+                        title: eventData.title,
+                        address: eventData.venue,
+                        description: eventData.description,
+                        lat: eventData.lat,
+                        lang: eventData.lang,
+                        imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "N/a",
+                          eventType: eventData.category?.name ?? "General Event",
+
+                          isRsvp: eventData.isRsvp ? true:false,
+                        isLive: eventData.isLive
+                        // isLive: eventData.isLive
+                        // isLive: eventData.i,
+                      );
+                    },              ),
+                  completedEventList.isEmpty ?  Center(child: Text("No Completed Event Found"),):
+                  ListView.builder(
+                    itemCount: completedEventList.length,
+                    itemBuilder: (context, index) {
+                      final eventData = completedEventList[index];
+                      return  eventCard(
+                        id: eventData.id,
+                        title: eventData.title ?? "N/a",
+                        address: eventData.venue ?? "N/a",
+                        description: eventData.description,
+                        isCompleted: true,
+                        lat: eventData.lat,
+                        lang: eventData.lang,
+                        imageUrl: eventData.image?.isEmpty ?? true ? "N/a":eventData.image?.firstOrNull,
+                        eventType: eventData.category?.name ?? "General Event",
+                        isRsvp: eventData.isRsvp,
+                        isLive: eventData.isLive,
+                      );
+                    },
 
 
-                ),
-              ]);
+                  ),
+                ]),
+              );
             },
 
           ),
@@ -262,13 +268,13 @@ DateTime selected = DateTime.now();
             onTap: () {
              isCompleted ?Navigator.pushNamed(
                  context,
-                 AppRoutes.completedEventDetails,
+                 AppRoutes.reviewScreen,
                  arguments: {
                    "eventId": id,
                  }
              ) : Navigator.pushNamed(
                   context,
-                  AppRoutes.liveEventDetails,
+                  AppRoutes.rsvpSubmitScreen,
                   arguments: {
                     "eventId": id,
                   }
@@ -379,7 +385,12 @@ DateTime selected = DateTime.now();
                 InkWell(
                   onTap: () {
                     log("this is lat and long $lat and $lang");
-                    eventProvider.openMapLocation(lat, lang);
+                    if(lat == null && lang == null){
+                      Utils.toastMessage("Cordinates Not Found");
+                   }
+                    else{
+                      eventProvider.openMapLocation(lat, lang);
+                    }
                   },
                   child: Image.asset(
                     AppAssets.gpsIcon,
@@ -435,6 +446,7 @@ DateTime selected = DateTime.now();
                       ),
                     ),
                   if (isLive ?? false) SizedBox(width: 12),
+                  if(isRsvp ?? false )
                   Expanded(
                     child: BahamasButton(
                       height: 35,
@@ -503,6 +515,7 @@ DateTime selected = DateTime.now();
                                                 radius: BorderRadius.circular(50.r),
                                                 onTap: () {
                                                   eventProvider.submitRsvp('Yes', id);
+                                                  Navigator.pop(context);
                                                 },
                                                 buttonText: 'Yes',
                                               ),
@@ -513,6 +526,8 @@ DateTime selected = DateTime.now();
                                                 radius: BorderRadius.circular(50.r),
                                                 onTap: () {
                                                   eventProvider.submitRsvp('No', id);
+                                                  Navigator.pop(context);
+
                                                 },
                                                 buttonText: 'No',
                                               ),
@@ -549,7 +564,7 @@ DateTime selected = DateTime.now();
                 onTap: () {
                   Navigator.pushNamed(
                     context,
-                    AppRoutes.reviewPage,
+                    AppRoutes.reviewScreen,
                     arguments: {
                       "eventId" : id,
                     }

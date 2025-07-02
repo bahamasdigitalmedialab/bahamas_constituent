@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'dart:developer';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 class MpTeamRepo {
   final NetworkApiService _apiServices = NetworkApiService();
@@ -18,7 +16,7 @@ class MpTeamRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
 }

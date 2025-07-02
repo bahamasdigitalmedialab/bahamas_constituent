@@ -1,4 +1,6 @@
+import 'package:bahamas_constituent/screens/calender/pages/rate_screen.dart';
 import 'package:bahamas_constituent/screens/health/pages/health.dart';
+import 'package:bahamas_constituent/screens/manage_policy/pages/manage_policy_screen.dart';
 import 'package:bahamas_constituent/screens/terms_and_policies/widgets/about_us_screen.dart';
 import 'package:bahamas_constituent/utils/routes/routes.dart';
 import 'package:flutter/cupertino.dart';
@@ -9,18 +11,35 @@ import '../../screens/authentication/pages/set_password_screen.dart';
 import '../../screens/authentication/pages/signin_screen.dart';
 import '../../screens/authentication/pages/signup_screen.dart';
 import '../../screens/authentication/pages/verify_otp_screen.dart';
-import '../../screens/calender/pages/event_calender_screen.dart';
-import '../../screens/calender/pages/general_event_details.dart';
+import '../../screens/calender/pages/live_event_detail_screen.dart';
+import '../../screens/calender/pages/review_screen.dart';
+import '../../screens/calender/pages/rsvp_submit_screen.dart';
 import '../../screens/event_calender/pages/completed_event_details_screen.dart';
 import '../../screens/event_calender/pages/event_calender_screen.dart';
-import '../../screens/event_calender/pages/live_event_details_screen.dart';
+import '../../screens/event_calender/pages/location_picker_screen.dart';
+import '../../screens/faqs/page/faq_question_screen.dart';
 import '../../screens/health/pages/reply_screen.dart';
 import '../../screens/home/pages/bottom_sheet.dart';
 import '../../screens/issues/pages/issue_detailed.dart';
 import '../../screens/issues/pages/issues_reported.dart';
 import '../../screens/issues/widget/submission.dart';
+import '../../screens/manage_policy/pages/policy_details_screen.dart';
 import '../../screens/mp_team/pages/add_member_screen.dart';
+import '../../screens/my_profile/pages/edit_profile_screen.dart';
+import '../../screens/my_profile/pages/my_profile_screen.dart';
+import '../../screens/notification/notification_screen.dart';
 import '../../screens/onBoarding/onBoarding.dart';
+import '../../screens/polls_and_surveys/pages/add_new_poll_screen.dart';
+import '../../screens/polls_and_surveys/pages/add_new_survey_screen.dart';
+import '../../screens/polls_and_surveys/pages/edit_surveys_screen.dart';
+import '../../screens/polls_and_surveys/pages/ownpoll_survey_screen.dart';
+import '../../screens/polls_and_surveys/pages/polls_and_surveys_screen.dart';
+import '../../screens/polls_and_surveys/pages/polls_download_screen.dart';
+import '../../screens/polls_and_surveys/pages/polls_questions_screen.dart';
+import '../../screens/polls_and_surveys/pages/survey_download_screen.dart';
+import '../../screens/polls_and_surveys/pages/survey_questions_screen.dart';
+import '../../screens/resourceCenter/pages/resource_centre.dart';
+import '../../screens/resourceCenter/widget/resource_piker.dart';
 import '../../screens/splash/splash.dart';
 import '../../screens/terms_and_policies/terms_and_policies_screen.dart';
 import '../../screens/terms_and_policies/widgets/privacy_policy_screen.dart';
@@ -35,19 +54,25 @@ return {
     AppRoutes.onBoarding: (context) => const OnBoarding(),
     AppRoutes.signup: (context) => const SignupScreen(),
     AppRoutes.signin: (context) => const SigninScreen(),
-    AppRoutes.otpVerification: (context) => const VerifyOtpScreen(),
-    AppRoutes.setPassword: (context) => const SetPasswordScreen(),
+    AppRoutes.otpVerification: (context) {
+      Map arguments = args as Map;
+      return VerifyOtpScreen(
+        email : arguments["email"],
+        useFor : arguments["useFor"],
+      );
+    },
+    AppRoutes.setPassword: (context) {
+      Map arugments = args as Map;
+      return  SetPasswordScreen(
+        email: arugments["email"],
+      );
+    },
     AppRoutes.forgotPassword: (context) => const ForgotPasswordScreen(),
     AppRoutes.accountSuccessfully: (context) => const AccountSuccessfullyScreen(),
      AppRoutes.dashboard: (context) => const BottomSheetScreen(),
      AppRoutes.addMember: (context) => const AddMemberScreen(),
     AppRoutes.accessForums: (context) => const AccessForumsScreen(),
-    AppRoutes.threadList: (context) {
-      Map arguments = args as Map;
-      return  Health(
-        title : arguments["title"],
-        forumID : arguments["forumID"],
-      );
+    AppRoutes.threadList: (context) {Map arguments = args as Map;return  Health(title : arguments["title"],forumID : arguments["forumID"],);
 
 
     },
@@ -66,13 +91,32 @@ threadID: arguments['threadID'],
       );
      },
      AppRoutes.eventCalender: (context) => const EventCalenderScreen(),
-     AppRoutes.liveEventDetails: (context) {
+     AppRoutes.rateScreen: (context) => const RateScreenPage(),
+     AppRoutes.reviewScreen: (context){
       Map arguments = args as Map;
-      return  LiveEventDetailsScreen(
-        eventId: arguments["eventId"],
-      );
-
+return ReviewScreen(
+  eventId: arguments["eventId"],
+);
      },
+     AppRoutes.rsvpSubmitScreen: (context) {
+      Map arguments = args as Map;
+      return RsvpSubmitScreen(
+eventId: arguments["eventId"],
+      );
+     },
+     AppRoutes.liveEventDetailScreen: (context) {
+      Map arguments = args as Map;
+      return  LiveEventDetailScreen(eventId: arguments["eventId"],
+
+      );
+     },
+     // AppRoutes.liveEventDetails: (context) {
+     //  Map arguments = args as Map;
+     //  return  LiveEventDetailsScreen(
+     //    eventId: arguments["eventId"],
+     //      );
+     //
+     // },
   AppRoutes.completedEventDetails: (context) {
       Map arguments = args as Map;
       return  CompletedEventDetailsScreen(
@@ -80,9 +124,89 @@ threadID: arguments['threadID'],
       );
 
      },
-     AppRoutes.submissionConfirmationScreen: (context) => const SubmissionConfirmationScreen(),
+     AppRoutes.submissionConfirmationScreen: (context) {
+      Map arguments = args as Map;
+      return SubmissionConfirmationScreen(
+        issueTitleId : arguments['issueTitleId']
+      );
+     } ,
 
 
+
+
+
+//// Resource Category
+     AppRoutes.resourceCategoryList: (context) => ResourceCentre(),
+  AppRoutes.resourcesList: (context) {
+      Map argument = args as Map;
+      return  ResourcePiker(
+        category: argument["category"],
+      );
+
+
+  },
+
+
+
+/// Faq's
+     AppRoutes.faqQuestionsScreen: (context){
+      Map argument = args as Map;
+      return FaqQuestionsScreen(
+        faqCategory: argument['faqCategory'],
+      );
+     } ,
+
+//// Maps
+     AppRoutes.mapPickerScreen: (context) => const MapPickerScreen(),
+
+
+  /// Notification
+
+    AppRoutes.notification: (context) => NotificationScreen(),
+
+//// Profile
+
+    AppRoutes.myProfile: (context) => const MyProfileScreen(),
+    AppRoutes.editProfile: (context) =>  EditProfileScreen(),
+//// Policy
+
+    AppRoutes.policyListScreen: (context) =>  ManagePolicyScreen(),
+    AppRoutes.policyDetailScreen: (context){
+      Map argument = args as Map;
+      return  PolicyDetailsScreen(
+        policyId: argument["policyId"],
+      );
+    },
+
+
+  AppRoutes.addNewPollScreen: (context) => AddNewPollScreen(),
+  AppRoutes.ownPollsScreen: (context) => OwnPollsScreen(),
+  AppRoutes.addNewSurveyScreen: (context) => const AddNewSurveyScreen(),
+  AppRoutes.editSurveysScreen: (context) =>  const EditSurveysScreen(),
+  AppRoutes.pollsAndSurveysScreen: (
+      context) => const PollsAndSurveysScreen(),
+  // AppRoutes.createSurveyScreen: (context) => const CreateSurveyScreen(),
+  // AppRoutes.createFeedbackScreen: (context) => CreateFeedbackScreen(),
+
+  AppRoutes.surveyQuestionScreen: (context) {
+    Map argument = args as Map;
+    return SurveyQuestionScreen(
+      pollSurveyId: argument['pollSurveyId'],
+    );
+  },
+  AppRoutes.pollsQuestionScreen: (context) {
+    Map argument = args as Map;
+    return PollsQuestionScreen(
+      pollSurveyId: argument['pollSurveyId'],
+    );
+  },
+  AppRoutes.pollsDownloadScreen: (context) {
+    Map argument = args as Map;
+    return  PollsDownloadScreen(
+      pollSurveyId: argument["pollSurveyId"],
+    );
+  },
+  AppRoutes.surveyDownloadScreen: (context) => const SurveyDownloadScreen(),
     ///Term and Policy
     AppRoutes.termsAndPoliciesScreen: (context) => const TermsAndPoliciesScreen(),
     AppRoutes.aboutUsScreen: (context) => const AboutUsScreen(),

@@ -1,18 +1,45 @@
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:bahamas_constituent/data/services/repository/issue_repo.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 import '../../../utils/app_imports.dart' as http;
-import '../../../utils/utils.dart';
 import '../models/issue_detail_model.dart';
 import '../models/issue_report_model.dart';
-import '../widget/submission.dart';
 
 class IssueProvider extends ChangeNotifier {
 TextEditingController titleController = TextEditingController();
 TextEditingController descriptionController = TextEditingController();
 TextEditingController locationController = TextEditingController();
+final  venueController = TextEditingController();
+
+
+
+
+String venue = "";
+String latitude = "";
+String longitude = "";
+
+void setLocation(String lat, String lng, String name) {
+  venueController.text = name;
+  venue = name;
+  latitude = lat;
+  longitude = lng;
+  notifyListeners();
+}
+setVenueController(String value){
+  venueController.text = value;
+  notifyListeners();
+}
+
+clearVenueData(){
+  venueController.text = "";
+  venueController.clear;
+  venue == "";
+  uploadImagePath = null;
+  notifyListeners();
+
+}
+
   bool isLoading = false;
   bool isAnonymous = false;
   setIsAnonymous(){
@@ -69,13 +96,13 @@ void filterIssues(String query) {
   notifyListeners();
 }
 
-File? imageFile;
 
   IssueReportData? _issueList;
   IssueReportData? _filteredIssueList;
   IssueReportData? get filteredIssueList => _filteredIssueList;
   IssueReportData? get issueList => _issueList;
   IssueDetail? issueDetail;
+File? imageFile;
 setImageFile(File file ){
   imageFile = file;
   notifyListeners();
@@ -87,42 +114,42 @@ setimageUrl(String value){
   log("Image Uploaded url $uploadImageUrl");
   notifyListeners();
 }
-Future<void> pickImage(ImageSource source) async {
-  final picker = ImagePicker();
-  final pickedFile = await picker.pickImage(source: source);
-  // final eventRepo = EventRepository();
-  if (pickedFile != null) {
-    final file = File(pickedFile.path);
-    uploadImagePath = pickedFile;
+  Future<void> pickImage(ImageSource source) async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: source);
+    // final eventRepo = EventRepository();
+    if (pickedFile != null) {
+      final file = File(pickedFile.path);
+      uploadImagePath = pickedFile;
 
-    print("📷 Selected file: $file");
-    print("📂 File path: ${file.path}");
+      print("📷 Selected file: $file");
+      print("📂 File path: ${file.path}");
 
-    // setState(() {
-    //   _imageFile = file;
-    // });
+      // setState(() {
+      //   _imageFile = file;
+      // });
 
 
-    // Call the repository to upload the image
+      // Call the repository to upload the image
 
-    ThreadResponse response = await uploadImage(file);
-    response= response;
-    if(response.status == "true"){
+      ThreadResponse response = await uploadImage(file);
+      response= response;
+      if(response.status == "true"){
+        setImageFile(file);
+        log("file uploaded successfully");
+      }
+      // Print full response for debugging
       setImageFile(file);
-      log("file uploaded successfully");
+
+      print("✅ Status: ${response.status}");
+      print("📝 Message: ${response.statusText}");
+      notifyListeners();
+    } else {
+      print('⚠️ No image selected.');
     }
-    // Print full response for debugging
-    setImageFile(file);
-
-    print("✅ Status: ${response.status}");
-    print("📝 Message: ${response.statusText}");
     notifyListeners();
-  } else {
-    print('⚠️ No image selected.');
-  }
-  notifyListeners();
 
-}
+  }
 Future<ThreadResponse> uploadImage(File imageFile) async {
   try {
     var request = http.MultipartRequest(
@@ -282,6 +309,7 @@ notifyListeners();
            Utils.toastMessage("Failed to Load Issue list");
          }
 notifyListeners();
+return null;
   }
   Future<ResponseHelper?> fetchIssueDetail(String issueId) async {
     setLoading(true);
@@ -302,13 +330,14 @@ notifyListeners();
     setLoading(false);
     Utils.toastMessage("Failed To load Issue Detail");
   }
+  return null;
   }
   Future<ResponseHelper?> createIssue() async {
     setLoading(true);
     Map<String , dynamic> data = {
       "title": titleController.text,
       "description": descriptionController.text,
-      "location": locationController.text,
+      "location": venueController.text,
       "is_anonymous": isAnonymous,
       "attachments": uploadImageUrl,
     };
@@ -318,18 +347,29 @@ notifyListeners();
   if(response?.status == 200 || response?.statusText == "SUCCESS"){
     // log("this is response status ${response?.status} and this is body ${response?.body['data']} and status text ${response?.statusText}");
     setLoading(false);
-
+final id = response?.body["data"]["title_id"];
+log("Issue Id in create Issue $id");
 // issueList = response?.body['data'];
 Utils.greenToastMessage("SuccessFully Reported Issue");
-    Navigator.popAndPushNamed(NavigatorService.navigatorKey.currentContext!,AppRoutes.submissionConfirmationScreen);
+    Navigator.popAndPushNamed(NavigatorService.navigatorKey.currentContext!,AppRoutes.submissionConfirmationScreen,
+    arguments: {
+      "issueTitleId" : id
+        }
+
+    ).then((value) {
+      clearController();
+      clearVenueData();
+      notifyListeners();
+    },);
     // issueDetail = IssueDetail.fromJson(response?.body['data']);
 
 
 notifyListeners();
   }else {
     setLoading(false);
-    Utils.toastMessage("Failed To load Issue Detail");
+    Utils.toastMessage("Failed To Create Issue");
   }
+  return null;
   }
 }
 

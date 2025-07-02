@@ -1,6 +1,8 @@
 import 'dart:developer';
+import 'package:bahamas_constituent/data/services/storage/local_config.dart';
 import 'package:flutter/material.dart';
 import '../../../data/services/repository/forum_repo.dart';
+import '../../../main.dart';
 import '../../../utils/utils.dart';
 import '../models/thread_list_model.dart';
 import '../models/thread_with_comment_model.dart';
@@ -20,6 +22,12 @@ class ThreadProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   setLoading(bool value){
     _isLoading = value;
+    notifyListeners();
+  }
+  bool isButtonLoading = false;
+
+  setButtonLoading(bool value){
+    isButtonLoading = value;
     notifyListeners();
   }
   dynamic selectedThread ;
@@ -76,6 +84,18 @@ class ThreadProvider with ChangeNotifier {
   //
   //   notifyListeners();
   // }
+
+
+
+
+  isYou(String id){
+    final userId = sp?.getString(LocalConfig.userId);
+    if(userId == id){
+      return true;
+    }
+    return false;
+  }
+
   Future<void> fetchThreadList(String forumId) async {
     setLoading(true);
 
@@ -189,16 +209,13 @@ notifyListeners();
     final commentContent = commentController.text;
     notifyListeners();
     final result = await forumRepo.commentOnThread(threadId,  commentContent);
+log("status text ${result?.statusText}  status ${result?.status}");
 
-
-
-    if (result?.statusText== "SUCCESS" && result?.status == 201) {
+    if (result?.statusText== "SUCCESS" && result?.status) {
       Utils.greenToastMessage("Successfully commented on Thread");
       fetchThreadComments(threadId);
-
       openTextField(false);
       setLoading(false);
-
 // fetchThreadList(threadId);
 //     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
     }
@@ -216,35 +233,40 @@ notifyListeners();
     // }
     notifyListeners();
   }
-//   Future<void> deleteComment(String commentId,) async {
-//     setLoading(true);
-//
-//     final result = await ForumRepository().deleteComment(commentId);
-//
-//
-//
-//     if (result != null && result.status == 200) {
-//       Utils.greentoastMessage("Successfully deleted comment on Thread");
-//       fetchThreadComments(selectedThreadId);
-//       setLoading(false);
-// // fetchThreadList(threadId);
-// //     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
-//     }
-//     else {
-//       Utils.toastMessage("Failed to delete Comment");
-//       setLoading(false);
-//     }
-//
-//     notifyListeners();
-//   }
-  Future<void> editComment(String commentId, String threadId) async {
+  Future<void> deleteComment(String commentId,) async {
     setLoading(true);
+
+    final result = await forumRepo.deleteComment(commentId);
+
+
+    log("delete comment list result : ${result?.message} and ${result?.status}");
+
+    if (result?.status &&  result?.message == "Comment Deleted successfully") {
+      Utils.greenToastMessage("Successfully deleted comment on Thread");
+      fetchThreadComments(selectedThreadId);
+      setLoading(false);
+// fetchThreadList(threadId);
+//     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
+    }
+    else {
+      Utils.toastMessage("Failed to delete Comment");
+      setLoading(false);
+    }
+
+    notifyListeners();
+  }
+  Future<void> editComment(String commentId, String threadId) async {
+setButtonLoading(true);
+    // setLoading(true);
     final content = commentController.text;
     final result = await forumRepo.editComment(commentId, threadId, content);
+    log("edit comment list result : ${result?.message} and ${result?.status}");
 
-    if (result != null && result.status == 200) {
+    if (result?.status && result?.message == "Your Comment has been update successfully") {
       Utils.greenToastMessage("Successfully edited comment");
-      setLoading(false);
+      setButtonLoading(false);
+
+      // setLoading(false);
 
       openTextField(false);
       commentController.clear();
@@ -254,10 +276,10 @@ notifyListeners();
 //     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
     }
     else {
+      setButtonLoading(false);
       Utils.toastMessage("Failed to Edit comment");
-      setLoading(false);
+      // setLoading(false);
     }
-
     notifyListeners();
   }
 

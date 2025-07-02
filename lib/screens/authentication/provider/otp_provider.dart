@@ -1,10 +1,10 @@
 import 'dart:async';
+import 'dart:core';
 import 'dart:developer';
 
 import 'package:bahamas_constituent/screens/authentication/provider/authentication_provider.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 
-import '../../../data/services/api/api_constants.dart';
 import '../../../data/services/repository/auth_repo.dart';
 
 class OtpProvider extends ChangeNotifier {
@@ -93,55 +93,71 @@ class OtpProvider extends ChangeNotifier {
       );
       // return OtpResponse.fromJson(jsonDecode(response.message));
     } else {
+      setLoading(false);
       CustomSnackbar.redShowSnackBar("Error", response?.message ?? "N/a");
       // return null ;
-      setLoading(false);
 
       throw Exception("Failed to login");
     }
-
+notifyListeners();
   }
-  Future<void> verifyOtp(String otp , {String }) async {
+  Future<void> verifyOtp(String otp, String email, useFor) async {
     setLoading(true);
     final url = BhamasaApiConstant.verifyOtpApi;
     // final otp = int.parse(otpController.text);
-    final email = authprovider.emailController.text;
-    final useFor = userForValue;
+    // final email = authprovider.emailController.text;
+    // final useFor = userForValue;
 
     log("use for value in verify otp $userForValue");
 
     final AuthRepository authRepo = AuthRepository();
 
     log("this is controller stored otp ==> $otp");
+    final Map<String, dynamic> data = {
+      "email" : email,
+      "use_for" : useFor,
+      "otp" : int.parse(otp),
+    };
 
-    final response = await authRepo.VerifyOtpApi({
-      "email" :email,
-      "use_for" : "SignUp", // ForgetPassword, Update Email, SignUp
-      "otp" : otp  // type should be number only
+    Map<String, String> headers = {
+      "Content-Type": "application/json",
+      "Connection": "Keep-Alive",
+    };
+    final response = await authRepo.verifyOtpApi(data, headers);
+    log("response code is ${response?.message.toString()}");
 
-    }, headers);
-    log("response code is ${response?.status.toString()}");
-
-    if (response?.status) {
+    if (response?.message == "OTP has been verified successfully") {
       log("verify otp code ${response?.message}");
 setLoading(false);
-      if (userForValue == "ForgetPassword") {
-        Navigator.pushNamedAndRemoveUntil(
+      if (useFor == "ForgetPassword") {
+        setLoading(false);
+
+        Navigator.popAndPushNamed(
           NavigatorService.navigatorKey.currentContext!,
           AppRoutes.setPassword,
-              (route) => false,
+              // (route) => false,
+          arguments: {
+            "email" : email
+          }
         );
-      } else if (userForValue == "SignUp") {
+      } else if (useFor == "SignUp") {
+        setLoading(false);
+authprovider.signUp();
         // ✅ Call signup function here
         // final authProvider = Provider.of<AuthenticationProvider>(navKey.currentContext!, listen: false);
-        Navigator.pushNamedAndRemoveUntil(
-          NavigatorService.navigatorKey.currentContext!,
-          AppRoutes.setPassword,
-              (route) => false,
-        );
+        // Navigator.pushNamedAndRemoveUntil(
+        //   NavigatorService.navigatorKey.currentContext!,
+        //   AppRoutes.setPassword,
+        //       (route) => false,
+        //     arguments:   {
+        //     "email" : email
+        // }
+        // );
       }
       else {
         // Default case, e.g., login
+        setLoading(false);
+
         Navigator.pushNamedAndRemoveUntil(
           NavigatorService.navigatorKey.currentContext!,
           AppRoutes.dashboard,
@@ -149,9 +165,11 @@ setLoading(false);
         );
       }
     } else {
+      setLoading(false);
+Utils.toastMessage(response?.message ?? "Invalid OTP");
       throw Exception("Failed to verify OTP");
     }
-    setLoading(false);
+    // setLoading(false);
     notifyListeners();
   }
 }

@@ -173,14 +173,16 @@ class UserDetail {
   final String id;
   final String name;
   final String? image;
+  final String? constituencyName;
 
-  UserDetail({required this.id, required this.name, this.image});
+  UserDetail({required this.id, required this.name, this.image , this.constituencyName});
 
   factory UserDetail.fromJson(Map<String, dynamic> json) {
     return UserDetail(
       id: json['_id'] ?? "",
       name: json['name'] ?? "",
       image: json['image'],
+      constituencyName: json['constituency_name'],
     );
   }
 
@@ -193,6 +195,7 @@ class UserDetail {
       '_id': id,
       'name': name,
       'image': image,
+      'constituency_name': constituencyName,
     };
   }
 }

@@ -4,12 +4,10 @@ import 'package:bahamas_constituent/screens/my_profile/provider/profile_provider
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
-
-import '../../../components/Bahamas_modal.dart';
 import '../../../components/bahamas_text_field.dart';
 import '../../../components/sizes_box.dart';
 import '../../../small-widgets/app_assets.dart';
-import '../../../small-widgets/app_colors.dart';
+import '../../home/pages/profile_drawer.dart';
 import '../provider/mp_team_provider.dart';
 import '../widgets/mp_team_widget.dart';
 
@@ -21,6 +19,8 @@ class MPTeamScreen extends StatefulWidget {
 }
 
 class _MPTeamScreenState extends State<MPTeamScreen> {
+  final GlobalKey<ScaffoldState> _key = GlobalKey();
+
   @override
   void initState() {
     // TODO: implement initState
@@ -37,6 +37,9 @@ provider.fetchMpTeam();
     final TeamProvider = context.watch<MpTeamProvider>();
 
     return Scaffold(
+
+    key: _key,
+    drawer: ProfileDrawer(),
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(100),
         child: Consumer<ProfileProvider>(
@@ -81,24 +84,24 @@ provider.fetchMpTeam();
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              subtitle: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.location_on_outlined,
-                    size: 15,
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    "Bank location",
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      // fontFamily: GoogleFonts.montserrat().fontFamily
-                    ),
-                  ),
-                ],
-              ),
+              // subtitle: Row(
+              //   mainAxisAlignment: MainAxisAlignment.start,
+              //   children: [
+              //     const Icon(
+              //       Icons.location_on_outlined,
+              //       size: 15,
+              //     ),
+              //     const SizedBox(width: 3),
+              //     Text(
+              //       "Bank location",
+              //       style: TextStyle(
+              //         fontSize: 12,
+              //         fontWeight: FontWeight.bold,
+              //         // fontFamily: GoogleFonts.montserrat().fontFamily
+              //       ),
+              //     ),
+              //   ],
+              // ),
               trailing: SizedBox(
                 width: 100,
                 height: 18,
@@ -111,7 +114,9 @@ provider.fetchMpTeam();
                           children: [
                             IconButton(
                               padding: EdgeInsets.zero,
-                              onPressed: () {},
+                              onPressed: () {
+
+                              },
                               icon: Image.asset(
                                 AppAssets.bellIcon,
                               ),
@@ -134,6 +139,8 @@ provider.fetchMpTeam();
                         IconButton(
                           padding: EdgeInsets.zero,
                           onPressed: () {
+                            _key.currentState?.openDrawer();
+
                           },
                           icon: Image.asset(
                             AppAssets.menuIcon,

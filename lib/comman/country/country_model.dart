@@ -12,19 +12,19 @@ class CountryModel {
     status = json['status'];
     statusText = json['statusText'];
     message = json['message'];
-    data = json['data'] != null ? new Data.fromJson(json['data']) : null;
+    data = json['data'] != null ? Data.fromJson(json['data']) : null;
     exeTime = json['exeTime'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['status'] = this.status;
-    data['statusText'] = this.statusText;
-    data['message'] = this.message;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['status'] = status;
+    data['statusText'] = statusText;
+    data['message'] = message;
     if (this.data != null) {
       data['data'] = this.data!.toJson();
     }
-    data['exeTime'] = this.exeTime;
+    data['exeTime'] = exeTime;
     return data;
   }
 }
@@ -38,15 +38,15 @@ class Data {
     if (json['data'] != null) {
       dataDetail = <DataDetail>[];
       json['data'].forEach((v) {
-        dataDetail!.add(new DataDetail.fromJson(v));
+        dataDetail!.add(DataDetail.fromJson(v));
       });
     }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.dataDetail != null) {
-      data['data'] = this.dataDetail!.map((v) => v.toJson()).toList();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (dataDetail != null) {
+      data['data'] = dataDetail!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -120,12 +120,12 @@ class DataDetail {
     emoji = json['emoji'];
     phoneCode = json['phone_code'];
     translations = json['translations'] != null
-        ? new Translations.fromJson(json['translations'])
+        ? Translations.fromJson(json['translations'])
         : null;
     if (json['timezones'] != null) {
       timezones = <Timezones>[];
       json['timezones'].forEach((v) {
-        timezones!.add(new Timezones.fromJson(v));
+        timezones!.add(Timezones.fromJson(v));
       });
     }
     isActive = json['is_active'];
@@ -135,31 +135,31 @@ class DataDetail {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['name'] = name;
-    data['region'] = this.region;
-    data['subregion'] = this.subregion;
-    data['native'] = this.native;
-    data['tld'] = this.tld;
-    data['currency_symbol'] = this.currencySymbol;
-    data['currency_name'] = this.currencyName;
-    data['currency'] = this.currency;
-    data['capital'] = this.capital;
-    data['numeric_code'] = this.numericCode;
-    data['iso2'] = this.iso2;
-    data['iso3'] = this.iso3;
-    data['emojiU'] = this.emojiU;
-    data['id'] = this.id;
-    data['latitude'] = this.latitude;
-    data['longitude'] = this.longitude;
-    data['emoji'] = this.emoji;
-    data['phone_code'] = this.phoneCode;
-    if (this.translations != null) {
-      data['translations'] = this.translations!.toJson();
+    data['region'] = region;
+    data['subregion'] = subregion;
+    data['native'] = native;
+    data['tld'] = tld;
+    data['currency_symbol'] = currencySymbol;
+    data['currency_name'] = currencyName;
+    data['currency'] = currency;
+    data['capital'] = capital;
+    data['numeric_code'] = numericCode;
+    data['iso2'] = iso2;
+    data['iso3'] = iso3;
+    data['emojiU'] = emojiU;
+    data['id'] = id;
+    data['latitude'] = latitude;
+    data['longitude'] = longitude;
+    data['emoji'] = emoji;
+    data['phone_code'] = phoneCode;
+    if (translations != null) {
+      data['translations'] = translations!.toJson();
     }
-    if (this.timezones != null) {
-      data['timezones'] = this.timezones!.map((v) => v.toJson()).toList();
+    if (timezones != null) {
+      data['timezones'] = timezones!.map((v) => v.toJson()).toList();
     }
-    data['is_active'] = this.isActive;
-    data['_id'] = this.sId;
+    data['is_active'] = isActive;
+    data['_id'] = sId;
     return data;
   }
 }
@@ -211,20 +211,20 @@ class Translations {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['kr'] = this.kr;
-    data['pt-BR'] = this.ptBR;
-    data['pt'] = this.pt;
-    data['nl'] = this.nl;
-    data['hr'] = this.hr;
-    data['fa'] = this.fa;
-    data['de'] = this.de;
-    data['es'] = this.es;
-    data['fr'] = this.fr;
-    data['ja'] = this.ja;
-    data['it'] = this.it;
-    data['cn'] = this.cn;
-    data['tr'] = this.tr;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['kr'] = kr;
+    data['pt-BR'] = ptBR;
+    data['pt'] = pt;
+    data['nl'] = nl;
+    data['hr'] = hr;
+    data['fa'] = fa;
+    data['de'] = de;
+    data['es'] = es;
+    data['fr'] = fr;
+    data['ja'] = ja;
+    data['it'] = it;
+    data['cn'] = cn;
+    data['tr'] = tr;
     return data;
   }
 }
@@ -252,12 +252,12 @@ class Timezones {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['zoneName'] = this.zoneName;
-    data['gmtOffset'] = this.gmtOffset;
-    data['gmtOffsetName'] = this.gmtOffsetName;
-    data['abbreviation'] = this.abbreviation;
-    data['tzName'] = this.tzName;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['zoneName'] = zoneName;
+    data['gmtOffset'] = gmtOffset;
+    data['gmtOffsetName'] = gmtOffsetName;
+    data['abbreviation'] = abbreviation;
+    data['tzName'] = tzName;
     return data;
   }
 }

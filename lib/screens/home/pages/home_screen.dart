@@ -1,10 +1,9 @@
-import 'dart:developer';
 
 import 'package:bahamas_constituent/screens/issues/widget/issues_reported_widgets.dart';
-import 'package:bahamas_constituent/screens/my_profile/provider/my_profile_provider.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../my_profile/provider/profile_provider.dart';
-import '../provider/dashboard_provider.dart';
+import '../../notification/providers/notification_provider.dart';
 import '../provider/home_provider.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,6 +18,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
 
      WidgetsBinding.instance.addPostFrameCallback((_)async {
+       final provider = Provider.of<NotificationProvider>(context, listen: false);
+       provider.fetchNotifications();
         final homeProvider = Provider.of<HomeProvider>(context, listen: false);
         final DateTime date = DateTime.now();
         final formatedDate =  DateTime.parse(date.toString()).toString();
@@ -34,7 +35,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-
+    final provider = context.watch<NotificationProvider>();
+    bool anyNotification = provider.groupedNotifications?.docs.isNotEmpty ?? false;
     return Scaffold(
       key: _key,
       drawer: ProfileDrawer(),
@@ -60,21 +62,37 @@ class _HomeScreenState extends State<HomeScreen> {
                 contentPadding: EdgeInsets.zero,
                 leading: ClipRRect(
                   borderRadius: BorderRadius.circular(100),
-                  child: Image.network(
-                  profileData?.image ?? "",
+                  child: CachedNetworkImage(imageUrl: profileData?.image ?? "",
                     height: 50,
                     width: 50,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.asset(
-                        AppAssets.men4,
+                    placeholder: (context, url) => Container(
+                      height: 50,
+                      width: 50,
+                      color: Color(0xffEAF7FB),
+                      child: Icon(
+                        Icons.person,
+                        size: 35,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    errorWidget: (context, url, error) {
+                      return Container(
                         height: 50,
                         width: 50,
-                        fit: BoxFit.cover,
+                        color: Color(0xffEAF7FB),
+                        child: Icon(
+                          Icons.person,
+                          size: 35,
+                          color: AppColors.primary,
+                        ),
                       );
                     },
                   ),
+
+
                 ),
+
                 title:  Text(
                   profileData?.name ?? "",
                   style: TextStyle(
@@ -82,68 +100,61 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 15,
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      "Bank location",
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        // fontFamily: GoogleFonts.montserrat().fontFamily
-                      ),
-                    ),
-                  ],
-                ),
+                // subtitle: Row(
+                //   mainAxisAlignment: MainAxisAlignment.start,
+                //   children: [
+                //     const Icon(
+                //       Icons.location_on_outlined,
+                //       size: 15,
+                //     ),
+                //     const SizedBox(width: 3),
+                //     Text(
+                //       "Bank location",
+                //       style: TextStyle(
+                //         fontSize: 12,
+                //         fontWeight: FontWeight.bold,
+                //         // fontFamily: GoogleFonts.montserrat().fontFamily
+                //       ),
+                //     ),
+                //   ],
+                // ),
                 trailing: SizedBox(
                   width: 100,
                   height: 18,
-                  child: Stack(
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              IconButton(
-                                padding: EdgeInsets.zero,
-                                onPressed: () {
-                                  Navigator.push(context,MaterialPageRoute(builder: (context) => NotificationScreen()));
-                                },
-                                icon: Image.asset(
-                                  AppAssets.bellIcon,
-                                ),
-                              ),
-                              // Notification badge
-                              Positioned(
-                                right: 15,
-                                top: 0,
-                                child: Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: Colors.red,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          IconButton(
-                            padding: EdgeInsets.zero,
-                            onPressed: () {
-                              _key.currentState?.openDrawer();
-                            },
-                            icon: Image.asset(
-                              AppAssets.menuIcon,
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        onPressed: () {
+                          Navigator.pushNamed(context, AppRoutes.notification);
+                        },
+                        icon: anyNotification ? Stack(
+                          children: [
+
+                            Image.asset(
+                              height: 20.sp,
+                              width: 20.sp,
+                              AppAssets.bellIcon,
                             ),
-                          ),
-                        ],
+                            Positioned(top: 0, right: 0,
+                                child: Container(
+                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.red,),
+                                  height: 7.sp,width: 7.sp,
+                                ))
+                          ],
+                        ) :    Image.asset(
+
+                          AppAssets.bellIcon,
+                        ),
+                      ),
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        onPressed: () {
+                          _key.currentState?.openDrawer();
+                        },
+                        icon: Image.asset(
+                          AppAssets.menuIcon,
+                        ),
                       ),
                     ],
                   ),
@@ -191,7 +202,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                     context,
                                     AppRoutes.eventCalender,
                                   );
-                                }, child: Text("view All"))
+                                }, child: Text("view All",
+
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                  fontSize: 16.sp,
+                                  color: Color(0xFF00778B)
+                                ),
+                                ))
                               ],
                             ),
                             // hSizedBox1,
@@ -228,19 +246,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
                                             /// Event card
                                             Expanded(
-                                              child: Container(
-                                                padding: const EdgeInsets.all(12),
-                                                margin: const EdgeInsets.only(left: 8),
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFFFFF1E8),
-                                                  borderRadius: BorderRadius.circular(16),
-                                                ),
-                                                child: GestureDetector(
-                                                  onTap: () {
-                                                    Navigator.pushNamed(context, AppRoutes.liveEventDetails,arguments: {
-                                                      "eventId" : event.id
-                                                    });
-                                                  },
+                                              child: GestureDetector(
+                                                onTap: () {
+                                                  Navigator.pushNamed(context, AppRoutes.liveEventDetailScreen,arguments: {
+                                                    "eventId" : event.id
+                                                  });
+                                                },
+                                                child: Container(
+                                                  padding: const EdgeInsets.all(12),
+                                                  margin: const EdgeInsets.only(left: 8),
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xFFFFF1E8),
+                                                    borderRadius: BorderRadius.circular(16),
+                                                  ),
                                                   child: Row(
                                                     children: [
                                                       /// Event details
@@ -311,27 +329,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
                               fontWeight: FontWeight.w700,
                             ),
-                            Text('View All', style: TextStyle(color: Color(
-                                0XFF00778B), fontSize: 16),),
+                            GestureDetector(
+                              onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
+                              child: Text('View All', style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(
+                                  0xFF00778B), fontSize: 16.sp),),
+                            ),
                           ],
                         ),
                         hSizedBox1,
                         Row(
                           children: [
                             Expanded(
-                              child: ForumsNotifications(
-                                  title: "Total Polls",
-                                  numbers: "${homedata.totalPolls}" ,
-                                  image: AppAssets.massage),
+                              child: GestureDetector(
+                                onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
+                                child: ForumsNotifications(
+                                    title: "Total Polls",
+                                    numbers: "${homedata.totalPolls}" ,
+                                    image: AppAssets.massage),
+                              ),
                             ),
                             const SizedBox(
                               width: 15,
                             ),
                             Expanded(
-                              child: ForumsNotifications(
-                                title: "Total Surveys",
-                                numbers: "${homedata.totalSurvey}",
-                                image: AppAssets.polls,
+                              child: GestureDetector(
+                                onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
+
+                                child: ForumsNotifications(
+
+                                  title: "Total Surveys",
+                                  numbers: "${homedata.totalSurvey}",
+                                  image: AppAssets.polls,
+                                ),
                               ),
                             ),
                           ],
@@ -348,10 +379,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: ForumsNotifications(
-                                  title: "Active Forums",
-                                  numbers: "${homedata.activeForum}",
-                                  image: AppAssets.activeForumsIcon),
+                              child: GestureDetector(
+                                onTap:()=> Navigator.pushNamed(context, AppRoutes.accessForums),
+
+                                child: ForumsNotifications(
+                                    title: "Active Forums",
+                                    numbers: "${homedata.activeForum}",
+                                    image: AppAssets.activeForumsIcon),
+                              ),
                             ),
                             const SizedBox(
                               width: 15,
@@ -376,8 +411,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
                               fontWeight: FontWeight.w700,
                             ),
-                            Text('View All', style: TextStyle(color: Color(
-                                0XFF00778B), fontSize: 16),),
+                            InkWell(
+                              onTap: () => Navigator.pushNamed(context, AppRoutes.policyListScreen),
+                              child: Text('View All', style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(
+                                  0XFF00778B), fontSize: 16.sp),),
+                            ),
                           ],
                         ),
                         hSizedBox1,
@@ -399,7 +439,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-
                                   BahamasTextWidget(text: homedata.policy?[0].title ?? "",
                                       color: AppColors.blackBlue,
                                       fontSize: screenWidth * 0.05,
@@ -441,8 +480,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
                               fontWeight: FontWeight.w700,
                             ),
-                            Text('View All', style: TextStyle(color: Color(
-                                0XFF00778B), fontSize: 16),),
+                            InkWell(
+                              onTap: () {
+                                Navigator.pushNamed(context, AppRoutes.issuesReported);
+                              },
+                              child: Text('View All', style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(
+
+                                  0XFF00778B), fontSize: 16.sp),),
+                            ),
                           ],
                         ),
                         hSizedBox1,
@@ -531,7 +578,7 @@ reportedBy: issueData?.title,
             title,
             style: GoogleFonts.nunitoSans(
               fontSize: 16,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               color: const Color(0xFF0D0221),
             ),
           ),
@@ -586,7 +633,7 @@ reportedBy: issueData?.title,
                         textAlign: TextAlign.left,
                         text: "Issue ID# : BK0002212",
                         fontSize: 10,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     Container(

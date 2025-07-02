@@ -13,13 +13,18 @@ class Utils {
     FocusScope.of(context).requestFocus(nextFocus);
   }
   static Future<PermissionStatus> requestStoragePermission() async {
-    final status = await Permission.storage.status;
+    final status = await Permission.manageExternalStorage.status;
     if (!status.isGranted) {
-      return await Permission.storage.request();
+      return await Permission.manageExternalStorage.request();
     }
     return status;
   }
-
+  static actionSnackBar(String message, SnackBarAction? action,  BuildContext context) {
+    return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: Colors.green,
+        action: action,
+        content: Text(message)));
+  }
   static toastMessage(String message) {
     Fluttertoast.showToast(
       msg: message,

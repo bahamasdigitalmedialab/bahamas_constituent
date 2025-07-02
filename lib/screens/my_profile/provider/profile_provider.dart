@@ -1,12 +1,16 @@
 // profile_provider.dart
+import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
+import 'package:bahamas_constituent/utils/routes/navigator_service.dart';
+import 'package:bahamas_constituent/utils/routes/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../../data/services/repository/mpteam_repo.dart';
+import '../../../data/services/api/api_constants.dart';
 import '../../../data/services/repository/profile_repo.dart';
 import '../../../data/services/storage/local_config.dart';
 import '../../../main.dart';
+import '../../../utils/app_imports.dart' as http;
 import '../../../utils/utils.dart';
 import '../model/profile_model.dart';
 
@@ -37,8 +41,18 @@ setOutTime(String value){
   String workOut = "";
   // String get workOutTime => workOut;
   String profileImage  = "";
+  String selectedGender  = "";
+  List<String> Interests = [] ;
+  List<String> selectedMultiRole = [];
 
 
+
+setGenderValue(String value){
+  selectedGender  =value;
+  log("this is selected value: $value");
+  notifyListeners();
+
+}
 
   // late String originalBio;
   // late String originalWorkIn;
@@ -46,30 +60,22 @@ setOutTime(String value){
   // late String originalMobileNumber;
   // late String originalCountryCode;
   setProfileFields(){
-    // bioController.text = "";
-    // originalBio = profile?.data.bio ?? "";
-    // originalWorkIn = profile?.data.working_in ?? "";
-    // originalWorkOut = profile?.data.working_out ?? "";
-    // originalMobileNumber = profile?.data.mobileNumber ?? "";
-    // originalCountryCode = profile?.data.countryCode ?? "";
-    bioController.text = _profile?.bio ?? "N/a";
+
 fullNameCController.text = _profile?.name ?? "N/a";
   emailController.text = _profile?.email ?? "N/a";
-  phoneNumberController.text = _profile?.mobileNumber ?? "";
-  workInController.text = _profile?.working_in ?? "";
-  countryCodeController.text =_profile?.countryCode  ?? "";
-    workOutController.text = _profile?.working_out ?? "";
-  countryCode = _profile?.countryCode  ?? "";
-  // workIn = _profile?.data.working_in  ?? "";
-  // workOut = _profile?.data.working_out  ?? "";
+dobController.text = _profile?.dob;
+  selectedGender = (_profile?.gender)!;
+  // Interests= (_profile?. ?? null)!;
   profileImage = _profile?.image  ?? "";
+Interests = _profile?.interests ?? [];
   notifyListeners();
 }
 
   TextEditingController fullNameCController = TextEditingController();
+  TextEditingController dobController = TextEditingController();
   TextEditingController workInController = TextEditingController();
   TextEditingController workOutController = TextEditingController();
-  TextEditingController bioController = TextEditingController();
+  TextEditingController interestController = TextEditingController();
   TextEditingController emailController = TextEditingController();
   TextEditingController phoneNumberController = TextEditingController();
   TextEditingController countryCodeController = TextEditingController();
@@ -89,50 +95,42 @@ setLoading(bool value){
     if(fullNameCController.text.isEmpty){
       Utils.greenToastMessage("please Enter Your Full Name");
 
-    }
+    } else
     if(emailController.text.isEmpty){
       Utils.greenToastMessage("please Enter Your Email");
 
-    }
-    if(bioController.text.isEmpty){
-      Utils.greenToastMessage("please Enter Bio");
+    } else {
+      setLoading(true);
+      Map<String, dynamic> data = {
+        "name" : fullNameCController.text,
+        "dob" : dobController.text,
+        "gender" : selectedGender,
+        if(selectedMultiRole.isNotEmpty)
+        "interests" : selectedMultiRole
 
-    }
-  if(countryCodeController.text.isEmpty) {
-    Utils.greenToastMessage("please Select Your Country Code");
-  }
+        // "bio" : bioController.text.trim(),
+        // "working_in": workInController.text.trim(),
+        // "working_out" : workOutController.text.trim(),
+        // "mobile_number" : phoneNumberController.text.trim(),
+        // "country_code": countryCodeController.text.trim(),
 
-  if(phoneNumberController.text.isEmpty){
-    Utils.greenToastMessage("please Enter Your Mobile Number");
+      };
+      final result = await ProfileRepo().updateProfile(data);
+      if(result != null && result.status){
+        setLoading(false);
+        fetchProfile();
+        Navigator.pushReplacementNamed(NavigatorService.navigatorKey.currentContext!, AppRoutes.myProfile);
+        Utils.greenToastMessage("Profile Updated Successfully");
+      }
+      else {
+        Utils.toastMessage("error updating Profile");
+        // setLoading(false);
 
-  }  if(workInController.text.isEmpty && workOutController.text.isEmpty){
-    Utils.greenToastMessage("please Select WorkIn-WorkOut Time");
-
-  }
-
-
-    setLoading(true);
-    Map<String, dynamic> data = {
-      "bio" : bioController.text.trim(),
-      "working_in": workInController.text.trim(),
-      "working_out" : workOutController.text.trim(),
-      "mobile_number" : phoneNumberController.text.trim(),
-      "country_code": countryCodeController.text.trim(),
-
-    };
-    final result = await ProfileRepo().updateProfile(data);
-    if(result != null && result.status){
+      }
       setLoading(false);
-      fetchProfile();
-      Utils.greenToastMessage("Profile Updated Successfully");
+      notifyListeners();
     }
-    else {
-      Utils.toastMessage("error updating Profile");
-      // setLoading(false);
 
-    }
-    setLoading(false);
-notifyListeners();
   }
  void selectArea(String area) {
     areaName = area;
@@ -147,27 +145,118 @@ notifyListeners();
   // image picker handle
   XFile? imagePath;
   XFile? uploadImagePath;
-  Future<void> getImageCamera(BuildContext context) async {
-    Navigator.of(context).pop();
-    final ImagePicker picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.camera);
-    if (image != null) {
-      imagePath = image;
+  Future<ApiResponseImage> uploadProfileImage(File imageFile) async {
+    // final authProvider = AuthenticationProvider();
+    try {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse(BhamasaApiConstant.uploadImage),
+      );
+
+      // Add headers
+      request.headers.addAll({
+        "Content-Type": "multipart/form-data",
+        "Connection": "Keep-Alive",
+      });
+
+      // Add the image file
+      request.files.add(await http.MultipartFile.fromPath(
+        'file', // should match API's expected field name
+        imageFile.path,
+      ));
+
+      // Add the 'type' field (if needed)
+      request.fields['type'] = 'image';      // Send request
+      final response = await request.send();
+      final responseData = await response.stream.bytesToString();
+      if (response.statusCode == 200) {
+        final jsonRes = json.decode(responseData);
+        // ✅ Extract image URL from result array
+        final String? imageUrl = (jsonRes['result'] as List).isNotEmpty
+            ? jsonRes['result'][0]
+            : null;
+        log("this is log ${response.statusCode.toString() } $imageUrl");
+        if (jsonRes['status'] == true && imageUrl != null) {
+          // ✅ Update the provider with the uploaded image URL
+          // context.read<AuthenticationProvider>().setUploadedImageUrl(imageUrl);
+          // sp?.putString(LocalConfig.profileImage, imageUrl);
+          // final profileImage =  sp?.getString(LocalConfig.profileImage);
+          updateProfileImage(imageUrl);
+
+// authProvider.setUploadedImageUrl(imageUrl);
+          return ApiResponseImage.fromJson({
+            'status': true,
+            'message': jsonRes['message'] ?? 'Image updated successfully',
+          });
+        } else {
+          return ApiResponseImage.fromJson({
+            'status': false,
+            'message': jsonRes['message'] ?? 'Image upload failed',
+          });
+        }
+      } else {
+        final jsonRes = json.decode(responseData);
+        return ApiResponseImage.fromJson({
+          'status': false,
+          'message': jsonRes['message'] ?? 'Image update failed',
+        });
+      }
+    } catch (e) {
+      return ApiResponseImage.fromJson({
+        'status': false,
+        'message': 'Network error: $e',
+      });
+    }
+  }
+  Future<void> updateProfileImage(String imageUrl) async{
+    setLoading(true);
+    Map<String, dynamic> data = {
+      "image" : imageUrl,
+    };
+    final result = await ProfileRepo().updateProfile(data);
+    if(result != null && result.status){
+      setLoading(false);
+      Utils.greenToastMessage("Profile Image Updated Successfully");
+      // Navigator.pop(navKey.currentContext!);
+      fetchProfile();
       notifyListeners();
     }
+    else {
+      Utils.toastMessage("error updating Profile Image");
+      // setLoading(false);
+      setLoading(false);
+    }
+    notifyListeners();
+
   }
 
   Future<void> getImageGallery(BuildContext context) async {
-    Navigator.of(context).pop();
+    // Navigator.of(context).pop();
     final ImagePicker picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.gallery);
     debugPrint("image >>>>>>>>>>>> : $image");
     if (image != null) {
       imagePath = image;
+      final file = File(image.path);
+      uploadProfileImage(file);
       debugPrint("image pick >>>>>>>>>>>>>>> $imagePath");
       notifyListeners();
     }
   }
+  Future<void> getImageCamera(BuildContext context) async {
+    // Navigator.of(context).pop();
+    final ImagePicker picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.camera);
+    debugPrint("image >>>>>>>>>>>> : $image");
+    if (image != null) {
+      imagePath = image;
+      final file = File(image.path);
+      uploadProfileImage(file);
+      debugPrint("image pick >>>>>>>>>>>>>>> $imagePath");
+      notifyListeners();
+    }
+  }
+
 
   Future<void> getUploadGallery(BuildContext context) async {
     final ImagePicker picker = ImagePicker();
@@ -184,14 +273,37 @@ notifyListeners();
     notifyListeners();
   }
   Future<void> fetchProfile() async {
+    setLoading(true);
     final result = await profileRepo.fetchProfileData();
     log("fetchprofile status & message - status code ==> ${result?.status} ${result?.message} ${result?.statusText}");
-    if (result != null && result.message == "ProfileGet") {
-      _profile = UserModel.fromJson(result.body['data']);
+    if ( result?.message == "Profile Fetched Successfully") {
+      _profile = UserModel.fromJson(result?.body['data']);
+      sp?.putString(LocalConfig.userId, _profile!.id);
       notifyListeners();
     }
-
+        else {
+      setLoading(false);
+      Utils.toastMessage("Failed To Load Profile");
+    }
+notifyListeners();
 
   }
 
+}
+class ApiResponseImage {
+  final dynamic status;
+  final dynamic statusText;
+  final dynamic user;
+  final String? message;
+
+  ApiResponseImage({required this.status, this.user,this.statusText, this.message});
+
+  factory ApiResponseImage.fromJson(Map<String, dynamic> json) {
+    return ApiResponseImage(
+      status: json['status'],
+      statusText: json['statusText'],
+      user: json['token'],
+      message: json['message'],
+    );
+  }
 }

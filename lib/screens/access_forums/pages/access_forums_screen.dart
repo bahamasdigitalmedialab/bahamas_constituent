@@ -1,12 +1,7 @@
 
 import 'package:bahamas_constituent/screens/access_forums/provider/access_forums_provider.dart';
-import 'package:flutter/material.dart';
 
-import '../../../components/Common_appbar.dart';
-import '../../../components/bahamas_text_field.dart';
-import '../../../components/sizes_box.dart';
 import '../../../utils/app_imports.dart';
-import '../../health/pages/health.dart';
 import '../widgets/access_forums_widget.dart';
 
 class AccessForumsScreen extends StatefulWidget {

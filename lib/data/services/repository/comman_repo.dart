@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+
 import '../api/api_constants.dart';
 import '../network/networkapiServices.dart';
 
@@ -8,7 +11,7 @@ class CommanRepo {
       ResponseHelper? response = await apiServices.getPostApiResponse(BhamasaApiConstant.signUpApiUrl, data, headers);
       return response;
     } catch (e) {
-      throw e;
+      rethrow;
     }
   }
 
@@ -18,7 +21,7 @@ class CommanRepo {
       ResponseHelper? response = await apiServices.getGetApiResponse(url, headers);
       return response;
     } catch (e){
-      throw e;
+      rethrow;
     }
   }
   Future<ResponseHelper?> fetchCountryList(dynamic headers) async {
@@ -27,7 +30,28 @@ class CommanRepo {
       ResponseHelper? response = await apiServices.getGetApiResponse(url, headers);
       return response;
     } catch (e){
-      throw e;
+      rethrow;
+    }
+  }
+
+
+  Future<ResponseHelper?> fetchStatesByCountry(dynamic headers, String countryId) async {
+    final url = BhamasaApiConstant.stateListByCountryApi + countryId;
+    log("response :-");
+    try {
+      ResponseHelper? response = await apiServices.getGetApiResponse(url, headers);
+      return response;
+    } catch (e){
+      rethrow;
+    }
+  }
+  Future<ResponseHelper?> fetchCityByStates(dynamic headers ,String stateId) async {
+    final url = BhamasaApiConstant.cityListByStateApi + stateId;
+    try {
+      ResponseHelper? response = await apiServices.getGetApiResponse(url, headers);
+      return response;
+    } catch (e){
+      rethrow;
     }
   }
 

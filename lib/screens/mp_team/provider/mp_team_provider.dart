@@ -40,9 +40,9 @@ class MpTeamProvider extends ChangeNotifier {
   ];
   MpTeamData? _mpTeamList;
   MpTeamData? get mpTeamList => _mpTeamList;
-  List<MpTeam> _filteredByRole = [];
+  final List<MpTeam> _filteredByRole = [];
   List<MpTeam> get filteredByRole => _filteredByRole;
-  List<MpTeam> _teamMemberList = [];
+  final List<MpTeam> _teamMemberList = [];
   List<MpTeam> get teamMemberList => _teamMemberList;
   MpTeamData? _filteredMpTeamList;
   MpTeamData? get filteredMpTeamList => _filteredMpTeamList;

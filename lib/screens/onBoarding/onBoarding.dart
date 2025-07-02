@@ -1,8 +1,10 @@
+import 'package:bahamas_constituent/data/services/storage/local_config.dart';
 import 'package:bahamas_constituent/screens/onBoarding/provider/on_boarding_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../components/bahamas_button.dart';
 import '../../components/bahamas_text_widget.dart';
+import '../../main.dart';
 import '../../small-widgets/app_colors.dart';
 import '../../utils/routes/routes.dart';
 import 'models/on_boarding_model.dart';
@@ -143,6 +145,7 @@ class OnBoarding extends StatelessWidget {
                                     radius: BorderRadius.circular(98),
                                     width: MediaQuery.of(context).size.width - 100,
                                     onTap: () {
+                                      sp?.putString(LocalConfig.token, "SignIn");
                                       Navigator.pushNamed(context, AppRoutes.signup);
                                     },
                                     buttonText: "Get Started",
@@ -173,7 +176,8 @@ class OnBoarding extends StatelessWidget {
                       ),
                       child: TextButton(
                         onPressed: () {
-                          Navigator.pushNamed(context, AppRoutes.signup);
+                          sp?.putString(LocalConfig.token, "SignIn");
+                          Navigator.pushNamed(context, AppRoutes.signin);
                         },
                         child: const Text(
                           "Skip",

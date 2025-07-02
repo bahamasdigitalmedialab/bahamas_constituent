@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 class NameContainer extends StatelessWidget {
-  const NameContainer({Key? key}) : super(key: key);
+  final String fullName;
+  final String email;
+  final String gender;
+  final String dateofBirth;
+  final List<String> interests;
+  const NameContainer({super.key, required this.fullName , required this.email , required this.gender , required this.dateofBirth , required this.interests});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 190,
+      // height: 190,
       decoration: BoxDecoration(
         color: const Color(0XFFE5F1F3),
         borderRadius: BorderRadius.circular(12),
@@ -22,7 +27,7 @@ class NameContainer extends StatelessWidget {
                 children: [
                   Text('Full Name', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
                   Text(
-                    'Cameron Williamson',
+                    fullName,
                     style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -40,7 +45,7 @@ class NameContainer extends StatelessWidget {
                 children: [
                   Text('Email', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
                   Text(
-                    'estherhoward@gmail.com',
+                    email,
                     style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -58,7 +63,7 @@ class NameContainer extends StatelessWidget {
                 children: [
                   Text('Gender', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
                   Text(
-                    'Male',
+                    gender,
                     style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -76,7 +81,7 @@ class NameContainer extends StatelessWidget {
                 children: [
                   Text('Date of Birth', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
                   Text(
-                    '26 sep 2001',
+                    dateofBirth,
                     style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -92,16 +97,35 @@ class NameContainer extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+
                   Text('Interests', style: TextStyle(color: Colors.grey,fontSize: 15, fontFamily: GoogleFonts.montserrat().fontFamily)),
-                  Text(
-                    'HealthCare, Education',
-                    style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                        fontFamily: GoogleFonts.montserrat().fontFamily
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+
+                    children: interests.map((e) =>Padding(
+                      padding: const EdgeInsets.only(right: 8.0),
+                      child: Text(
+                      e,
+                      // interests.toList().toString(),
+                      style: TextStyle(
+
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                          fontFamily: GoogleFonts.montserrat().fontFamily
+                      ),
+                     ),
+                    ),).toList(),
                   ),
+                  // Text(
+                  //   interests.toList().toString(),
+                  //   style: TextStyle(
+                  //       fontSize: 15,
+                  //       fontWeight: FontWeight.bold,
+                  //       color: Colors.black,
+                  //       fontFamily: GoogleFonts.montserrat().fontFamily
+                  //   ),
+                  // ),
                 ],
               ),
             ),

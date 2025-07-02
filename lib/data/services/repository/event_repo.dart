@@ -1,9 +1,4 @@
-import 'dart:convert';
-import 'dart:developer';
-import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../main.dart';
 import '../../../utils/utils.dart';
@@ -32,7 +27,7 @@ class EventRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
   // Future<AttendeeListModel?> fetchAttendeeList(String eventId) async {
@@ -87,42 +82,30 @@ class EventRepo {
   //     return null;
   //   }
   // }
-  // Future<FeedbackListModel?> getFeedback(String eventId) async {
-  //   final url = Uri.parse(BhamasaApiConstant.getFeedBackQuestion);
-  //
-  //   final sp = await SharedPreferences.getInstance();
-  //   final token = sp.getString(LocalConfig.token);
-  //   // final eventId = sp.getString(LocalConfig.feedbackEventId);
-  //
-  //   if (token == null || token.isEmpty) {
-  //     Utils.toastMessage("Authentication token not found");
-  //     return null;
-  //   }
-  //
-  //   final headers = {
-  //     "Content-Type": "application/json",
-  //     "Authorization": "Bearer $token",
-  //   };
-  //
-  //   try {
-  //     final response = await http.get(url, headers: headers);
-  //
-  //     final jsonResponse = jsonDecode(response.body);
-  //
-  //     if (jsonResponse['status'] == 200 || jsonResponse['status'] == 201) {
-  //       log("${response.statusCode} <== response");
-  //       return FeedbackListModel.fromJson(jsonResponse);
-  //     } else {
-  //       Utils.toastMessage(jsonResponse['message'] ?? "Failed to load FeedBack Questions");
-  //       return null;
-  //     }
-  //   } catch (e ,stacked) {
-  //     print("Error loading FeedBack Questions: $e");
-  //     print("Error loading FeedBack Questions: $stacked");
-  //     Utils.toastMessage("An error occurred while loading FeedBack Questions");
-  //     return null;
-  //   }
-  // }
+  Future<ResponseHelper?> getFeedback(String eventId) async {
+    final url =BhamasaApiConstant.getFeedBackQuestion;
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+    // final eventId = sp.getString(LocalConfig.feedbackEventId);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+      ResponseHelper? response = await _apiServices.getGetApiResponse(url, headers, showMessage: false);
+      return response;
+    } catch (e) {
+      rethrow;
+    }
+  }
   // Future<ThreadResponse?> createFeedbackQuestion(List<FeedbackQuestionModel> questions
   //     ) async
   // {
@@ -220,80 +203,58 @@ class EventRepo {
   //     return null;
   //   }
   // }
-  // Future<ThreadResponse?> submitFeedBack(String eventId , dynamic data) async {
-  //   final url = Uri.parse(BhamasaApiConstant.submitEventFeedBack + eventId);
-  //
-  //   final sp = await SharedPreferences.getInstance();
-  //   final token = sp.getString(LocalConfig.token);
-  //
-  //   if (token == null || token.isEmpty) {
-  //     Utils.toastMessage("Authentication token not found");
-  //     return null;
-  //   }
-  //
-  //   final headers = {
-  //     "Content-Type": "application/json",
-  //     "Authorization": "Bearer $token",
-  //   };
-  //
-  //   try {
-  //     final response = await http.post(url, headers: headers, body: data);
-  //     final jsonResponse = jsonDecode(response.body);
-  //     log("${response.statusCode} <== this is response");
-  //     if (jsonResponse['status'] == 200) {
-  //       log("${response.statusCode} <== response");
-  //
-  //       return ThreadResponse.fromJson(jsonResponse);
-  //
-  //     } else {
-  //       Utils.toastMessage(jsonResponse['message'] ?? "Failed to submit FeedBack");
-  //       // Navigator.popAndPushNamed(navKey.currentContext!, AppRoutes.eventCalender);
-  //
-  //       return null;
-  //     }
-  //   } catch (e ,stacked) {
-  //     print("Error Submitting FeedBack: $e");
-  //     print("Error Submitting FeedBack: $stacked");
-  //     Utils.toastMessage("An error occurred while submitting FeedBack");
-  //     return null;
-  //   }
-  // }
-  // Future<ThreadResponse?> joinLiveEvent(String eventId) async {
-  //   final url = Uri.parse(BhamasaApiConstant.joinLiveEvent);
-  //
-  //   final sp = await SharedPreferences.getInstance();
-  //   final token = sp.getString(LocalConfig.token);
-  //
-  //   if (token == null || token.isEmpty) {
-  //     Utils.toastMessage("Authentication token not found");
-  //     return null;
-  //   }
-  //   final Map<String, dynamic>data = {
-  //     'event_id': eventId
-  //   };
-  //   final headers = {
-  //     "Content-Type": "application/json",
-  //     "Authorization": "Bearer $token",
-  //   };
-  //
-  //   try {
-  //     final response = await http.post(url, headers: headers, body: jsonEncode(data));
-  //     final jsonResponse = jsonDecode(response.body);
-  //     log("${response.statusCode} <== this is response");
-  //     if (jsonResponse['status'] == 200) {
-  //       log("${response.statusCode} <== response");
-  //       return ThreadResponse.fromJson(jsonResponse);
-  //     } else {
-  //       return ThreadResponse.fromJson(jsonResponse);
-  //
-  //     }
-  //   } catch (e ,stacked) {
-  //     print("Error Joining Live Event: $e");
-  //     print("Error Joining Live Event: $stacked");
-  //     Utils.toastMessage("An error occurred while Joining Live Event");
-  //     return null;
-  //   }
-  // }
+  Future<ResponseHelper?> submitFeedBack(String eventId , dynamic data) async {
+    final url = BhamasaApiConstant.submitEventFeedBack + eventId;
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+      ResponseHelper? response = await _apiServices.getPostApiResponse(url,data, headers, showMessage: false);
+      return response;
+    } catch (e) {
+      rethrow;
+    }
+  }
+  Future<ResponseHelper?> joinLiveEvent(String eventId) async {
+    final url = BhamasaApiConstant.joinLiveEvent;
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+
+    final Map<String, dynamic> data = {
+      'event_id': eventId
+    };
+    Map<String, String> headers = {
+      "Content-Type": "application/json",
+      "Authorization": 'Bearer ${sp.getString(LocalConfig.token)}',
+      "Connection": "Keep-Alive",
+    };
+
+    try {
+      ResponseHelper? response = await _apiServices.getPostApiResponse(url,data, headers, showMessage: false);
+      return response;
+    } catch (e) {
+
+
+      rethrow;
+    }
+  }
   Future<ResponseHelper?> submitRsvp(String status, String eventId) async {
     final url = BhamasaApiConstant.submitRsvp + eventId;
 
@@ -307,19 +268,18 @@ class EventRepo {
     final Map<String, dynamic>data = {
       'status': status
     };
+
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
     };
-
     try {
-      ResponseHelper? response = await _apiServices.getPostApiResponse(url,jsonEncode(data), headers, showMessage: false);
+      ResponseHelper? response = await _apiServices.getPostApiResponse(url,data, headers, showMessage: false);
       return response;
     } catch (e) {
-
-
-      throw e;
+      rethrow;
     }
+
   }
   Future<ResponseHelper?> fetchEventDetails(String eventId) async {
     final url = BhamasaApiConstant.eventDetail + eventId;
@@ -341,7 +301,7 @@ class EventRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
 
@@ -367,7 +327,7 @@ class EventRepo {
     } catch (e) {
 
 
-      throw e;
+      rethrow;
     }
   }
 //   Future<ThreadResponse> uploadImage(File imageFile) async {

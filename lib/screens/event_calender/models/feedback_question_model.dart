@@ -12,19 +12,19 @@ class FeedbackListModel {
     status = json['status'];
     statusText = json['statusText'];
     message = json['message'];
-    data = json['data'] != null ? new Data.fromJson(json['data']) : null;
+    data = json['data'] != null ? Data.fromJson(json['data']) : null;
     exeTime = json['exeTime'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['status'] = this.status;
-    data['statusText'] = this.statusText;
-    data['message'] = this.message;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['status'] = status;
+    data['statusText'] = statusText;
+    data['message'] = message;
     if (this.data != null) {
       data['data'] = this.data!.toJson();
     }
-    data['exeTime'] = this.exeTime;
+    data['exeTime'] = exeTime;
     return data;
   }
 }
@@ -38,15 +38,15 @@ class Data {
     if (json['data'] != null) {
       data1 = <Data1>[];
       json['data'].forEach((v) {
-        data1!.add(new Data1.fromJson(v));
+        data1!.add(Data1.fromJson(v));
       });
     }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.data1 != null) {
-      data['data'] = this.data1!.map((v) => v.toJson()).toList();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (data1 != null) {
+      data['data'] = data1!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -84,7 +84,7 @@ class Data1 {
     if (json['qna'] != null) {
       qna = <Qna>[];
       json['qna'].forEach((v) {
-        qna.add(new Qna.fromJson(v));
+        qna.add(Qna.fromJson(v));
       });
     }
     createdAt = json['created_at'];
@@ -93,18 +93,18 @@ class Data1 {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['event_id'] = this.eventId;
-    data['created_by'] = this.createdBy;
-    data['is_active'] = this.isActive;
-    data['is_delete'] = this.isDelete;
-    data['_id'] = this.sId;
-    if (this.qna != null) {
-      data['qna'] = this.qna!.map((v) => v.toJson()).toList();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['event_id'] = eventId;
+    data['created_by'] = createdBy;
+    data['is_active'] = isActive;
+    data['is_delete'] = isDelete;
+    data['_id'] = sId;
+    if (qna != null) {
+      data['qna'] = qna!.map((v) => v.toJson()).toList();
     }
-    data['created_at'] = this.createdAt;
-    data['updated_at'] = this.updatedAt;
-    data['__v'] = this.iV;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
+    data['__v'] = iV;
     return data;
   }
 }
@@ -125,11 +125,11 @@ class Qna {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['question'] = this.question;
-    data['type'] = this.type;
-    data['option'] = this.option;
-    data['_id'] = this.sId;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['question'] = question;
+    data['type'] = type;
+    data['option'] = option;
+    data['_id'] = sId;
     return data;
   }
 }

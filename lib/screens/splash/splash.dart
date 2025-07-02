@@ -1,8 +1,5 @@
 import 'package:bahamas_constituent/screens/splash/provider/splash_provider.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
-import 'package:flutter/material.dart';
-import '../../small-widgets/app_assets.dart';
-import '../onBoarding/onBoarding.dart';
 
 class Splash extends StatefulWidget {
   const Splash({super.key});
@@ -31,6 +28,7 @@ class _SplashScreenState extends State<Splash> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
+
       backgroundColor: Colors.white,
       body: Center(
         child: Column(

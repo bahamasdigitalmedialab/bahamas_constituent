@@ -53,7 +53,7 @@ class BahamasDropDown extends StatelessWidget {
                 if (label != null)
                   Padding(
                     padding:
-                        const EdgeInsets.only(left: 12.0, right: 12, top: 6),
+                        const EdgeInsets.only(right: 12, top: 10, bottom: 10),
                     child: label!,
                   ),
                 Container(
@@ -96,6 +96,7 @@ class BahamasDropDown extends StatelessWidget {
                       closedFillColor: AppColors.white,
                       expandedFillColor: AppColors.white,
                       hintStyle: GoogleFonts.montserrat(
+
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: AppColors.placeholder),
@@ -123,6 +124,7 @@ class BahamasDropDown extends StatelessWidget {
                     items: items,
                     onChanged: onChanged, // No change needed here
                     overlayHeight: MediaQuery.of(context).size.height * 0.5,
+
                     closedHeaderPadding: EdgeInsets.symmetric(
                         vertical: 12.0, horizontal: headerPadding ?? 10.0),
                   ),

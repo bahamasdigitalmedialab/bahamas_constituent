@@ -1,0 +1,63 @@
+import 'package:bahamas_constituent/screens/polls_and_surveys/pages/polls_survey_list_details.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
+
+import '../../../components/bahamas_text_widget.dart';
+import '../provider/polls_surveys_provider.dart';
+
+class OwnPollsScreen extends StatefulWidget {
+  const OwnPollsScreen({super.key});
+
+  @override
+  State<OwnPollsScreen> createState() => _OwnPollsScreenState();
+}
+
+class _OwnPollsScreenState extends State<OwnPollsScreen> {
+  List status = ["Active", "Inactive", "Active", "Active", "Active", "Inactive"];
+  // @override
+  // void initState() {
+  //   // TODO: implement initState
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
+  //     provider.fetchSurveys();
+  //   },);
+  //   super.initState();
+  // }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Consumer<PollsAndSurveysProvider>(
+        builder: (context, pollsAndSurveysProvider, _) {
+          final survey =pollsAndSurveysProvider.ownListModel?.docs ?? [];
+          return pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),):Padding(
+            padding: EdgeInsets.only(left: 16.w, right: 16.w,top: 20.h,bottom: 80.h),
+            child: RefreshIndicator(
+              onRefresh: () => pollsAndSurveysProvider.fetchOwnList(),
+              child: ListView(
+               // shrinkWrap: true,
+               //  physics: AlwaysScrollableScrollPhysics(),
+                children: [
+                  if(survey.isEmpty)
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.7,
+                        child: Center(child: BahamasTextWidget(text: "No Own Poll Survey Found"),)),
+                  if(survey.isNotEmpty)
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemCount: survey.length,
+                      itemBuilder: (context, index) {
+                        var data = survey[index];
+                        return PollsAndSurveyListDetails(index : index,data: data, isPoll: false, text: data.type,);
+                      },
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+
+      ),
+    );
+  }
+}

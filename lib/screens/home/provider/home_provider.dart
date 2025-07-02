@@ -3,7 +3,6 @@ import 'dart:developer';
 import 'package:bahamas_constituent/data/services/repository/home_repo.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 
-import '../../../utils/utils.dart';
 import '../model/homedata_model.dart';
 
 class HomeProvider extends ChangeNotifier {

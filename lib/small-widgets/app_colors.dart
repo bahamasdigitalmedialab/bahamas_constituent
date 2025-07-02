@@ -7,7 +7,7 @@ class AppColors {
   static const primaryLight = Color(0xFFE5F1F3);
   static const white = Color(0xFFFFFFFF);
   static const whiteFB = Color(0xFFFBFBFB);
-  static const transparent = Color(0xFF0000);
+  static const transparent = Color(0x00ff0000);
   static const black = Color(0xFF000000);
   static const blackBlue = Color(0xFF0D0221);
   static const grey = Color(0xFF555555);
@@ -23,6 +23,19 @@ class AppColors {
   static const greenLight = Color(0xFFD5E8CC);
   static const greyLight = Color(0xFFEBEBEB);
   static const greyEC = Color(0xFFECECEC);
+  static const secondaryMail = Color(0xFFFCF1E8);
+  static const brown = Color(0xFF555555);
+  static const lightBlue = Color(0xFFEAF7FB);
+  static const blue = Color(0xFF9CA2FA);
+  static const divider = Color(0xFFCCCCCC);
+  static const black2424 = Color(0xFF242424);
+  static const black4848 = Color(0xFF484848);
+  static const black0303 = Color(0xFF030303);
+  static const lightDivider = Color(0xFFEBF1FF);
+  static const greyD0D0 = Color(0xFFD0D0D0);
+  static const blackD9D9 = Color(0xFFD9D9D9);
+  static const greenC55E = Color(0xFF22C55E);
+  static const whiteE3E3 = Color(0xFFE3E3E3);
 
   static var primaryColor;
 }

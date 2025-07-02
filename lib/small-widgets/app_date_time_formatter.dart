@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 
 changeDateFormat(String strDate) {
   var dateValue = DateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(strDate);
-  String formattedDate = DateFormat("HH:mm dd/MM/yyyy").format(dateValue);
+  String formattedDate = DateFormat("HH:mm a dd/MM/yyyy").format(dateValue);
   return formattedDate;
 }
 changeDateFormatHr(String strDate) {
@@ -15,7 +15,13 @@ changeDateYMD(String strDate) {
   String formattedDate = DateFormat("yyyy-MM-dd").format(dateValue);
   return formattedDate;
 }
+changeDateDMY(String strDate) {
+  // var dateValue = DateFormat("yyyy-MM-dd").parse(strDate);
+  var dateValue = DateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(strDate);
 
+  String formattedDate = DateFormat("d MMM yyyy").format(dateValue);
+  return formattedDate;
+}
 changeDateFormatDDMMYYYY(String? strDate) {
   String? startDate = strDate.nullableString();
   if (startDate == null) {
@@ -32,6 +38,12 @@ changeDateFormatHs(String strDate) {
   String formattedDate = DateFormat("dd-MM-yyyy, HH:mm").format(dateValue!);
   return formattedDate;
 }
+changeDateFormatDMYTSD(String strDate) {
+  var dateValue = DateFormat("dd/MM/yyyy").parse(strDate);
+
+  String formattedDate = DateFormat("d MMM yyyy").format(dateValue);
+  return formattedDate;
+}
 
 changeDateFormatRs(String strDate) {
   var dateValue = DateTime.tryParse(strDate)!.toLocal();
@@ -44,6 +56,28 @@ String changeDateFormatDHA(String? strDate) {
   try {
     DateTime parsed = DateTime.parse(strDate);
     String formattedDate = DateFormat('d MMM, yyyy hh:mm a').format(parsed);
+    return formattedDate;
+  } catch (e) {
+    return "Invalid Date";
+  }
+}
+String changeDateFormatUDHA(String? strDate) {
+  if (strDate == null || strDate.isEmpty) return "N/A";
+
+  try {
+    DateTime parsed = DateTime.parse(strDate);
+    String formattedDate = DateFormat('d MMM, yyyy hh:mm a').format(parsed.toLocal());
+    return formattedDate;
+  } catch (e) {
+    return "Invalid Date";
+  }
+}
+String changeDateFormatUTCTODOB(String? strDate) {
+  if (strDate == null || strDate.isEmpty) return "N/A";
+
+  try {
+    DateTime parsed = DateTime.parse(strDate);
+    String formattedDate = DateFormat('dd/MM/yyyy').format(parsed);
     return formattedDate;
   } catch (e) {
     return "Invalid Date";

@@ -1,14 +1,7 @@
-
-
 import 'dart:developer';
-
 import 'package:bahamas_constituent/data/services/repository/auth_repo.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../../data/services/storage/local_config.dart';
-import '../../../main.dart';
 import '../../../utils/app_imports.dart';
-import '../../../utils/utils.dart';
+
 
 class LoginProvider extends ChangeNotifier{
   final emailController = TextEditingController();
@@ -77,15 +70,28 @@ class LoginProvider extends ChangeNotifier{
     log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
 
   }
-
+  platformType() {
+    if(Platform.isAndroid){
+      return "android";
+    }else if(Platform.isIOS){
+      return "ios";
+    }
+}
   Future<void> login(BuildContext context) async {
+
     final email = emailController.text;
     final password = passwordController.text;
+    final fcmToken = sp?.getString(LocalConfig.fcmToken);
+  final plateform = platformType();
     final authRepo = AuthRepository();
+log("this is device type : $plateform");
     setLoading(true);
     final Map<String, dynamic> data = {
       "email" : email,
       "password" : password,
+      "device_token" : fcmToken,
+      "device_type" : plateform
+
     };
 
     Map<String, String> headers = {
@@ -96,19 +102,22 @@ class LoginProvider extends ChangeNotifier{
       final response = await authRepo.signInApi(data, headers);
     final token = response?.token ?? "";
 
-    log("this is login Token ==>  $token and this is message ${response?.message}");
+    log("this is login Token ==>  $token and this is message ${response?.message} and statustext ${response?.statusText}");
 
-      if(response?.status && response?.message == "Welcome! Login Successfully"){
+      if(response?.message == "Welcome! Login Successfully"){
         setLoading(false);
-
-            sp?.putString(LocalConfig.token, token);
+        sp?.putString(LocalConfig.token, token);
        Utils.greenToastMessage("SuccessFully LoggedIn");
         Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.dashboard, (route) => false,);
+        notifyListeners();
       }
       else {
         setLoading(false);
         Utils.toastMessage(response?.message ?? "Failed to Login");
+        notifyListeners();
+
       }
+      notifyListeners();
   }
   void _showErrorDialog(BuildContext context, String title, String message) {
     showDialog(

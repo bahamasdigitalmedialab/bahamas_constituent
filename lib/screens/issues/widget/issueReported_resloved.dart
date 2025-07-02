@@ -127,6 +127,5 @@ class IssuereportedResloved extends StatelessWidget {
         ),
       ),
     );
-    ;
   }
 }

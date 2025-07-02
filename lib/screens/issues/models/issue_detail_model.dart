@@ -17,14 +17,14 @@ class IssueDetailModel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['status'] = this.status;
-    data['statusText'] = this.statusText;
-    data['message'] = this.message;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['status'] = status;
+    data['statusText'] = statusText;
+    data['message'] = message;
     if (this.data != null) {
       data['data'] = this.data!.toJson();
     }
-    data['exeTime'] = this.exeTime;
+    data['exeTime'] = exeTime;
     return data;
   }
 }
@@ -74,7 +74,7 @@ class IssueDetail {
     logs = json['logs'] != null ? Logs.fromJson(json['logs']) : null;
     status = json['status'];
     isDelete = json['is_delete'];
-    media = json['media'] != null ? json['media'].cast<String>() : null;
+    media = json['media']?.cast<String>();
     attachments = json['attachments'].cast<String>();
     sId = json['_id'];
     assignedTo = json['assigned_to'];
@@ -84,26 +84,26 @@ class IssueDetail {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['title'] = this.title;
-    data['title_id'] = this.titleId;
-    data['description'] = this.description;
-    data['location'] = this.location;
-    if (this.reportedBy != null) {
-      data['reported_by'] = this.reportedBy!.toJson();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['title'] = title;
+    data['title_id'] = titleId;
+    data['description'] = description;
+    data['location'] = location;
+    if (reportedBy != null) {
+      data['reported_by'] = reportedBy!.toJson();
     }
-    if (this.logs != null) {
-      data['logs'] = this.logs!.toJson();
+    if (logs != null) {
+      data['logs'] = logs!.toJson();
     }
-    data['status'] = this.status;
-    data['is_delete'] = this.isDelete;
-    data['media'] = this.media;
-    data['attachments'] = this.attachments;
-    data['_id'] = this.sId;
-    data['assigned_to'] = this.assignedTo;
-    data['constituency'] = this.constituency;
-    data['date_reported'] = this.dateReported;
-    data['updated_at'] = this.updatedAt;
+    data['status'] = status;
+    data['is_delete'] = isDelete;
+    data['media'] = media;
+    data['attachments'] = attachments;
+    data['_id'] = sId;
+    data['assigned_to'] = assignedTo;
+    data['constituency'] = constituency;
+    data['date_reported'] = dateReported;
+    data['updated_at'] = updatedAt;
     return data;
   }
 }
@@ -124,11 +124,11 @@ class ReportedBy {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['name'] = name;
     data['image'] = image;
-    data['location'] = this.location;
-    data['_id'] = this.sId;
+    data['location'] = location;
+    data['_id'] = sId;
     return data;
   }
 }

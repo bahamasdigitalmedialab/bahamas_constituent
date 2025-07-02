@@ -1,6 +1,5 @@
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../components/bahamas_text_widget.dart';
 import '../../../components/sizes_box.dart';

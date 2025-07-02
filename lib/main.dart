@@ -1,14 +1,11 @@
-import 'package:bahamas_constituent/small-widgets/app_colors.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 import 'package:bahamas_constituent/utils/app_providers.dart';
-import 'package:bahamas_constituent/utils/routes/navigator_service.dart';
+import 'package:bahamas_constituent/utils/routes/notification_services.dart';
 import 'package:bahamas_constituent/utils/routes/route_manager.dart';
-import 'package:bahamas_constituent/utils/routes/routes.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'data/services/storage/shared_prefrence.dart';
+import 'firebase_options.dart';
 SpUtil? sp;
 void lockOrientation() {
   SystemChrome.setPreferredOrientations([
@@ -33,14 +30,34 @@ Future<void> initStartUpServices() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   lockOrientation();
-  sp = await SpUtil.getInstance();
+  // NotificationService().registerNotification();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
+  sp = await SpUtil.getInstance();
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  await messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+  await  NotificationService.instance.registerNotification();
+
+  String? token = await messaging.getToken();
+  print("fcmToken ==> $token");
+  sp?.putString(LocalConfig.fcmToken, token ?? '');
   runApp(BahamasConstituent());
 }
 
-class BahamasConstituent extends StatelessWidget {
+class BahamasConstituent extends StatefulWidget {
   const BahamasConstituent({super.key});
 
+  @override
+  State<BahamasConstituent> createState() => _BahamasConstituentState();
+}
+
+class _BahamasConstituentState extends State<BahamasConstituent> {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(

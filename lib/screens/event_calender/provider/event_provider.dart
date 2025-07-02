@@ -1,15 +1,8 @@
-import 'dart:convert';
 import 'dart:developer';
-import 'dart:io';
 import 'package:bahamas_constituent/data/services/repository/event_repo.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../utils/utils.dart';
 import '../models/eventdetail_model.dart';
-import '../../home/provider/dashboard_provider.dart';
 import '../models/attendeelist_model.dart';
 import '../models/category_model.dart';
 import '../models/event_list_model.dart';
@@ -32,7 +25,7 @@ class EventProvider extends ChangeNotifier {
     log("this is lat and long $lat and $lng");
     final Uri mapUri = Platform.isIOS
         ? Uri.parse('http://maps.apple.com/?q=$lat,$lng')
-        : Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+        : Uri.parse('https://www.google.com/maps/search/?api=AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs&query=$lat,$lng');
 
     if (await canLaunchUrl(mapUri)) {
       await launchUrl(mapUri, mode: LaunchMode.externalApplication);
@@ -52,7 +45,7 @@ class EventProvider extends ChangeNotifier {
   EventListDocs? get upcomingEventList => _upcomingEventList;
   EventListDocs? _completedEventList;
   EventListDocs? get completedEventList => _completedEventList;
-  List<Category> _categories = [];
+  final List<Category> _categories = [];
   List<Category> get categories => _categories;
   List<String> get categoryNames {
     return _categories.map((constituency) => constituency.name).toList();
@@ -64,12 +57,37 @@ class EventProvider extends ChangeNotifier {
   String venue = "";
   String latitude = "";
   String longitude = "";
+
+  void setLocation(String lat, String lng, String name) {
+    venue = name;
+    latitude = lat;
+    longitude = lng;
+    notifyListeners();
+  }
+  setVenueController(String value ){
+    venueController.text = value;
+    notifyListeners();
+  }
   String dateSelected = "";
   String ImageUrl= "";
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
   File? imageFile;
+
+  int imageIndex= 0;
+  setImageIndex(int value){
+    log("index changed: $value");
+    imageIndex = value;
+    notifyListeners();
+  }
+
+
+
+
+
+
+
 void clearFormData(){
   log("clearing form data");
   category = "";
@@ -80,7 +98,8 @@ void clearFormData(){
   startEndDateTime = "";
   descriptionController.clear();
   imageFile =  null;
-  
+
+
   notifyListeners();
   log("this is selected image address ==> ${imageFile?.path}");
 }
@@ -104,12 +123,6 @@ eventDateController.text =value;
     notifyListeners();
   }
 
-  void setLocation(String lat, String lng, String name) {
-    venue = name;
-    latitude = lat;
-    longitude = lng;
-    notifyListeners();
-  }
 
   void clearLocation() {
     venue = "";
@@ -131,10 +144,7 @@ setImageFile(File file ){
   imageFile = file;
   notifyListeners();
 }
-setVenueController(String value ){
-  venueController.text = value;
-  notifyListeners();
-}
+
 
 
 //   Future<void> pickImage(ImageSource source) async {
@@ -204,35 +214,40 @@ setVenueController(String value ){
 //   }
 //
 // //
-//   Future<void> joinLiveEvent(String eventId) async {
-//     setLoading(true);
-//     final eventRepo = EventRepository();
-//     final response = await eventRepo.joinLiveEvent(eventId);
-//     log("response in provider ==> ${response?.status}");
-//     if(response?.status == 200 ){
-//       setLoading(false);
-//       Utils.greentoastMessage("SuccessFully Joined Event");
-//       // Navigator.pop(navKey.currentContext!);
-//     }
-//     else if (response?.statusText == "BAD_REQUEST"){
-//       setLoading(false);
-//       Utils.toastMessage("Failed to Join Event");
-//
-//     }
-//     notifyListeners();
-//   }
-  Future<void> submitRsvp(String key, String eventId) async {
+  Future<void> joinLiveEvent(String eventId) async {
     setLoading(true);
+
+    final response = await eventRepo.joinLiveEvent(eventId);
+    log("response in provider ==> ${response?.status} and message is ${response?.message}");
+    if(response?.status ||response?.statusText == "SUCCESS"){
+      setLoading(false);
+      Utils.greenToastMessage("SuccessFully Joined Event");
+      fetchEventDetail(eventId);
+      // Navigator.pop(NavigatorService.navigatorKey.currentContext!);
+    }
+    else if (response?.message == "You Already joined this event."){
+      setLoading(false);
+      Utils.toastMessage("You Already joined this event");
+    }
+    else{
+      setLoading(false);
+      Utils.toastMessage("Failed To Join Event");
+
+    }
+    notifyListeners();
+  }
+  Future<void> submitRsvp(String key, String eventId) async {
+    setbuttonLoading(true);
 
     final response = await eventRepo.submitRsvp(key, eventId);
     log("response in provider ==> ${response?.status}");
     if(response?.status  || response?.statusText == "SUCCESS"){
-      setLoading(false);
+      setbuttonLoading(false);
       Utils.greenToastMessage("SuccessFully Submitted RSVP");
-      Navigator.pop(NavigatorService.navigatorKey.currentContext!);
+      // Navigator.pop(NavigatorService.navigatorKey.currentContext!);
     }
     else {
-      setLoading(false);
+      setbuttonLoading(false);
       Utils.toastMessage("Failed to Submitted RSVP");
     }
     notifyListeners();
@@ -454,17 +469,20 @@ bool buttonLoading = false;
 
 // Fetch Events
   Future<void> fetchEventDetail(String eventDetail) async {
-  // final eventRepo = EventRepository();
   setLoading(true);
+  // final eventRepo = EventRepository();
   final response = await eventRepo.fetchEventDetails(eventDetail);
   log("response in fetch event Detail Provider ==> ${response?.status}");
   if(response?.status && response?.statusText == "SUCCESS" ){
-    _eventDetailModel = EventDetails.fromJson(response?.body["data"]);
     setLoading(false);
+    _eventDetailModel = EventDetails.fromJson(response?.body["data"]);
     notifyListeners();
   }
+  else{
   setLoading(false);
-
+  Utils.toastMessage("Failed To Load Event Details");
+  }
+notifyListeners();
 }
 
 bool eventLoading = false;

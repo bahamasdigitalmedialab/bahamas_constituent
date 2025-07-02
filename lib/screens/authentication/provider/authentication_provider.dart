@@ -1,126 +1,181 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
-
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-
+import 'package:bahamas_constituent/comman/contituency/consituency_provider.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
+import '../../../components/Bahamas_modal.dart';
 import '../../../data/services/repository/auth_repo.dart';
-import '../../../utils/others/others.dart';
-import '../../../utils/routes/navigator_service.dart';
-import '../../../utils/routes/routes.dart';
-import '../../../utils/widgets/custom_snackbar.dart';
+import '../../../utils/app_imports.dart' as http;
+import '../../issues/provider/issue_provider.dart';
+
 
 class AuthenticationProvider extends ChangeNotifier {
   bool tcPP = false;
 
-  final nameController = TextEditingController();
+  TextEditingController nameController = TextEditingController();
   final emailController = TextEditingController();
+  final pinCodeController = TextEditingController();
+  final otpController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
-
-  String _constituencyId = "";
-  String get constituencyId => _constituencyId;
-  setConstituencyId(String value){
-    _constituencyId = value;
-  }
-
-  bool isRegister = false;
-  void updateIsRegister(bool register) {
-    isRegister = register;
+  final uploadImageController = TextEditingController();
+  final constituencyController = TextEditingController();
+  // Map<String, String> headers = {
+  //   "Content-Type": "application/json",
+  //   "Authorization": 'Bearer ' ?? "",
+  //   "Connection": "Keep-Alive",
+  //   "Keep-Alive": "timeout=5, max=1000",
+  // };
+  // final authRepo = AuthRepository();
+  String uploadedImageUrl = "";
+  clearController(){
+    nameController.clear();
+    emailController.clear();
+    otpController.clear();
+    passwordController.clear();
+    passwordController.clear();
+    uploadImageController.clear();
+    imageFile?.path == '';
+    constituencyController.clear();
+    tcPP = false;
     notifyListeners();
   }
-
-  bool isPasswordObscured = true;
-  void togglePasswordVisibility() {
-    isPasswordObscured = !isPasswordObscured;
+  clearPasswordController(){
+    passwordController.clear();
+    confirmPasswordController.clear();
     notifyListeners();
   }
+  // String? get uploadedImageUrl => uploadedImageUrl;
 
-  bool isConfirmPasswordObscured = true;
-  void toggleConfirmPasswordVisibility() {
-    isConfirmPasswordObscured = !isConfirmPasswordObscured;
+
+  File? imageFile;
+  setImageFile(File file ){
+    imageFile = file;
     notifyListeners();
   }
-
-  void agreeTermsCPP() {
-    tcPP = !tcPP;
-    _isTermsConditionsChecked= true;
-    log("tcPP:$tcPP");
+  XFile? uploadImagePath;
+  String uploadImageUrl = "";
+  setimageUrl(String value){
+    uploadImageUrl = value;
+    log("Image Uploaded url $uploadImageUrl");
     notifyListeners();
   }
+  Future<void> pickImage(ImageSource source) async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: source);
+    // final eventRepo = EventRepository();
+    if (pickedFile != null) {
+      final file = File(pickedFile.path);
+      uploadImagePath = pickedFile;
 
-  Timer? _timer;
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+      print("📷 Selected file: $file");
+      print("📂 File path: ${file.path}");
 
-  int _sendOTPCount = 60;
-  int get sendOTPCount => _sendOTPCount;
+      // setState(() {
+      //   _imageFile = file;
+      // });
 
-  bool isTimerVisible = true;
-  String getSendOTPCount() {
-    return '${_sendOTPCount.toString().padLeft(1 , '0')}s';
-  }
 
-  void initTimer() {
-    isTimerVisible = true;
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_sendOTPCount > 0) {
-        _sendOTPCount = _sendOTPCount - 1;
-        // _sendOTPCount--;
-        notifyListeners();
-      } else {
-        stopTimer();
-        isTimerVisible = false;
-        notifyListeners();
+      // Call the repository to upload the image
+
+      ThreadResponse response = await uploadImage(file);
+      response= response;
+      if(response.status == "true"){
+        setImageFile(file);
+        log("file uploaded successfully");
       }
-    });
+      // Print full response for debugging
+      setImageFile(file);
+
+      print("✅ Status: ${response.status}");
+      print("📝 Message: ${response.statusText}");
+      notifyListeners();
+    } else {
+      print('⚠️ No image selected.');
+    }
     notifyListeners();
-  }
 
-  void stopTimer() {
-    _timer?.cancel();
   }
+  Future<ThreadResponse> uploadImage(File imageFile) async {
+    try {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse(BhamasaApiConstant.uploadImage),
+      );
 
-  void resetTimer() {
-    _sendOTPCount = 60;
-    isTimerVisible = true;
-    initTimer();
-    notifyListeners();
-  }
+      // Add headers
+      request.headers.addAll({
+        "Content-Type": "multipart/form-data",
+        "Connection": "Keep-Alive",
+      });
 
-  Future<void> resendOTP() async {
-    if (_sendOTPCount <= 0) {
-      resetTimer();
+      // Add the image file
+      request.files.add(await http.MultipartFile.fromPath(
+        'file', // should match API's expected field name
+        imageFile.path,
+      ));
+
+      // Add the 'type' field (if needed)
+      request.fields['type'] = 'image';
+
+      // Send request
+      final response = await request.send();
+      final responseData = await response.stream.bytesToString();
+
+      if (response.statusCode == 200) {
+        final jsonRes = json.decode(responseData);
+
+        // ✅ Extract image URL from result array
+        final String? imageUrl = (jsonRes['result'] as List).isNotEmpty
+            ? jsonRes['result'][0]
+            : null;
+        log("this is log ${response.statusCode.toString() } $imageUrl");
+        if (jsonRes['status'] == true && imageUrl != null) {
+          // ✅ Update the provider with the uploaded image URL
+          // context.read<AuthenticationProvider>().setUploadedImageUrl(imageUrl);
+          sp?.putString(LocalConfig.uploadedImage, imageUrl);
+          setimageUrl(imageUrl);
+// authProvider.setUploadedImageUrl(imageUrl);
+          return ThreadResponse.fromJson({
+            'status': true,
+            'message': jsonRes['message'] ?? 'Image updated successfully',
+          });
+        } else {
+          return ThreadResponse.fromJson({
+            'status': false,
+            'message': jsonRes['message'] ?? 'Image upload failed',
+          });
+        }
+      } else {
+        final jsonRes = json.decode(responseData);
+        return ThreadResponse.fromJson({
+          'status': false,
+          'message': jsonRes['message'] ?? 'Image update failed',
+        });
+      }
+    } catch (e) {
+      return ThreadResponse.fromJson({
+        'status': false,
+        'message': 'Network error: $e',
+      });
     }
   }
-  final _myRepo = AuthRepository();
 
-  Map<String, String> headers = {
-    "Content-Type": "application/json",
-    "Authorization": 'Bearer ' ?? "",
-    "Connection": "Keep-Alive",
-    "Keep-Alive": "timeout=5, max=1000",
-  };
-  // final TextEditingController nameController = TextEditingController();
-  // final TextEditingController banknameController = TextEditingController();
-  // final TextEditingController dobController = TextEditingController();
-  // final TextEditingController emailController = TextEditingController();
-  // final TextEditingController phoneController = TextEditingController();
 
-  bool _isTermsConditionsChecked = false;
-  bool get isTermsConditionsChecked => _isTermsConditionsChecked;
-  void toggleTermsConditions() {
-    _isTermsConditionsChecked = !_isTermsConditionsChecked;
+  Future<void> setUploadedImageUrl(String url) async {
+
+    // sp?.setString(LocalConfig.uploadGovernmentID, LocalConfig.uploadGovernmentID,);
+    sp?.putString(LocalConfig.uploadGovernmentID, LocalConfig.uploadGovernmentID,);
+    uploadedImageUrl = url;
+    notifyListeners();
+    log("this is setUploadedImageUrl $uploadedImageUrl");
+  }
+  String userForValue = "SignUp";
+  void setUseForValue(String UseForValue) {
+    userForValue = UseForValue;
     notifyListeners();
   }
-  void disposeControllers() {
-    emailController.dispose();
-    notifyListeners();
-  }
-  bool isLoading = false;
-  void setLoading(bool status) {
-    isLoading = status;
-    notifyListeners();
-  }
+  //
   String hideEmail( String email ,{int visibleChars = 2}) {
     // Split email into local-part and domain
     // final email = "devesh31@yopmail.com";
@@ -142,163 +197,542 @@ class AuthenticationProvider extends ChangeNotifier {
     return '$shownPart$hiddenPart@$domain';
   }
 
+  bool isLoading = false;
+  bool isLoggedIn = false;
 
+  void setLoading(bool status) {
+    isLoading = status;
+    notifyListeners();
+  }
+  bool isButtonLoading = false;
 
-  bool isPasswordVisible = false;
-
-  bool isConfirmPasswordVisible = false;
-
-  void changePasswordVisibility() {
-    isPasswordVisible = !isPasswordVisible;
+  void setButtonLoading(bool status) {
+    isButtonLoading = status;
     notifyListeners();
   }
 
-  void changeConfirmPasswordVisibility() {
-    isConfirmPasswordVisible = !isConfirmPasswordVisible;
+
+  void setLoggedIn(bool status) {
+    isLoggedIn = status;
     notifyListeners();
   }
 
-  SignUpProvider() {
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      emailController.addListener(_updateButtonState);
-      nameController.addListener(_updateButtonState);
-      passwordController.addListener(_updateButtonState);
-      confirmPasswordController.addListener(_updateButtonState);
+  bool isRegister = true;
+  void updateIsRegister(bool register) {
+    isRegister = register;
+    notifyListeners();
+  }
 
+  bool isPasswordObscured = true;
+  void togglePasswordVisibility() {
+    isPasswordObscured = !isPasswordObscured;
+    notifyListeners();
+  }
+
+  bool isConfirmPasswordObscured = true;
+  void toggleConfirmPasswordVisibility() {
+    isConfirmPasswordObscured = !isConfirmPasswordObscured;
+    notifyListeners();
+  }
+
+  void agreeTermsCPP() {
+    tcPP = !tcPP;
+    log("tcPP:$tcPP");
+    notifyListeners();
+  }
+
+
+  Timer? _timer;
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+
+  String getSendOTPCount() {
+    return '${_sendOTPCount.toString().padLeft(2, '0')}s';
+  }
+
+  int get sendOTPCount => _sendOTPCount;
+  bool isTimerVisible = true;
+  void initTimer()async {
+    stopTimer();
+    isTimerVisible = true; // Make the timer visible when starting the timer
+    _timer =   Timer.periodic(const Duration(seconds: 1), (timer) async{
+      print(timer.tick);
+      if (_sendOTPCount > 0) {
+        _sendOTPCount = _sendOTPCount -  1;
+        log("this is remaining time $_sendOTPCount");
+        notifyListeners(); // Notify listeners after a second has passed
+      } else {
+        stopTimer();
+        // _timer?.cancel();
+        isTimerVisible = false; // Hide the timer once it reaches 0
+        notifyListeners();
+      }
     });
+    notifyListeners(); // Notify listeners when the timer starts
   }
 
-  void _updateButtonState() {
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+  void stopTimer() {
+    _timer?.cancel();
+    notifyListeners();
+  }
+  int _sendOTPCount = 60;
+  void resetTimer() {
+    // Reset the OTP countdown and reinitialize the timer
+    _sendOTPCount = 60;
+    isTimerVisible = true; // Make the timer visible again when reset
+    initTimer();
+    notifyListeners();
+  }
+
+  // Future<void> sendOtp(String email, String useFor) async {
+  //   final url = BhamasaApiConstant.sendOtpApi;
+  //   final AuthRepository authRepo = AuthRepository();
+  //
+  //   log('Send otp Called');
+  //   try {
+  //     final response = await authRepo.sendOtp(email, useFor);
+  //
+  //     if (response.status) {
+  //
+  //       await Navigator.pushNamed(navKey.currentContext!, '/otpVerification');
+  //
+  //
+  //
+  //
+  //     } else {
+  //       // Show error dialog
+  //       CustomSnackbar.redShowSnackBar("Error", response.message);
+  //
+  //       // _showErrorDialog(context, "Else Login Failed", response.message);
+  //     }
+  //
+  //   } on SocketException {
+  //     Utils.toastMessage("No Internet connection");
+  //     throw FetchDataException('No Internet connection');
+  //   } catch (e) {
+  //     print("Error in sendOtp >>>>>>>> ${e.toString()}");
+  //     return;
+  //   }finally {
+  //
+  //   }
+  // }
+  Future<void> resendOTP() async {
+    if (_sendOTPCount <= 0) {
+      resetTimer();
+      reSendOtp();
+
+    }
+  }
+  Future<void> reSendOtp() async {
+    final AuthRepository authRepo = AuthRepository();
+    // final url = BhamasaApiConstant.sendOtpApi;
+    setLoading(true);
+// final email = emailController.text;
+    final useFor = userForValue;
+    final email = emailController.text;
+
+    // final email = "devesh.prajapat@inventcolab.com";
+// final useFor = 'SignUp';
+    log("use for value in send otp $userForValue $email");
+
+
+
+    final response = await authRepo.SendOtpApi(email, useFor);
+    log("response code is ${response?.status}");
+    if (response?.status) {
+      log("sentotp code ${response?.message}");
+      setLoading(false);
+      Utils.greenToastMessage("OTP has been Send Again Successfully");
+      // return Navigator.popAndPushNamed(
+      //   navKey.currentContext!,
+      //   AppRoutes.otpVerification,
+      // );
+      // return OtpResponse.fromJson(jsonDecode(response.message));
+    } else {
+      CustomSnackbar.redShowSnackBar("Error", response!.message ?? "");
+      // return null ;
+      setLoading(false);
       notifyListeners();
-    });
-  }
+      throw Exception("Failed to login");
 
-  @override
-  void dispose() {
-    emailController.removeListener(_updateButtonState);
-    nameController.removeListener(_updateButtonState);
-    passwordController.removeListener(_updateButtonState);
-    confirmPasswordController.removeListener(_updateButtonState);
-    super.dispose();
-  }
-
-  // Validate the password fields
-  bool validatePasswords() {
-    log("_password  ${passwordController.text}");
-    log("_confirmPassword  ${confirmPasswordController.text}");
-    // Example validation: check if both passwords match
-    if (passwordController.text.isEmpty || confirmPasswordController.text.isEmpty) {
-      return false; // Fields cannot be empty
     }
-    if (passwordController.text != confirmPasswordController.text) {
-      return false; // Passwords do not match
-    }
-    if (passwordController.text.length < 8) {
-      return false; // Password must be at least 8 characters long
-    }
-    // if (!_password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
-    //   return false; // Password must contain at least one special character
-    // }
-    return true; // Passwords are valid
   }
+  Future<void> sendOtp(String useFor) async {
+    final AuthRepository authRepo = AuthRepository();
+    // final url = BhamasaApiConstant.sendOtpApi;
+    setLoading(true);
+// final email = emailController.text;
+    final useForValue = useFor;
+    final email = emailController.text;
+    final Map<String, dynamic> data = {
+      "email" : email,
+      "use_for" : useForValue,
+    };
+
+    Map<String, String> headers = {
+      "Content-Type": "application/json",
+      "Connection": "Keep-Alive",
+    };
+    // final email = "devesh.prajapat@inventcolab.com";
+// final useFor = 'SignUp';
+    log("use for value in send otp $userForValue $email");
 
 
 
-  verifyOtp(context, String verificationId, String otp, bool isSignUp, bool isForgot, bool isLogin) async {
+    final response = await authRepo.SendOtpApi(data, headers);
+    log("response code is ${response?.status}");
+    if (response?.status) {
+      setLoading(false);
+      log("sentotp code ${response?.message}");
+      Utils.greenToastMessage("OTP has been sent successfully");
+      return response?.status;
+      // return Navigator.popAndPushNamed(
+      //   NavigatorService.navigatorKey.currentContext!,
+      //   AppRoutes.otpVerification,
+      // );
+      // return OtpResponse.fromJson(jsonDecode(response.message));
+    } else {
+      CustomSnackbar.redShowSnackBar("Error", response?.message ?? "");
+      // return null ;
+      setLoading(false);
+      notifyListeners();
+      throw Exception("Failed to login");
+
+    }
 
   }
+  Future<void> signUp() async {
+    final constituencyid = sp?.getString(LocalConfig.selectConstituency);
+    final prefs = await SharedPreferences.getInstance();
+    // final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+    final AuthRepository authRepo = AuthRepository();
+    final constPro = Provider.of<ConstituencyProvider>(NavigatorService.navigatorKey.currentContext!, listen: false);
+    constPro.
+    setLoading(true);
+    notifyListeners();
+    final name = nameController.text;
+    final email = emailController.text;
+    final state =constPro.stateId;
+    final city ="1";
+    final country =constPro.countryId;
+    final image = uploadImageController.text;
+    final password = passwordController.text;
 
-
-
-
-  Future<void> signUp(BuildContext context) async {
-
-    // if (nameController.text.isEmpty) {
-    //   CustomSnackbar.redShowSnackBar("", "Please write Name");
-    //   return;
-    // }
-    // else if (!isEmailValid(emailController.text)) {
-    //   CustomSnackbar.redShowSnackBar("", "Please write a valid email");
-    //   return;
-    // }
-    // else if (emailController.text.isEmpty) {
-    //   CustomSnackbar.redShowSnackBar("", "Please write Email Address");
-    //   return;
-    // }
-    //
-    // else if (isTermsConditionsChecked==false  ) {
-    //   CustomSnackbar.redShowSnackBar("", "Please Check Terms and Condition");
-    //   return;
-    //
-    // }
-
+    final Map<String, dynamic>data = {
+      "name": name,
+      "email": email,
+      "constituency_id": constituencyid,
+      "image": uploadImageUrl,
+     "state" :constPro.stateId,
+     "city" :"1",
+     "country" :constPro.countryId,
+      "password": password,
+      "pincode" : pinCodeController.text
+    };
     try {
-      setLoading(true);
-      await _myRepo.SignupApi({
-        "loginType" : "Phone",
-
-        "password": passwordController.text,
-        "name": nameController.text,
-        "email": emailController.text
-
-      }, headers).then((value) {
+      log("$email $password");
+      final response = await authRepo.signUp(data);
+      if (response.status) {
+        log("sign up else status ${response.status}");
+        log("${response.token} in login provider");
+        // sp?.putString(LocalConfig.token, response.token ?? "");
+        sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putString(LocalConfig.rememberEmail, email);
+        sp?.putString(LocalConfig.rememberPassword, password);
+        // Navigator.popAndPushNamed(navKey.currentContext!, AppRoutes.signin);
         setLoading(false);
-        if (value!.message == "OTP sent successfully to your mobile number") {
-          Navigator.pushNamed(NavigatorService.navigatorKey.currentContext!, AppRoutes.otpVerification, arguments: {"isForgot": false} );
-        }
-      }).onError((error, stackTrace) {
-        setLoading(false);
-        if (kDebugMode) {
-          print(error.toString());
-        }
-      });
-    } on Exception catch (e) {
-      log("Errorrororo >> ${e.toString()}");
+        notifyListeners();
+        await Navigator.pushNamed(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.accountSuccessfully,
+
+        );
+        return;
+      } else {
+        // Show error dialog
+        log("sign up else status ${response.status}");
+        CustomSnackbar.redShowSnackBar("Error", response.message);
+
+        // _showErrorDialog(context, "Else Login Failed", response.message);
+      }
+    } catch (e) {
+      CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
+      // _showErrorDialog(context, "Catch Error", e.toString());
+    } finally {
+      setLoading(false);
+      notifyListeners();
+      clearController();
+
     }
   }
-  Future<void> restpasswordApi(BuildContext context) async {
-    try {
-      isLoading = true;
-      await _myRepo.ResetPasswordApi({
+  Future<void> verifyOtp() async {
+    final url = BhamasaApiConstant.verifyOtpApi;
+    final otp = int.parse(otpController.text);
+    final email = emailController.text;
+    final useFor = userForValue;
+    setLoading(true);
+    log("use for value in verify otp $userForValue");
+    final AuthRepository authRepo = AuthRepository();
+    log("this is controller stored otp ==> $otp");
+    final Map<String, dynamic> data = {
+      "email" : email,
+      "use_for" : useFor,
+    };
 
+    Map<String, String> headers = {
+      "Content-Type": "application/json",
+      "Connection": "Keep-Alive",
+    };
+    final response = await authRepo.verifyOtpApi(data, headers,);
+    log("response code is ${response?.status}");
 
+    if (response?.status) {
+      log("verify otp code ${response?.message}");
+      setLoading(false);
 
-        "loginType":"Phone",
+      if (userForValue == "ForgetPassword") {
+        setLoading(true);
 
+        Navigator.popAndPushNamed(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.setPassword,
 
-        "password": passwordController.text,
-      }, headers)
-          .then((value) async {
-        if (value!.message == "Your password has been changed successfully") {
-          Navigator.pushNamedAndRemoveUntil(context, AppRoutes.accountSuccessfully, (route) => false);
+        );
+      }
+      else if (userForValue == "SignUp") {
+        setLoading(true);
 
+        final authProvider = Provider.of<AuthenticationProvider>(NavigatorService.navigatorKey.currentContext!, listen: false);
+        // await signUp();
+        Navigator.popAndPushNamed(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.setPassword,
 
-        }
+        );
 
-        isLoading = false;
-      }).onError((error, stackTrace) {
-        isLoading = false;
-        if (kDebugMode) {
-          print(error.toString());
-        }
-      });
-    } on Exception catch (e) {
-      log("Errorrororo >> ${e.toString()}");
+      }
+      else {
+        setLoading(false);
+
+        // Default case, e.g., login
+        Navigator.pushNamedAndRemoveUntil(
+         NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.dashboard,
+              (route) => false,
+        );
+      }
+    } else {
+      setLoading(false);
+      Utils.toastMessage(response?.message ?? "Invalid OTP");
+      throw Exception("Failed to verify OTP");
     }
   }
+  //Login Provider
+  //Set remember me Credentials
+  // Future<void> rememberCred() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   final email = emailController.text;
+  //   final password = passwordController.text;
+  //   await prefs.setString(LocalConfig.rememberEmail,email);
+  //   await prefs.setString(LocalConfig.rememberPassword,password);
+  // }
+  // //Clear Remember me Credentials
+  // Future<void> clearRememberCred() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //
+  //   await prefs.setString(LocalConfig.rememberEmail,"");
+  //   await prefs.setString(LocalConfig.rememberPassword,"");
+  // }
+  // //get stored Remember me Credentials
+  // Future<void> getRememberCred() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   // final email = emailController.text;
+  //   // final password = passwordController.text;
+  //   log("this is remember email ${prefs.getString(LocalConfig.rememberEmail)}");
+  //   log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
+  //
+  // }
+  // // Set/Change Password
+  Future<void> setPassword(String emailId) async {
+    setButtonLoading(true);
+    final prefs = await SharedPreferences.getInstance();
+    // final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+    final AuthRepository authRepo = AuthRepository();
+    // notifyListeners();
+    final email = emailId;
+    final password = passwordController.text;
+    final Map<String,dynamic> data = {
+      "email" : email,
+      "password" : password
+    };
+    Map<String, String> headers = {
+      "Content-Type": "application/json",
+      "Connection": "Keep-Alive",
+    };
+      log("$email $password");
+      final response = await authRepo.ResetPasswordApi(data, headers);
+log("this is log ${response?.status} and ${response?.message}");
+      if (response?.status ) {
+        setButtonLoading(false);
+            passwordController.clear();
+            confirmPasswordController.clear();
+        showDialog(
+          context: NavigatorService.navigatorKey.currentContext!,
+          barrierDismissible: false,
 
+          builder: (context) => BahamasModal(
+            // isCloseBtn: false,
 
+            isCloseBtn: false,
+            topColor: AppColors.green,
+            imageUrl: "image",
+            title: 'Successfully Changed',
+            message:
+            'Your password has been successfully changed!',
+            buttonText: 'Back to Login',
+            onButtonPressed: () {
+              Navigator.popAndPushNamed(context, AppRoutes.signin);
+            },
+          ),
+        );
+        notifyListeners();
+        // (isRegister) {
+        //   Navigator.popAndPushNamed(
+        //    NavigatorService.navigatorKey.currentContext!,
+        //     AppRoutes.accountSuccessfully,
+        //
+        //   );
+        // } else
+        // {
+        // }
+        // await Navigator.pushNamedAndRemoveUntil(
+        //   navKey.currentContext!,
+        //   AppRoutes.dashboard,
+        //       (route) => false,
+        // );
 
+        return;
+      } else {
+        setButtonLoading(false);
+        // Show error dialog
+        CustomSnackbar.redShowSnackBar("Error", response?.message ?? "error");
+        // _showErrorDialog(context, "Else Login Failed", response.message);
+      }
+notifyListeners();
+      // CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
+      // _showErrorDialog(context, "Catch Error", e.toString());
 
-// Function to validate image file types
-  bool _isValidImage(String path) {
-    final validExtensions = [
-      'jpg',
-      'jpeg',
-      'png',
-    ];
-    final extension = path.split('.').last.toLowerCase();
-    return validExtensions.contains(extension);
   }
+//login
+//   Future<void> login() async {
+//     final prefs = await SharedPreferences.getInstance();
+//     // final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+//     final AuthRepository authRepo = AuthRepository();
+//     setLoading(true);
+//     notifyListeners();
+//
+//     final email = emailController.text;
+//     final password = passwordController.text;
+//
+//     try {
+//       log("$email $password");
+//       final response = await authRepo.login(email,password);
+//
+//       if (response.status) {
+//         log("${response.token} in login provider");
+//         sp?.putString(LocalConfig.token, response.token ?? "");
+//         sp?.putString(LocalConfig.rememberEmail, email);
+//         sp?.putString(LocalConfig.rememberPassword, password);
+//         setLoading(false);
+//         notifyListeners();
+//         log("account approve status is ${response.user?.approveStatus == "pending"}");
+//         if(response.user?.approveStatus == "pending"){
+//           Utils.snackBar("Your Account Approval status is Pending", navKey.currentContext!);
+//
+//           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval status is Pending");
+//         }else if(response.user?.approveStatus == "deny"){
+//           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
+//           Utils.snackBar("Your Account Approval is Denied", navKey.currentContext!);
+//
+//
+//         }else if(response.user?.approveStatus == "approve"){
+//           Utils.snackBar("Your Account is Approved", navKey.currentContext!);
+//
+//           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
+//
+//           // await Navigator.pushNamedAndRemoveUntil(
+//           //   navKey.currentContext!,
+//           //   AppRoutes.dashboard,
+//           //       (route) => false,
+//           // );
+//         }
+//         return;
+//       } else {
+//         // Show error dialog
+//         CustomSnackbar.redShowSnackBar("Error", response.message);
+//
+//         // _showErrorDialog(context, "Else Login Failed", response.message);
+//       }
+//     } catch (e) {
+//       CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
+//       // _showErrorDialog(context, "Catch Error", e.toString());
+//     } finally {
+//       setLoading(false);
+//       notifyListeners();
+//     }
+//   }
+//SignUp
+
+
+  // Future<void> signUp() async {
+  //   final constituencyid = sp?.getString(LocalConfig.selectConstituency);
+  //   final prefs = await SharedPreferences.getInstance();
+  //   final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+  //   final AuthRepository authRepo = AuthRepository();
+  //   setLoading(true);
+  //   notifyListeners();
+  //   final name = nameController.text;
+  //   final email = emailController.text;
+  //   final image = uploadImageController.text;
+  //   final password = passwordController.text;
+  //
+  //   try {
+  //     log("$email $password");
+  //     final response = await authRepo.signUp(name , email,constituencyid,image, password,);
+  //
+  //     if (response.status) {
+  //       log("sign up else status ${response.status}");
+  //       log("${response.token} in login provider");
+  //       // sp?.putString(LocalConfig.token, response.token ?? "");
+  //       sp?.putString(LocalConfig.token, "SignIn");
+  //       sp?.putString(LocalConfig.rememberEmail, email);
+  //       sp?.putString(LocalConfig.rememberPassword, password);
+  //       // Navigator.popAndPushNamed(navKey.currentContext!, AppRoutes.signin);
+  //       setLoading(false);
+  //       notifyListeners();
+  //       await Navigator.pushNamed(
+  //         navKey.currentContext!,
+  //         AppRoutes.accountSuccessfully,
+  //
+  //       );
+  //       return;
+  //     } else {
+  //       // Show error dialog
+  //       log("sign up else status ${response.status}");
+  //       CustomSnackbar.redShowSnackBar("Error", response.message);
+  //
+  //       // _showErrorDialog(context, "Else Login Failed", response.message);
+  //     }
+  //   } catch (e) {
+  //     CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
+  //     // _showErrorDialog(context, "Catch Error", e.toString());
+  //   } finally {
+  //     setLoading(false);
+  //     notifyListeners();
+  //     clearController();
+  //
+  //   }
+  // }
+
 }
+

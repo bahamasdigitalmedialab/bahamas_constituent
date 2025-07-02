@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:bahamas_constituent/components/sizes_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -110,6 +109,7 @@ class BahamasTextFormField extends StatelessWidget {
       },
       child: Container(
         padding: EdgeInsets.only(bottom: 5),
+        // margin: EdgeInsets.only(bottom: 5),
         decoration: BoxDecoration(
             color: AppColors.transparent,
             borderRadius: BorderRadius.only(

@@ -5,17 +5,19 @@ import 'dart:async';
 import '../../../small-widgets/app_assets.dart';
 
 class ChatScreen extends StatefulWidget {
+  const ChatScreen({super.key});
+
   @override
   _ChatScreenState createState() => _ChatScreenState();
 }
 
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
-  Stream<List<ChatMessage>> _chatStream = Stream.periodic(
+  final Stream<List<ChatMessage>> _chatStream = Stream.periodic(
     Duration(seconds: 1),
     (count) => List.generate(count + 1, (index) => _generateChatMessage(index)),
   ).take(2);
-  List<ChatMessage> _messages = [];
+  final List<ChatMessage> _messages = [];
   ChatMessage? _selectedMessageForDeletion;
   ChatMessage? _selectedMessageForReply;
   String _replyText = '';
@@ -334,9 +336,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                         child: TextButton(
                                           onPressed: () => Navigator.of(context).pop(true),
                                           style: ButtonStyle(
-                                            backgroundColor: MaterialStateProperty.all<Color>(
+                                            backgroundColor: WidgetStateProperty.all<Color>(
                                                 const Color(0xFF00778B)),
-                                            padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                                            padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
                                               const EdgeInsets.symmetric(
                                                   horizontal: 57.0, vertical: 12.0),
                                             ),
