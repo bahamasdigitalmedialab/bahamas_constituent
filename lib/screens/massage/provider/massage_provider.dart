@@ -1,53 +1,37 @@
-import 'package:flutter/material.dart';
-import '../../../small-widgets/app_assets.dart';
-import '../pages/massage_screen.dart';
-
-class GroupListProvider extends ChangeNotifier {
-  List<ChatListItem1> chatItems = [
-    ChatListItem1(
-        avatar:  AssetImage(AppAssets.user1),
-        name: 'Maria Rodriguez',
-        lastMessage: "We need more",
-        unreadCount: 1),
-    ChatListItem1(
-        avatar:  AssetImage(AppAssets.user1),
-        name: 'Steve Svensson',
-        lastMessage: "We need more ",
-        unreadCount: 1),
-    ChatListItem1(
-        avatar: const AssetImage(AppAssets.user1),
-        name: 'Alex Johnson',
-        lastMessage: "We need more",
-        unreadCount:1),
-    ChatListItem1(
-        avatar: const AssetImage(AppAssets.user1),
-        name: 'Alex Johnson',
-        lastMessage: "I’II finish the plumbing by",
-        unreadCount: 1),
-    ChatListItem1(
-        avatar: const AssetImage(AppAssets.user1),
-        name: 'Steve Svensson',
-        lastMessage: "Wow Love it",
-        unreadCount: 1),
-    ChatListItem1(
-        avatar: const AssetImage(AppAssets.user1),
-        name: 'Steve Svensson',
-        lastMessage: "I’II finish the plumbing by",
-        unreadCount: 1),
-    ChatListItem1(
-        avatar: const AssetImage(AppAssets.user1),
-        name: 'Steve Svensson',
-        lastMessage: "Wow Love it ",
-        unreadCount: 1),
-    ChatListItem1(
-        avatar: const AssetImage(AppAssets.user1),
-        name: 'Steve Svensson',
-        lastMessage: "Wow Love it ",
-        unreadCount: 1),
-  ];
-
-  void removeItem(int index) {
-    chatItems.removeAt(index);
-    notifyListeners();
-  }
-}
+// import 'package:firebase_auth/firebase_auth.dart';
+// import 'package:flutter/material.dart';
+// import '../../../core/services/network/firebase_services.dart';
+// import '../models/message_model.dart';
+//
+//
+// class ChatProvider with ChangeNotifier {
+//   final FirebaseService _firebaseService = FirebaseService();
+//   late User currentUser;
+//
+//   List<ChatMessage> _chats = [];
+//   List<ChatMessage> get chats => _chats;
+//
+//   ChatProvider() {
+//     init();
+//   }
+//
+//   void init() async {
+//     currentUser = FirebaseAuth.instance.currentUser!;
+//     _setupChatsListener(currentUser.uid);
+//   }
+//
+//   void _setupChatsListener(String userId) {
+//     _firebaseService.getChats(userId).listen((snapshot) {
+//       _chats = snapshot.docs.map((doc) => ChatMessage.fromMap(doc.data() as Map<String, dynamic>)).toList();
+//       notifyListeners();
+//     });
+//   }
+//
+//   void sendChatMessage(ChatMessage message) async {
+//     await _firebaseService.sendMessage(message);
+//   }
+//
+//   void markMessageAsRead(String messageId) async {
+//     await _firebaseService.markAsRead(messageId);
+//   }
+// }
