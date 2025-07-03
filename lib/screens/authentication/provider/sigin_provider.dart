@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:bahamas_constituent/data/services/repository/auth_repo.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../utils/app_imports.dart';
 
 
@@ -21,6 +22,25 @@ class LoginProvider extends ChangeNotifier{
   bool isPasswordVisible = false;
   bool isPasswordObscured = true;
 
+  Future<void> saveUserToFirestore(UserModel user, String fcmToken) async {
+    log("save to firestore called");
+    log("this is instance ${FirebaseFirestore.instance.collection('users')}");
+    FirebaseFirestore.instance.collection('users').doc(user.id).set({
+      'uid': user.id,
+      'name': user.name,
+      'email': user.email,
+      'image': user.image,
+      'fcmToken': fcmToken,
+      'isOnline': true,
+      'lastActive': FieldValue.serverTimestamp(),
+    });
+  }
+
+  cleanLoginCred(){
+    emailController.clear();
+    passwordController.clear();
+    notifyListeners();
+  }
 
   void togglePasswordVisibility() {
     isPasswordObscured = !isPasswordObscured;
@@ -78,7 +98,7 @@ class LoginProvider extends ChangeNotifier{
     }
 }
   Future<void> login(BuildContext context) async {
-
+    final fcmtoken = sp?.getString(LocalConfig.fcmToken) ?? "";
     final email = emailController.text;
     final password = passwordController.text;
     final fcmToken = sp?.getString(LocalConfig.fcmToken);
@@ -94,21 +114,23 @@ log("this is device type : $plateform");
 
     };
 
-    Map<String, String> headers = {
-      "Content-Type": "application/json",
-      "Connection": "Keep-Alive",
-    };
-
+        Map<String, String> headers = {
+          "Content-Type": "application/json",
+          "Connection": "Keep-Alive",
+        };
       final response = await authRepo.signInApi(data, headers);
-    final token = response?.token ?? "";
-
-    log("this is login Token ==>  $token and this is message ${response?.message} and statustext ${response?.statusText}");
-
+      final token = response?.token ?? "";
+      log("this is login Token ==>  $token and this is message ${response?.message} and statustext ${response?.statusText}");
       if(response?.message == "Welcome! Login Successfully"){
         setLoading(false);
+        final User = UserModel.fromJson(response?.body['user']);
+        log("this is User Data ${User.name}");
         sp?.putString(LocalConfig.token, token);
        Utils.greenToastMessage("SuccessFully LoggedIn");
-        Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.dashboard, (route) => false,);
+        await saveUserToFirestore(User, fcmtoken).then((value) {
+  Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.dashboard, (route) => false,);
+        },);
+        cleanLoginCred();
         notifyListeners();
       }
       else {
@@ -133,5 +155,69 @@ log("this is device type : $plateform");
         ],
       ),
     );
+  }
+}
+
+
+class UserModel {
+  // final String uhid;
+  final String name;
+  final String email;
+  final String type;
+  final String id;
+  final String image;
+  final List<String> roles;
+  final String approveStatus;
+  final String constituencyId;
+  final String password;
+
+
+
+  UserModel({
+    // required this.uhid,
+    required this.name,
+    required this.email,
+    required this.type,
+    required this.id,
+    required this.image,
+    required this.roles,
+    required this.approveStatus,
+    required this.constituencyId,
+    required this.password,
+
+  });
+
+  factory UserModel.fromJson(Map<String, dynamic> json) {
+    var roleList = json['roles'] as List;
+    List<String> roles = roleList.map((item) => item.toString()).toList();
+    return UserModel(
+      // uhid: json['uhid'],
+      name: json['name'],
+      email: json['email'],
+      type: json['type'],
+      roles: roles,
+      approveStatus: json['approve_status'],
+      image: json['image'] ?? "",
+      constituencyId: json['constituency_id'],
+      id: json['_id'],
+      password: json['password'],
+
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      // 'uhid': uhid,
+      'name': name,
+      'email': email,
+      'type': type,
+      'roles': roles,
+      'image': image,
+      'approve_status': approveStatus,
+      'constituency_id': constituencyId,
+      '_id': id,
+      'password': password,
+
+    };
   }
 }

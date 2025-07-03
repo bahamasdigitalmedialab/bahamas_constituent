@@ -33,65 +33,67 @@ class _ResourcePikerState extends State<ResourcePiker> {
     super.didChangeDependencies();
   }
 
-  void showFilterDialog(BuildContext context) {
+  Future<void> showFilterDialog(BuildContext context) async {
     final List<String> categories = ["All","Received", "In Progress", "Resolved"];
     final provider = Provider.of<ResourceProvider>(context, listen: false);
     String? selectedCategory;
 
     DateTime selectedDate = DateTime.now();
     final screenWidth = MediaQuery.of(context).size.width;
-
-    showDialog(
-      context: context,
-      builder: (context) => Center(
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          child: Consumer<ResourceProvider>(
-            builder: (context, resourceProvider, child) {
-              return  SizedBox(
-                width: screenWidth * 0.9,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: Container(
-                            padding: EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.close,
-                              color: AppColors.white,
-                              size: 12,
-                            ),
-                          ),
+PopScope(
+  canPop: true,
+  onPopInvokedWithResult: (didPop, result) => provider.clearQuery(),
+  child: await showDialog(
+  context: context,
+  builder: (context) => Center(
+    child: Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      child: Consumer<ResourceProvider>(
+        builder: (context, resourceProvider, child) {
+          return  SizedBox(
+            width: screenWidth * 0.9,
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Container(
+                        padding: EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.close,
+                          color: AppColors.white,
+                          size: 12,
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        child: Column(
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    child: Column(
 
+                      children: [
+                        BahamasTextWidget(text: "Filter Resource",
+                          fontWeight: FontWeight.w600,
+                          fontSize: 20,
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            BahamasTextWidget(text: "Filter Resource",
-                              fontWeight: FontWeight.w600,
-                              fontSize: 20,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                // Date Picker Button
+                            // Date Picker Button
 //                                 Row(
 //                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
 //                                   children: [
@@ -119,134 +121,135 @@ class _ResourcePikerState extends State<ResourcePiker> {
 //                                     ),
 //                                   ],
 //                                 ),
-                                const SizedBox(height: 16),
-Consumer<ResourceProvider>(
-  builder: (context, resourceProvider , _) {
-    return Row(mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        BahamasTextWidget(text: "Selected Date:     ",
-          color: AppColors.blackBlue,
-        ),
-        GestureDetector(
-            onTap: () async {
-             DateTime? selectedDate = await showDatePicker(context: context, firstDate: DateTime(2005), lastDate: DateTime.now(),);
-             final formatedDate = selectedDate?.toLocal().toString() ?? "";
-             final YMD = changeDateYMD(formatedDate);
-             log("this is Selected $YMD");
-             resourceProvider.setSelectedDate(
-                 YMD,
-               selectedDate!
-             );
-            },
-            child: BahamasTextWidget(text: resourceProvider.selectedDate,
-            color: AppColors.blue,
-            decoration: TextDecoration.underline,
-            // color: AppColors.lightBlue,
-            )
-        ),
-      ],
-    );
-  }
-),
+                            const SizedBox(height: 16),
+                            Consumer<ResourceProvider>(
+                                builder: (context, resourceProvider , _) {
+                                  return Row(mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      BahamasTextWidget(text: "Selected Date:     ",
+                                        color: AppColors.blackBlue,
+                                      ),
+                                      GestureDetector(
+                                          onTap: () async {
+                                            DateTime? selectedDate = await showDatePicker(context: context, firstDate: DateTime(2005), lastDate: DateTime.now(),);
+                                            final formatedDate = selectedDate?.toLocal().toString() ?? "";
+                                            final YMD = changeDateYMD(formatedDate);
+                                            log("this is Selected $YMD");
+                                            resourceProvider.setSelectedDate(
+                                                YMD,
+                                                selectedDate!
+                                            );
+                                          },
+                                          child: BahamasTextWidget(text: resourceProvider.selectedDate,
+                                            color: AppColors.blue,
+                                            decoration: TextDecoration.underline,
+                                            // color: AppColors.lightBlue,
+                                          )
+                                      ),
+                                    ],
+                                  );
+                                }
+                            ),
 // DatePickerDialog(firstDate: DateTime(2000), lastDate: DateTime.now()),
 
-                                // Category Chips
-                                // const BahamasTextWidget(
-                                //   text: "Select Category",
-                                //   // fontWeight: FontWeight.w600,
-                                //   // fontSize: 15,
-                                // ),
-                                // Wrap(
-                                //   spacing: 8,
-                                //   children: categories.map<Widget>((category) {
-                                //     return FilterChip(
-                                //       label: Text(category),
-                                //       // selected: provider.selectedCategory == category,
-                                //       // selected: selectedCategory == category,
-                                //       onSelected: (bool selected) {
-                                //         log('clicked');
-                                //         // provider.setSelectedCategory(category);
-                                //         // setState(() {
-                                //         //   selectedCategory = selected ? category : null;
-                                //         // });
-                                //       },
-                                //     );
-                                //   }).toList(),
-                                // ),
-                              ],
-                            ),
-                            // Transform.translate(
-                            //   offset: Offset(0, -15),
-                            //   child: Container(
-                            //     height: 100,
-                            //     width: 100,
-                            //     decoration: BoxDecoration(
-                            //       color: topColor ?? AppColors.secondary,
-                            //       shape: BoxShape.circle,
-                            //     ),
-                            //     child: Center(
-                            //       child: Icon(
-                            //         iconData ?? Icons.check_rounded,
-                            //         color: AppColors.white,
-                            //         size: 70,
-                            //       ),
-                            //     ),
-                            //   ),
+                            // Category Chips
+                            // const BahamasTextWidget(
+                            //   text: "Select Category",
+                            //   // fontWeight: FontWeight.w600,
+                            //   // fontSize: 15,
                             // ),
-                            BahamasTextWidget(
-                              text: "",
-                              fontWeight: FontWeight.w600,
-                              fontSize: 20,
-                            ),
-                            const SizedBox(height: 8),
-                            // BahamasTextWidget(
-                            //   text: "",
-                            //   fontSize: 16,
-                            //   color: AppColors.grey,
-                            //   fontWeight: FontWeight.w400,
+                            // Wrap(
+                            //   spacing: 8,
+                            //   children: categories.map<Widget>((category) {
+                            //     return FilterChip(
+                            //       label: Text(category),
+                            //       // selected: provider.selectedCategory == category,
+                            //       // selected: selectedCategory == category,
+                            //       onSelected: (bool selected) {
+                            //         log('clicked');
+                            //         // provider.setSelectedCategory(category);
+                            //         // setState(() {
+                            //         //   selectedCategory = selected ? category : null;
+                            //         // });
+                            //       },
+                            //     );
+                            //   }).toList(),
                             // ),
-                            // const SizedBox(height: 24),
-                            BahamasButton(
-buttonColor: AppColors.whiteE3E3,
-                              textColor: AppColors.black,
-                              radius: BorderRadius.circular(98),
-                              onTap:() {
-                                // ResourceProvider.filterReports();
-                                resourceProvider.clearQuery();
-                                resourceProvider.searchResources("");
-                                Navigator.pop(context);
-                              },
-                              buttonText: "Clear Filter",
-                            ),
-                            hSizedBox2,
-
-                            BahamasButton(
-
-                              radius: BorderRadius.circular(98),
-                              onTap:() {
-                                // ResourceProvider.filterReports();
-                                if(resourceProvider.selectedDate != "Select Date"){
-                                  resourceProvider.searchResources(resourceProvider.selectedDate);
-                                }
-                                // resourceProvider.searchResources(resourceProvider.selectedDate);
-                                Navigator.pop(context);
-                              },
-                              buttonText: "Apply Filter",
-                            ),
-                            hSizedBox2,
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+                        // Transform.translate(
+                        //   offset: Offset(0, -15),
+                        //   child: Container(
+                        //     height: 100,
+                        //     width: 100,
+                        //     decoration: BoxDecoration(
+                        //       color: topColor ?? AppColors.secondary,
+                        //       shape: BoxShape.circle,
+                        //     ),
+                        //     child: Center(
+                        //       child: Icon(
+                        //         iconData ?? Icons.check_rounded,
+                        //         color: AppColors.white,
+                        //         size: 70,
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
+                        BahamasTextWidget(
+                          text: "",
+                          fontWeight: FontWeight.w600,
+                          fontSize: 20,
+                        ),
+                        const SizedBox(height: 8),
+                        // BahamasTextWidget(
+                        //   text: "",
+                        //   fontSize: 16,
+                        //   color: AppColors.grey,
+                        //   fontWeight: FontWeight.w400,
+                        // ),
+                        // const SizedBox(height: 24),
+                        BahamasButton(
+                          buttonColor: AppColors.whiteE3E3,
+                          textColor: AppColors.black,
+                          radius: BorderRadius.circular(98),
+                          onTap:() {
+                            // ResourceProvider.filterReports();
+                            resourceProvider.clearQuery();
+                            resourceProvider.searchResources("");
+                            Navigator.pop(context);
+                          },
+                          buttonText: "Clear Filter",
+                        ),
+                        hSizedBox2,
 
-          ),
-        ),
+                        BahamasButton(
+
+                          radius: BorderRadius.circular(98),
+                          onTap:() {
+                            // ResourceProvider.filterReports();
+                            if(resourceProvider.selectedDate != "Select Date"){
+                              resourceProvider.searchResources(resourceProvider.selectedDate);
+                            }
+                            // resourceProvider.searchResources(resourceProvider.selectedDate);
+                            Navigator.pop(context);
+                          },
+                          buttonText: "Apply Filter",
+                        ),
+                        hSizedBox2,
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+
       ),
-    );
+    ),
+  ),
+) ,);
+
   }
 
   @override

@@ -23,14 +23,11 @@ class NetworkApiService {
     dynamic responseJson;
     try {
       final uri = Uri.parse(url);
-
       // Ensure params are not null before applying them
       final finalUri = params != null && params.isNotEmpty
           ? uri.replace(queryParameters: params)
           : uri;
-
       final response = await http.get(finalUri, headers: headers,).timeout(Duration(seconds: 10));
-
       responseJson = await validateResponse(response, showMessage, false);
     } on SocketException {
       Utils.toastMessage("No Internet connection");

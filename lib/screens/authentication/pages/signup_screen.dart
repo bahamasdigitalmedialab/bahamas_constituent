@@ -12,10 +12,8 @@ class SignupScreen extends StatefulWidget {
   @override
   State<SignupScreen> createState() => _SignupScreenState();
 }
-
 class _SignupScreenState extends State<SignupScreen> {
   final signupFormKey = GlobalKey<FormState>();
-
   @override
   void initState() {
     // TODO: implement initState
@@ -188,13 +186,13 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                       label: Text("Select Country",style: TextStyle(fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.blackBlue,),),
-
                       onChanged: (value) async {
                         final constProvider = Provider.of<ConstituencyProvider>(context, listen: false);
                         print("Selected City: $value");
                         final selected = consituency.countries
                             .firstWhere((c) => c.name == value);
-                        constProvider.setCountryId(selected.id);
+                        await constProvider.setCountryId(selected.id);
+                        constProvider.fetchStatesByCountry(context);
                         sp?.putString(LocalConfig.selectCountry, selected.id.toString());
                         return print("Selected City ID: ${selected.id}");
                       },
@@ -213,7 +211,7 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                         final selected = consituency.states
                             .firstWhere((c) => c.name == value);
                         consituency.setStateId(selected.id);
-                        sp?.putString(LocalConfig.selectState, selected.id);
+                        sp?.putString(LocalConfig.selectState, selected.id.toString());
                         print("Selected ID: ${selected.id}");
                       },
                     ) ,

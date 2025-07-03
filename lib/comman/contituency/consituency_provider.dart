@@ -27,11 +27,11 @@ class ConstituencyProvider with ChangeNotifier {
   };
 
   dynamic countryId = "17";
-  setCountryId(dynamic value){
+  Future<void> setCountryId(dynamic value) async {
     print("Selected City ID: $value");
-    // fetchStatesByCountry(NavigatorService.navigatorKey.currentContext!);
 
     countryId = value;
+    // _states = [];
     notifyListeners();
   }
   dynamic stateId = "3870";
@@ -123,31 +123,36 @@ class ConstituencyProvider with ChangeNotifier {
     notifyListeners();
   }
   Future<void> fetchStatesByCountry(BuildContext context) async {
-
     log("fetchStatesByCountry called $countryId");
-
 final response = await commanRepo.fetchStatesByCountry(headers, countryId);
     log("this is fetch Country api response  ==> ${response?.status}");
-
-    await CommanRepo().fetchStatesByCountry(headers, countryId).then((value) {
-      log("this is fetch Country api response  ==> ${value?.status}");
-      if(value?.status == true){
-        // setLoading(false);
-
-        log("this is fetch States api response true");
-
-
-        _states = (value?.body["data"] as List).map((challenge) =>
-            StateData.fromJson(challenge as Map<String, dynamic>)).toList();
-      }
+    if(response?.status == true){
       // setLoading(false);
-      //
-      // _constituencies = (value?.body["data"] as List).map((challenge) =>
-      //     Constituency.fromJson(challenge as Map<String, dynamic>)).toList();
-    },
+
+      log("this is fetch States api response true");
 
 
-    );
+      _states = (response?.body["data"] as List).map((challenge) =>
+          StateData.fromJson(challenge as Map<String, dynamic>)).toList();
+      notifyListeners();
+    }
+    // await CommanRepo().fetchStatesByCountry(headers, countryId).then((value) {
+    //   log("this is fetch Country api response  ==> ${value?.status}");
+    //   if(value?.status == true){
+    //     // setLoading(false);
+    //
+    //     log("this is fetch States api response true");
+    //
+    //
+    //     _states = (value?.body["data"] as List).map((challenge) =>
+    //         StateData.fromJson(challenge as Map<String, dynamic>)).toList();
+    //     notifyListeners();
+    //   }
+    //   // setLoading(false);
+    //   //
+    //   // _constituencies = (value?.body["data"] as List).map((challenge) =>
+    //   //     Constituency.fromJson(challenge as Map<String, dynamic>)).toList();
+    // },    );
 
 
     // setLoading(false);

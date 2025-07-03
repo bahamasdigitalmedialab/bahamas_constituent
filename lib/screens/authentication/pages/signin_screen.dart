@@ -24,8 +24,14 @@ class SigninScreen extends StatefulWidget {
 
 class _SigninScreenState extends State<SigninScreen> {
   final signinFormKey = GlobalKey<FormState>();
+  @override
+  void dispose() {
+    // TODO: implement dispose
 
-
+    super.dispose();
+    final provider = Provider.of<LoginProvider>(context, listen: false);
+    provider.cleanLoginCred();
+  }
   @override
   Widget build(BuildContext context) {
     final loginProvider = context.watch<LoginProvider>();

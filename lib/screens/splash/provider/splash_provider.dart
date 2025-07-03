@@ -8,7 +8,7 @@ class SplashProvider extends ChangeNotifier {
     final myProfileProvider = Provider.of<MyProfileProvider>(context, listen: false);
     final prefs = await SharedPreferences.getInstance();
 
-    Future.delayed(const Duration(seconds: 3), () async {
+    Future.delayed(const Duration(seconds: 2), () async {
       String? token = sp?.getString(LocalConfig.token);
       // await profileProvider.validateJWT();
       if (token != null ) {
@@ -20,9 +20,7 @@ class SplashProvider extends ChangeNotifier {
                 (route) => false,
           );}else {
           myProfileProvider.validateJWT();
-
-
-
+          
         }
 //         final bool isValidated =  await profileProvider.validateJWT();
 //         log("splash provider token avaiable ==> $token");

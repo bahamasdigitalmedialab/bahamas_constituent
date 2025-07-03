@@ -43,7 +43,6 @@ Future<void> main() async {
     sound: true,
   );
   await  NotificationService.instance.registerNotification();
-
   String? token = await messaging.getToken();
   print("fcmToken ==> $token");
   sp?.putString(LocalConfig.fcmToken, token ?? '');
