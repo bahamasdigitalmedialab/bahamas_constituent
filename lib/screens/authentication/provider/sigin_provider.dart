@@ -36,6 +36,7 @@ class LoginProvider extends ChangeNotifier{
     });
   }
 
+
   cleanLoginCred(){
     emailController.clear();
     passwordController.clear();
