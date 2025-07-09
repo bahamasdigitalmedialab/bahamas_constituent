@@ -30,6 +30,7 @@ class LoginProvider extends ChangeNotifier{
       'name': user.name,
       'email': user.email,
       'image': user.image,
+
       'fcmToken': fcmToken,
       'isOnline': true,
       'lastActive': FieldValue.serverTimestamp(),

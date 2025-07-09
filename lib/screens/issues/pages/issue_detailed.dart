@@ -310,6 +310,9 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
                                    borderRadius: BorderRadius.circular(100),
                                    child: CachedNetworkImage(
                                     imageUrl:  issueDetail.reportedBy?.image ?? "",
+                                     height: 30,
+                                     width: 30,
+                                     fit: BoxFit.cover,
                                        placeholder: (context, url) => Container(
                                          height: 30,
                                          width: 30,
@@ -330,11 +333,9 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
                                                size: 30,
                                                color: AppColors.primary,
                                              ),
-                                           )
+                                           ),
                                      // errorBuilder: (context, error, stackTrace) => Icon(Icons.error_outline_outlined),
-                                     // height: 30,
-                                     // width: 30,
-                                     // fit: BoxFit.cover,
+
                                    ),
                                  ),
                                  wSizedBox1,

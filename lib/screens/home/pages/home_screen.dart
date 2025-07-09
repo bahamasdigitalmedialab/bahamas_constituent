@@ -186,276 +186,45 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               child: ListView(
                 children: [
-                  if(homedata == null)
-                    Center(child: BahamasTextWidget(text: "No Data Found"),),
                   if(homedata != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 20, horizontal: 15),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        HorizontalDatePicker(),
-                        SizedBox(height: 12,),
-                        hasTodayEvents ?Column(
-                     children: [
-                       Row(
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 20, horizontal: 15),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          HorizontalDatePicker(),
+                          SizedBox(height: 12,),
+                          hasTodayEvents ?Column(
+                            children: [
+                              Row(
 
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                BahamasTextWidget(
-                                  text: "Today",
-                                  textAlign: TextAlign.left,
-                                  fontSize: 14,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  BahamasTextWidget(
+                                    text: "Today",
+                                    textAlign: TextAlign.left,
+                                    fontSize: 14,
 
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                TextButton(onPressed: () {
-                                  Navigator.pushNamed(
-                                    context,
-                                    AppRoutes.eventCalender,
-                                  );
-                                }, child: Text("View All",
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  TextButton(onPressed: () {
+                                    Navigator.pushNamed(
+                                      context,
+                                      AppRoutes.eventCalender,
+                                    );
+                                  }, child: Text("View All",
 
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                  fontSize: 16.sp,
-                                  color: Color(0xFF00778B)
-                                ),
-                                ))
-                              ],
-                            ),
-                            // hSizedBox1,
-                            Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: [
-                                  BoxShadow(color: AppColors.shadow, blurRadius: 4),
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 16.sp,
+                                        color: Color(0xFF00778B)
+                                    ),
+                                  ))
                                 ],
                               ),
-                              child:  hasTodayEvents ? Column(
-                                  children:    homedata.todayEventList!.map((event) =>
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 12.0, horizontal: 16.0),
-                                        child: Row(
-                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            /// Time label
-                                            // hSizedBox,
-                                            SizedBox(
-                                              width: 60,
-                                              child: Text(
-                                                event.time ?? "N/a",
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.w500,
-                                                  color: Colors.black87,
-                                                ),
-                                              ),
-                                            ),
-
-                                            /// Event card
-                                            Expanded(
-                                              child: GestureDetector(
-                                                onTap: () {
-                                                  Navigator.pushNamed(context, AppRoutes.liveEventDetailScreen,arguments: {
-                                                    "eventId" : event.id
-                                                  });
-                                                },
-                                                child: Container(
-                                                  padding: const EdgeInsets.all(12),
-                                                  margin: const EdgeInsets.only(left: 8),
-                                                  decoration: BoxDecoration(
-                                                    color: Color(0xFFFFF1E8),
-                                                    borderRadius: BorderRadius.circular(16),
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      /// Event details
-                                                      Expanded(
-                                                        child: Column(
-                                                          crossAxisAlignment:
-                                                          CrossAxisAlignment.start,
-                                                          children: [
-                                                            Text(
-                                                              event.title ?? "N/a",
-                                                              style: TextStyle(
-                                                                fontSize: 16,
-                                                                fontWeight: FontWeight.bold,
-                                                                color: Colors.black87,
-                                                              ),
-                                                            ),
-                                                            const SizedBox(height: 4),
-                                                            Text(
-                                                              'Time ${event.time}',
-                                                              style: TextStyle(
-                                                                fontSize: 13,
-                                                                color: Colors.black54,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-
-                                                      /// Red dot
-                                                      Container(
-                                                        width: 16,
-                                                        height: 16,
-                                                        decoration: BoxDecoration(
-                                                          color: Colors.red.shade100,
-                                                          shape: BoxShape.circle,
-                                                        ),
-                                                        child: Center(
-                                                          child: Container(
-                                                            width: 8,
-                                                            height: 8,
-                                                            decoration: BoxDecoration(
-                                                              color: Colors.red,
-                                                              shape: BoxShape.circle,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      )
-                                  )
-                                      .toList().sublist(0, homedata.todayEventList!.length > 1 ?2:null )) : Center(child: Text("No Event Found"),),
-                            ),
-                     ],
-                   ) : SizedBox.shrink(),
-                        hSizedBox2,
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            BahamasTextWidget(
-                              text: "Surveys And Polls",
-                              textAlign: TextAlign.left,
-                              fontSize: 14,
-
-                              fontWeight: FontWeight.w700,
-                            ),
-                            GestureDetector(
-                              onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
-                              child: Text('View All', style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(
-                                  0xFF00778B), fontSize: 16.sp),),
-                            ),
-                          ],
-                        ),
-                        hSizedBox1,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
-                                child: ForumsNotifications(
-                                    title: "Total Polls",
-                                    numbers: "${homedata.totalPolls}" ,
-                                    image: AppAssets.massage),
-                              ),
-                            ),
-                            const SizedBox(
-                              width: 15,
-                            ),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
-
-                                child: ForumsNotifications(
-
-                                  title: "Total Surveys",
-                                  numbers: "${homedata.totalSurvey}",
-                                  image: AppAssets.polls,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        hSizedBox2,
-                        BahamasTextWidget(
-                          text: "Forums & Notifications",
-                          textAlign: TextAlign.left,
-                          fontSize: 14,
-
-                          fontWeight: FontWeight.w700,
-                        ),
-                        hSizedBox1,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap:()=> Navigator.pushNamed(context, AppRoutes.accessForums),
-
-                                child: ForumsNotifications(
-                                    title: "Active Forums",
-                                    numbers: "${homedata.activeForum}",
-                                    image: AppAssets.activeForumsIcon),
-                              ),
-                            ),
-                            const SizedBox(
-                              width: 15,
-                            ),
-                            Expanded(
-                              child: Consumer<ChatProvider>(
-                                builder: (context, chatProvider, child) {
-                                  return GestureDetector(
-                                    onTap: () {
-                                      final dashBoardProvider = Provider.of<DashboardProvider>(context, listen: false);
-                                      dashBoardProvider.onItemTapped(2);
-                                    },
-                                    child: ForumsNotifications(
-                                      title: "Unread Messages",
-                                      numbers: "${chatProvider.totalUnreadMessages}",
-                                      image: AppAssets.messagesIcon,
-                                     // showNotificationDot: true,
-                                    ),
-                                  );
-                                }
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 12,),
-                       homedata.policy?.isEmpty ?? true ? SizedBox.shrink():Column(
-                          children: [
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                BahamasTextWidget(
-                                  text: "Policies",
-                                  textAlign: TextAlign.left,
-                                  fontSize: 14,
-
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                InkWell(
-                                  onTap: () => Navigator.pushNamed(context, AppRoutes.policyListScreen),
-                                  child: Text('View All', style: TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      color: Color(
-                                      0XFF00778B), fontSize: 16.sp),),
-                                ),
-                              ],
-                            ),
-                            hSizedBox1,
-                            GestureDetector(
-                              onTap: (){
-                                // Navigator.push(context,MaterialPageRoute(builder: (context)=> ManagePolicyScreen()));
-                                Navigator.pushNamed(context, AppRoutes.policyDetailScreen,
-                                    arguments: {
-                                      "policyId" : homedata.policy?[0].id
-                                    });
-
-                              },
-                              child: Container(
+                              // hSizedBox1,
+                              Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
@@ -464,88 +233,320 @@ class _HomeScreenState extends State<HomeScreen> {
                                     BoxShadow(color: AppColors.shadow, blurRadius: 4),
                                   ],
                                 ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      BahamasTextWidget(text: homedata.policy?[0].title ?? "",
-                                          color: AppColors.blackBlue,
-                                          fontSize: screenWidth * 0.05,
-                                          fontWeight: FontWeight.w700),
-                                      SizedBox(height: screenHeight * 0.0097),
-                                      BahamasTextWidget(
-                                          text: homedata.policy?[0].description ?? "",
-                                          textAlign: TextAlign.start,
-                                          color: AppColors.grey,
-                                          fontSize: screenWidth * 0.032,
-                                          fontWeight: FontWeight.w500),
-                                      SizedBox(height: screenHeight * 0.0097),
-                                      Divider(color: AppColors.black.withOpacity(.1)),
-                                      SizedBox(height: screenHeight * 0.0097),
-                                      Row(
-                                        children: [
-                                          ManageDateAndText(
-                                              date: changeDateFormatDHA(homedata.policy?[0].effectiveDate),
-                                              text: 'Effective date'),
-                                          SizedBox(width: screenWidth * 0.025),
-                                          ManageDateAndText(
-                                              date: changeDateFormatDHA(homedata.policy?[0].updatedAt),
+                                child:  hasTodayEvents ? Column(
+                                    children:    homedata.todayEventList!.map((event) =>
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 12.0, horizontal: 16.0),
+                                          child: Row(
+                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              /// Time label
+                                              // hSizedBox,
+                                              SizedBox(
+                                                width: 60,
+                                                child: Text(
+                                                  event.time ?? "N/a",
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.w500,
+                                                    color: Colors.black87,
+                                                  ),
+                                                ),
+                                              ),
 
-                                              text: 'Last update'),
-                                        ],
-                                      ),
-                                    ],
+                                              /// Event card
+                                              Expanded(
+                                                child: GestureDetector(
+                                                  onTap: () {
+                                                    Navigator.pushNamed(context, AppRoutes.liveEventDetailScreen,arguments: {
+                                                      "eventId" : event.id
+                                                    });
+                                                  },
+                                                  child: Container(
+                                                    padding: const EdgeInsets.all(12),
+                                                    margin: const EdgeInsets.only(left: 8),
+                                                    decoration: BoxDecoration(
+                                                      color: Color(0xFFFFF1E8),
+                                                      borderRadius: BorderRadius.circular(16),
+                                                    ),
+                                                    child: Row(
+                                                      children: [
+                                                        /// Event details
+                                                        Expanded(
+                                                          child: Column(
+                                                            crossAxisAlignment:
+                                                            CrossAxisAlignment.start,
+                                                            children: [
+                                                              Text(
+                                                                event.title ?? "N/a",
+                                                                style: TextStyle(
+                                                                  fontSize: 16,
+                                                                  fontWeight: FontWeight.bold,
+                                                                  color: Colors.black87,
+                                                                ),
+                                                              ),
+                                                              const SizedBox(height: 4),
+                                                              Text(
+                                                                'Time ${event.time}',
+                                                                style: TextStyle(
+                                                                  fontSize: 13,
+                                                                  color: Colors.black54,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+
+                                                        /// Red dot
+                                                        Container(
+                                                          width: 16,
+                                                          height: 16,
+                                                          decoration: BoxDecoration(
+                                                            color: Colors.red.shade100,
+                                                            shape: BoxShape.circle,
+                                                          ),
+                                                          child: Center(
+                                                            child: Container(
+                                                              width: 8,
+                                                              height: 8,
+                                                              decoration: BoxDecoration(
+                                                                color: Colors.red,
+                                                                shape: BoxShape.circle,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                    )
+                                        .toList().sublist(0, homedata.todayEventList!.length > 1 ?2:null )) : Center(child: Text("No Event Found"),),
+                              ),
+                            ],
+                          ) : SizedBox.shrink(),
+                          hSizedBox2,
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              BahamasTextWidget(
+                                text: "Surveys And Polls",
+                                textAlign: TextAlign.left,
+                                fontSize: 14,
+
+                                fontWeight: FontWeight.w700,
+                              ),
+                              GestureDetector(
+                                onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
+                                child: Text('View All', style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(
+                                        0xFF00778B), fontSize: 16.sp),),
+                              ),
+                            ],
+                          ),
+                          hSizedBox1,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
+                                  child: ForumsNotifications(
+                                      title: "Total Polls",
+                                      numbers: "${homedata.totalPolls}" ,
+                                      image: AppAssets.massage),
+                                ),
+                              ),
+                              const SizedBox(
+                                width: 15,
+                              ),
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
+
+                                  child: ForumsNotifications(
+
+                                    title: "Total Surveys",
+                                    numbers: "${homedata.totalSurvey}",
+                                    image: AppAssets.polls,
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        hSizedBox2,
-                       homedata.recentTwoReport?.isEmpty ?? false? SizedBox.shrink(): Column(
-                          children: [
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                BahamasTextWidget(
-                                  text: "Issue Reported",
-                                  textAlign: TextAlign.left,
-                                  fontSize: 14,
+                            ],
+                          ),
+                          hSizedBox2,
+                          BahamasTextWidget(
+                            text: "Forums & Notifications",
+                            textAlign: TextAlign.left,
+                            fontSize: 14,
 
-                                  fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          hSizedBox1,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap:()=> Navigator.pushNamed(context, AppRoutes.accessForums),
+
+                                  child: ForumsNotifications(
+                                      title: "Active Forums",
+                                      numbers: "${homedata.activeForum}",
+                                      image: AppAssets.activeForumsIcon),
                                 ),
-                                InkWell(
-                                  onTap: () {
-                                    Navigator.pushNamed(context, AppRoutes.issuesReported);
-                                  },
-                                  child: Text('View All', style: TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      color: Color(
-
-                                      0XFF00778B), fontSize: 16.sp),),
+                              ),
+                              const SizedBox(
+                                width: 15,
+                              ),
+                              Expanded(
+                                child: Consumer<ChatProvider>(
+                                    builder: (context, chatProvider, child) {
+                                      return GestureDetector(
+                                        onTap: () {
+                                          final dashBoardProvider = Provider.of<DashboardProvider>(context, listen: false);
+                                          dashBoardProvider.onItemTapped(2);
+                                        },
+                                        child: ForumsNotifications(
+                                          title: "Unread Messages",
+                                          numbers: "${chatProvider.totalUnreadMessages}",
+                                          image: AppAssets.messagesIcon,
+                                          // showNotificationDot: true,
+                                        ),
+                                      );
+                                    }
                                 ),
-                              ],
-                            ),
-                            hSizedBox1,
-                                                  ListView.builder(
-                              shrinkWrap: true,
-                              physics: NeverScrollableScrollPhysics(),
-                              itemCount: homedata.recentTwoReport?.length ?? 0,
-                              itemBuilder: (context, index) {
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 12,),
+                          homedata.policy?.isEmpty ?? true ? SizedBox.shrink():Column(
+                            children: [
+                              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  BahamasTextWidget(
+                                    text: "Policies",
+                                    textAlign: TextAlign.left,
+                                    fontSize: 14,
 
-                              final issueData = homedata.recentTwoReport?[index];
-                              return IssuesReportedWidget(issueId: issueData?.titleid,
-                              id: issueData?.id,
-                              status: issueData?.status,
-                            reportedBy: issueData?.title,
-                                dateTime: issueData?.dateReported,
-                              );
-                            },),
-                          ],
-                        )
-                      ],
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  InkWell(
+                                    onTap: () => Navigator.pushNamed(context, AppRoutes.policyListScreen),
+                                    child: Text('View All', style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(
+                                            0XFF00778B), fontSize: 16.sp),),
+                                  ),
+                                ],
+                              ),
+                              hSizedBox1,
+                              GestureDetector(
+                                onTap: (){
+                                  // Navigator.push(context,MaterialPageRoute(builder: (context)=> ManagePolicyScreen()));
+                                  Navigator.pushNamed(context, AppRoutes.policyDetailScreen,
+                                      arguments: {
+                                        "policyId" : homedata.policy?[0].id
+                                      });
+
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(10),
+                                    boxShadow: [
+                                      BoxShadow(color: AppColors.shadow, blurRadius: 4),
+                                    ],
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        BahamasTextWidget(text: homedata.policy?[0].title ?? "",
+                                            color: AppColors.blackBlue,
+                                            fontSize: screenWidth * 0.05,
+                                            fontWeight: FontWeight.w700),
+                                        SizedBox(height: screenHeight * 0.0097),
+                                        BahamasTextWidget(
+                                            text: homedata.policy?[0].description ?? "",
+                                            textAlign: TextAlign.start,
+                                            color: AppColors.grey,
+                                            fontSize: screenWidth * 0.032,
+                                            fontWeight: FontWeight.w500),
+                                        SizedBox(height: screenHeight * 0.0097),
+                                        Divider(color: AppColors.black.withOpacity(.1)),
+                                        SizedBox(height: screenHeight * 0.0097),
+                                        Row(
+                                          children: [
+                                            ManageDateAndText(
+                                                date: changeDateFormatDHA(homedata.policy?[0].effectiveDate),
+                                                text: 'Effective date'),
+                                            SizedBox(width: screenWidth * 0.025),
+                                            ManageDateAndText(
+                                                date: changeDateFormatDHA(homedata.policy?[0].updatedAt),
+
+                                                text: 'Last update'),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          hSizedBox2,
+                          homedata.recentTwoReport?.isEmpty ?? false? SizedBox.shrink(): Column(
+                            children: [
+                              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  BahamasTextWidget(
+                                    text: "Issue Reported",
+                                    textAlign: TextAlign.left,
+                                    fontSize: 14,
+
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  InkWell(
+                                    onTap: () {
+                                      Navigator.pushNamed(context, AppRoutes.issuesReported);
+                                    },
+                                    child: Text('View All', style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(
+
+                                            0XFF00778B), fontSize: 16.sp),),
+                                  ),
+                                ],
+                              ),
+                              hSizedBox1,
+                              ListView.builder(
+                                shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemCount: homedata.recentTwoReport?.length ?? 0,
+                                itemBuilder: (context, index) {
+
+                                  final issueData = homedata.recentTwoReport?[index];
+                                  return IssuesReportedWidget(issueId: issueData?.titleid,
+                                    id: issueData?.id,
+                                    status: issueData?.status,
+                                    reportedBy: issueData?.title,
+                                    dateTime: issueData?.dateReported,
+                                  );
+                                },),
+                            ],
+                          )
+                        ],
+                      ),
                     ),
-                  )
+                  if(homedata == null)
+                    Center(child: BahamasTextWidget(text: "No Data Found"),),
+
                 ],
               ),
             );

@@ -26,6 +26,7 @@ class Utils {
         content: Text(message)));
   }
   static toastMessage(String message) {
+
     Fluttertoast.showToast(
       msg: message,
       backgroundColor: Colors.red,

@@ -28,7 +28,6 @@ class ChatScreen extends StatefulWidget {
     required this.receiverName,
     required this.receiverAvatar,
   });
-
   @override
   _ChatScreenState createState() => _ChatScreenState();
 }
@@ -452,7 +451,7 @@ provider.clearSearchQuery();
                         ),
                       ),
                       SizedBox(height: 16),
-                      GestureDetector(
+                       isMe ?  GestureDetector(
                         onTap: () {
                           Navigator.pop(context);
                           showDeleteDialog(
@@ -476,7 +475,7 @@ provider.clearSearchQuery();
                             ),
                           ],
                         ),
-                      ),
+                      ) : SizedBox.shrink(),
                     ],
                   ),
                 ),

@@ -593,6 +593,7 @@ Future<void> fetchPolls() async {
     isSingleQue == "All";
     notifyListeners();
     final result = await PollsRepository().fetchPollsAndSurveysList("Polls");
+
     if (result != null && result.status == 200) {
       log('this is Fetch polls response ==> ${result.data?.toJson().toString()}');
       _pollsModel = result.data;

@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 
+import '../../../utils/app_imports.dart';
 import '../../../utils/utils.dart';
 import '../app_exception.dart';
 
@@ -109,9 +110,7 @@ class NetworkApiService {
       switch (response.statusCode) {
         case 200:
         case 201:
-          log("Status Code  =====> ${jsonBody['status']}");
-
-          if (jsonBody.containsKey("token")) {}
+             if (jsonBody.containsKey("token")) {}
           if (checkStatus(jsonBody['status'])) {
             if (showMessage) {
               Utils.toastMessage(checkMessage(jsonBody) ?? "N/a error");
@@ -131,8 +130,7 @@ class NetworkApiService {
 
           return ResponseHelper(jsonBody, jsonBody['message'], jsonBody['token'], checkStatus(jsonBody['status']),jsonBody['statusText'] );
 
-        default:
-          log("redMessage2 =====> $redMessage");
+        default:log("redMessage2 =====> $redMessage");
           if (redMessage) {
             Utils.toastMessage("$redMessage");
 

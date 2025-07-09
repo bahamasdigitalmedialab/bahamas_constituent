@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../screens/polls_and_surveys/models/poll_average_model.dart';
 import '../../../screens/polls_and_surveys/models/pollsSurveyQuestion_model.dart';
 import '../../../screens/polls_and_surveys/models/polls_and_surveys_model.dart';
+import '../../../utils/app_imports.dart';
 import '../../../utils/utils.dart';
 import '../api/api_constants.dart';
 import '../storage/local_config.dart';
@@ -66,7 +67,18 @@ class PollsRepository {
 
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return PollsAndSurveysModel.fromJson(jsonResponse);
-      } else {
+      }
+      else if (jsonResponse['message'] == "ACCOUNT_INACTIVE") {
+
+        Utils.toastMessage("Your account is inactive. Please login again.");
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,);
+        // Return early if needed
+
+      }
+      else {
         Utils.toastMessage(jsonResponse['message'] ?? "Failed to load polls & surveys");
         return null;
       }
@@ -102,7 +114,18 @@ class PollsRepository {
 
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return PollsResponse.fromJson(jsonResponse);
-      } else {
+      }   else if (jsonResponse['message'] == "ACCOUNT_INACTIVE") {
+
+        Utils.toastMessage("Your account is inactive. Please login again.");
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,);
+        // Return early if needed
+
+      }
+
+      else {
         Utils.toastMessage(jsonResponse['message'] ?? "Failed to create poll");
         return null;
       }

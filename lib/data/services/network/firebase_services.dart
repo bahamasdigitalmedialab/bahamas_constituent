@@ -28,11 +28,11 @@ class FirebaseService {
     final DocumentSnapshot snapshot = await chatRef.get();
 
     if (snapshot.exists) {
-      final data = snapshot.data() as Map<String, dynamic>;
-      final archivedMap = Map<String, bool>.from(data['archived'] ?? {});
-      archivedMap[userId] = true;
+      // final data = snapshot.data() as Map<String, dynamic>;
+      // final archivedMap = Map<String, bool>.from(data['archived'] ?? {});
+      // archivedMap[userId] = true;
 
-      await chatRef.update({'archived': archivedMap});
+      await chatRef.update({'archived': [userId]});
     }
   }
 
@@ -41,16 +41,15 @@ class FirebaseService {
         .collection('chats')
         .doc(chatId);
     final DocumentSnapshot snapshot = await chatRef.get();
-
     if (snapshot.exists) {
-      final data = snapshot.data() as Map<String, dynamic>;
-      final archivedMap = Map<String, bool>.from(data['archived'] ?? {});
-      archivedMap.remove(userId);
-
-      await chatRef.update({'archived': archivedMap});
+      // final data = snapshot.data() as Map<String, dynamic>;
+      // final archivedMap = Map<String, bool>.from(data['archived'] ?? {});
+      // archivedMap.remove(userId);
+      await chatRef.update({
+        'archived': FieldValue.arrayRemove([userId])
+      });
     }
   }
-
   Stream<QuerySnapshot> getMessages(String chatId) {
     return chats
         .doc(chatId)

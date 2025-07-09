@@ -52,8 +52,14 @@ class MyProfileProvider with ChangeNotifier{
             NavigatorService.navigatorKey.currentContext!,
             AppRoutes.signin,
                 (route) => false,
-          );
+              );
           return false;
+        } else {
+          Navigator.pushNamedAndRemoveUntil(
+            NavigatorService.navigatorKey.currentContext!,
+            AppRoutes.dashboard,
+                (route) => false,
+          );
         }
       }
 
@@ -67,6 +73,13 @@ class MyProfileProvider with ChangeNotifier{
     }
     else if (result?.message == "failed") {
       log('JWT validation failed');
+      Navigator.pushNamedAndRemoveUntil(
+        NavigatorService.navigatorKey.currentContext!,
+        AppRoutes.signin,
+            (route) => false,
+      );
+    } else {
+      log('Account deleted or Else');
       Navigator.pushNamedAndRemoveUntil(
         NavigatorService.navigatorKey.currentContext!,
         AppRoutes.signin,

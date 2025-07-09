@@ -232,13 +232,13 @@ class _ChatScreenState extends State<ChatScreen> {
                         GestureDetector(
                           onTap: () {
                             Navigator.of(context).pop();
-                            // setState(() {
-                            //   _selectedMessageForReply = message;
-                            //   _replyText =
-                            //   '';
-                            //   _messageController.text =
-                            //   '';
-                            // });
+                            setState(() {
+                              _selectedMessageForReply = message;
+                              _replyText =
+                              '';
+                              _messageController.text =
+                              '';
+                            });
                           },
                           child: Row(
                             children: [

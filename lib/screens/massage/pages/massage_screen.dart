@@ -287,7 +287,7 @@ class MessageScreen extends StatelessWidget {
                   const SizedBox(height: 1),
                   InkWell(
                     onTap: () {
-                      // chatProvider.toggleArchiveView();
+                      value.toggleArchiveView();
                     },
                     child: Padding(
                       padding: EdgeInsets.all(12.0),
@@ -300,10 +300,10 @@ class MessageScreen extends StatelessWidget {
                           ),
                           SizedBox(width: 7),
                           Text(
-                            "Archived",
-                            // chatProvider.showArchived
-                            //     ? "Hide Archived"
-                            //     : "Show Archived",
+                            // "Archived",
+                            value.showArchived
+                                ? "Hide Archived"
+                                : "Show Archived",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 19,
@@ -514,11 +514,17 @@ class MessageScreen extends StatelessWidget {
                       )
                       : StreamBuilder(
                         stream:
-                            FirebaseFirestore.instance
+                           value.showArchived ?  FirebaseFirestore.instance
                                 .collection('chats')
+                                .where("archived",  isNotEqualTo: [])
                                 .where('participants', arrayContains: userId)
                                 .orderBy('lastMessageTime', descending: true)
-                                .snapshots(),
+                                .snapshots() :  FirebaseFirestore.instance
+                               .collection('chats')
+                               // .where("archived",  isEqualTo: [])
+                               .where('participants', arrayContains: userId)
+                               .orderBy('lastMessageTime', descending: true)
+                               .snapshots(),
                         builder:
                             (context, snapshot) =>
                                 (!snapshot.hasData)
@@ -765,6 +771,9 @@ class MessageScreen extends StatelessWidget {
                                                               userSnapshot.data!
                                                                   .data()!['image'],
                                                               value,
+                                                                userSnapshot
+                                                                    .data!
+                                                                    .id
                                                             ),
                                                           );
                                                     }
@@ -897,6 +906,8 @@ class MessageScreen extends StatelessWidget {
     String lastMessageTime,
     String image,
     ChatProvider chatProvider,
+      String userId,
+
   ) {
     final screenWidth = MediaQuery.of(context).size.width;
     double responsiveSize(double size) {
@@ -909,7 +920,74 @@ class MessageScreen extends StatelessWidget {
         extentRatio: 0.25,
         children: [
           CustomSlidableAction(
-            onPressed: (_) {},
+            onPressed: (_) async {
+              await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+              contentPadding: EdgeInsets.symmetric(
+              vertical: 10.h, horizontal: 10.w),
+              backgroundColor: AppColors.white,
+              content: SizedBox(
+              height: 250.h,
+              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+              Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment:
+              MainAxisAlignment.spaceBetween,
+              children: [
+              SizedBox(height: 30.h, width: 30.w),
+              Image.asset(AppAssets.iconDeleteCircle,
+              height: 100.w, width: 100.w),
+              InkWell(
+              onTap: () {
+              Navigator.of(context).pop();
+              },
+              child: Image.asset(AppAssets.iconClear,
+              height: 35.w,
+              width: 35.w,
+              fit: BoxFit.fill)),
+              ],
+              ),
+              SizedBox(height: 10.h),
+              BahamasTextWidget(
+              text: "Are you sure?",
+              fontSize: 20.sp,
+              fontWeight: FontWeight.w600,
+              color: AppColors.blackBlue,
+              ),
+              BahamasTextWidget(
+              text:
+              "Are you sure you want ${chatProvider.showArchived ? "UnArchived" : "Archived"} this User",
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w400,
+              color: AppColors.grey,
+              ),
+              SizedBox(height: 15.h),
+              Padding(
+              padding: EdgeInsets.symmetric(horizontal: 45.w),
+              child: BahamasButton(
+              height: 40.h,
+              textStyle: GoogleFonts.montserrat(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w700,
+              color: AppColors.white),
+              radius: BorderRadius.circular(50.r),
+              onTap: () {
+              log("clicked chatId $chatID and userId $userId");
+              chatProvider.showArchived ? chatProvider.unarchiveChat(chatID , userId):  chatProvider.archiveChat(chatID , userId) ;
+              Navigator.of(context).pop();
+              log("confirm Archive User");
+              },
+              buttonText: 'Yes, Confirm',
+              ),
+              ),
+              ],
+              ),
+              ),
+              ));
+            },
             backgroundColor: const Color(0XFF3BB900),
             foregroundColor: Colors.white,
             child: Image.asset(AppAssets.archive, height: 25.h, width: 25.w),
