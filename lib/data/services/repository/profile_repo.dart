@@ -22,7 +22,8 @@ class ProfileRepo {
       ResponseHelper? response = await _apiServices.getGetApiResponse(url ,headers, showMessage: false);
       return response;
     } catch (e) {
-      rethrow;
+      // rethrow;
+      return ResponseHelper(null, "failed", null, "failed", "failed");
     }
   }
   Future<ResponseHelper?> updateProfile(dynamic data) async {
@@ -39,9 +40,14 @@ class ProfileRepo {
       ResponseHelper? response = await _apiServices.getPostApiResponse(url, data ,headers, showMessage: false);
       return response;
     } catch (e) {
-
-
-      rethrow;
+      // rethrow;
+      return ResponseHelper(
+        null, // body
+        "Something went wrong. Please try again.", // message
+        null, // token
+        false, // status
+        "FAILED", // statusText
+      );
     }
   }
 

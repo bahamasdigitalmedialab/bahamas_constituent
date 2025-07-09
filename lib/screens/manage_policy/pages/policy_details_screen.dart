@@ -75,7 +75,6 @@ class _PolicyDetailsScreenState extends State<PolicyDetailsScreen> {
                             children: [
                               ClipRRect(borderRadius: BorderRadius.circular(35.r), child:
                               CachedNetworkImage(
-
                                  imageUrl:  policydata?.userId.image ?? "",
                                   placeholder: (context, url) => Container(
                                     height: 35.w,
@@ -103,8 +102,8 @@ class _PolicyDetailsScreenState extends State<PolicyDetailsScreen> {
                                   fit: BoxFit.cover, width: 35.w, height: 35.w)),
                               SizedBox(width: 10.w),
                               BahamasTextWidget(text: policydata?.userId.name ?? "Not Found", color: AppColors.blackBlue, fontSize: 12.sp, fontWeight: FontWeight.w600),
-                              // Spacer(),
-                              // BahamasTextWidget(text: "(Transport Department)", color: AppColors.grey, fontSize: 10.sp, fontWeight: FontWeight.w500),
+                              Spacer(),
+                              BahamasTextWidget(text: policydata?.userId.constituencyName ?? "", color: AppColors.grey, fontSize: 10.sp, fontWeight: FontWeight.w500),
                             ],
                           ),
                           SizedBox(height: 20.h),

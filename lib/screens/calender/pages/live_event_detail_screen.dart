@@ -182,7 +182,7 @@ class _LiveEventDetailScreenState extends State<LiveEventDetailScreen> {
                                         textAlign: TextAlign.left,
                                         text: eventData.venue ?? "",
                                         fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                        fontWeight: FontWeight.w600,
                                         color: AppColors.black,
                                       ),
                                     ),
@@ -232,10 +232,17 @@ class _LiveEventDetailScreenState extends State<LiveEventDetailScreen> {
                             ),
                           ),
                           SizedBox(width: 10),
-                          Image.asset(
-                            AppAssets.gpsIcon,
-                            height: 55,
-                            width: 55,
+                          GestureDetector(
+                            onTap: () => eventProvider.openMapLocation(
+                                eventData.latitude ?? 12.33,
+                                eventData.longitude ?? 12.33,
+                            ),
+                            child: Image.asset(
+
+                              AppAssets.gpsIcon,
+                              height: 55,
+                              width: 55,
+                            ),
                           ),
                         ],
                       ),
@@ -248,7 +255,7 @@ class _LiveEventDetailScreenState extends State<LiveEventDetailScreen> {
                         color: AppColors.grey,
                       ),
                       SizedBox(height: 174),
-                      SizedBox(
+                    eventData.isLive?   SizedBox(
                         width: screenWidth - (2 * 15),
                         height: 60,
                         child: ElevatedButton(
@@ -279,7 +286,7 @@ class _LiveEventDetailScreenState extends State<LiveEventDetailScreen> {
                             ],
                           ),
                         ),
-                      ),
+                      ) : SizedBox.shrink(),
                     ],
                   ),
                 ),

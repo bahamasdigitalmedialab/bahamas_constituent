@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
@@ -21,7 +22,8 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
     // TODO: implement initState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<IssueProvider>(context, listen : false);
-      provider.fetchIssueDetail(widget.issueId);  WidgetsBinding.instance.addObserver(this);
+      provider.fetchIssueDetail(widget.issueId);
+      // WidgetsBinding.instance.addObserver(this);
       // provider.fetchIssueList();
     });
     super.initState();
@@ -29,29 +31,29 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
 
 
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-@override
-  void didChangeDependencies() {
-    // TODO: implement didChangeDependencies
-  final provider = Provider.of<IssueProvider>(context, listen : false);
-  provider.fetchIssueDetail(widget.issueId);
-    super.didChangeDependencies();
-  }
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    log("this is state $state");
-    if (!mounted) return;
-    log("this is state $state");
-    if (state == AppLifecycleState.resumed) {
-      // App came back from background or external intent
-      // Rebuild, fetch data, or restore UI if needed
-      setState(() {});
-    }
-  }
+  // @override
+  // void dispose() {
+  //   WidgetsBinding.instance.removeObserver(this);
+  //   super.dispose();
+  // }
+// @override
+//   void didChangeDependencies() {
+//     // TODO: implement didChangeDependencies
+//   final provider = Provider.of<IssueProvider>(context, listen : false);
+//   provider.fetchIssueDetail(widget.issueId);
+//     super.didChangeDependencies();
+//   }
+  // @override
+  // void didChangeAppLifecycleState(AppLifecycleState state) {
+  //   log("this is state $state");
+  //   if (!mounted) return;
+  //   log("this is state $state");
+  //   if (state == AppLifecycleState.resumed) {
+  //     // App came back from background or external intent
+  //     // Rebuild, fetch data, or restore UI if needed
+  //     setState(() {});
+  //   }
+  // }
   void _showFullImage(BuildContext context, String imageUrl) {
     showDialog(
       context: context,
@@ -124,8 +126,8 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
             OpenFile.open(filePath); // Opens file using open_file package
           },
         )  ,
-            context
-            // NavigatorService.navigatorKey.currentContext!
+            NavigatorService.navigatorKey.currentContext!
+            // context
 
         );
       } catch (e) {
@@ -264,7 +266,7 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
                                children: [
                                  DotsProgress(
                                      title: "Received",
-                                     time:  issueDetail.logs?.open !=null ?changeDateFormatDHA(issueDetail.logs?.open??DateTime.now().toString()) : "",
+                                     time:  issueDetail.logs?.open !=null ?changeDateFormatDHA(issueDetail.logs?.open??DateTime.now().toString()) : changeDateFormatDHA(issueDetail.dateReported),
                                      status: "Received",
                                      dotColor: issueDetail.logs?.open !=null ? AppColors.primary :AppColors.greenLight),
                                  DotsProgress(
@@ -306,12 +308,33 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
                                children: [
                                  ClipRRect(
                                    borderRadius: BorderRadius.circular(100),
-                                   child: Image.network(
-                                     issueDetail.reportedBy?.image ?? "",
-                                     errorBuilder: (context, error, stackTrace) => Icon(Icons.error_outline_outlined),
-                                     height: 30,
-                                     width: 30,
-                                     fit: BoxFit.cover,
+                                   child: CachedNetworkImage(
+                                    imageUrl:  issueDetail.reportedBy?.image ?? "",
+                                       placeholder: (context, url) => Container(
+                                         height: 30,
+                                         width: 30,
+                                         color: Color(0xffEAF7FB),
+                                         child: Icon(
+                                           Icons.person,
+                                           size: 30,
+                                           color: AppColors.primary,
+                                         ),
+                                       ),
+                                       errorWidget: (context, url, error) =>
+                                           Container(
+                                             height: 30,
+                                             width: 30,
+                                             color: Color(0xffEAF7FB),
+                                             child: Icon(
+                                               Icons.person,
+                                               size: 30,
+                                               color: AppColors.primary,
+                                             ),
+                                           )
+                                     // errorBuilder: (context, error, stackTrace) => Icon(Icons.error_outline_outlined),
+                                     // height: 30,
+                                     // width: 30,
+                                     // fit: BoxFit.cover,
                                    ),
                                  ),
                                  wSizedBox1,

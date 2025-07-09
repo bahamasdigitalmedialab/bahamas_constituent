@@ -620,6 +620,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ],
           ),
         ),
+        SizedBox(height: MediaQuery.of(context).padding.bottom + 5,)
       ],
     );
   }

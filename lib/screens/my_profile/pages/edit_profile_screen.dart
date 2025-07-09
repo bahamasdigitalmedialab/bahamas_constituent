@@ -273,11 +273,11 @@ final List<String> types = ["Male" , "Female" , "Other"];
                             initialDate: date,
                             firstDate: DateTime(1900),
                             lastDate: DateTime.now(),
-
                           );
+                          if(pickedDate != null){
                           log("this is picked Date ${changeDateFormatUTCTODOB(pickedDate.toString())}");
                           final formatedDate = changeDateFormatUTCTODOB(pickedDate.toString());
-                          profileProvider.dobController.text =formatedDate;
+                          profileProvider.dobController.text =formatedDate;}
                         },
                         child: Icon(Icons.calendar_month_outlined)),
                   ),
@@ -321,8 +321,8 @@ final List<String> types = ["Male" , "Female" , "Other"];
                           },
 
                           // controller: mpTeamProvider.roleMultiSelectController,
-                          listValidator: (selected) =>
-                          selected == null ? "Please select Interests" : null,
+                          // listValidator: (selected) =>
+                          // selected.isEmpty ? "Please select Interests" : null,
                           items: ["HealthCare", "Education", "Infrastructure", ],
                           // policyProvider.categoryList,
                           //   onChanged: (p0) {
@@ -348,7 +348,10 @@ final List<String> types = ["Male" , "Female" , "Other"];
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.036),
-                  BahamasButton(
+                profileProvider.isButtonLoading ? Center(child: SizedBox(
+                    height: 28.sp,
+                    width: 28.sp,
+                    child: CircularProgressIndicator(strokeWidth: 3,)),):  BahamasButton(
                     textStyle: GoogleFonts.montserrat(
                       color: AppColors.white,
                       fontWeight: FontWeight.w700,
@@ -356,6 +359,7 @@ final List<String> types = ["Male" , "Female" , "Other"];
                     ),
                     radius: BorderRadius.circular(screenWidth * 0.25),
                     onTap: () {
+
                       profileProvider.updateProfile(context);
                     },
                     buttonText: 'Save Change', width: null, height: null,)

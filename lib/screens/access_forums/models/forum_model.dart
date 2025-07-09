@@ -96,6 +96,7 @@ class ForumData {
 class Forum {
   final String id;
   final String name;
+  final String image;
   final ForumConstituency constituencyId;
   final ForumCategory categoryId;
   final String createdBy;
@@ -114,6 +115,7 @@ class Forum {
   Forum({
     required this.id,
     required this.name,
+    required this.image,
     required this.constituencyId,
     required this.categoryId,
     required this.createdBy,
@@ -134,6 +136,7 @@ class Forum {
     return Forum(
       id: json['_id'],
       name: json['name'],
+      image: json['image'],
       constituencyId: json['constituency_id'] != null
           ? ForumConstituency.fromJson(json['constituency_id'])
           : ForumConstituency.empty(),
@@ -159,6 +162,7 @@ class Forum {
     return {
       '_id': id,
       'name': name,
+      'image': image,
       'constituency_id': constituencyId.toJson(),
       'category_id': categoryId.toJson(),
       'created_by': createdBy,

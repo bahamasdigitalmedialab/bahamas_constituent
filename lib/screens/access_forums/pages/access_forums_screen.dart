@@ -78,6 +78,7 @@ provider.fetchForum(context);
                   itemBuilder: (context, index) {
                   final forumData = forumList?[index];
                   return   AccessForumsWidget(
+                    image: forumData?.image ?? "",
                     title: forumData?.name ?? "",
                  time: changeDateFormatHr(forumData!.updatedAt),
                  newThreadsNumber: forumData.newThreadCount.toString(),

@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:bahamas_constituent/screens/my_profile/provider/my_profile_provider.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 import 'package:bahamas_constituent/utils/app_providers.dart';
 import 'package:bahamas_constituent/utils/routes/notification_services.dart';
@@ -55,7 +58,9 @@ class BahamasConstituent extends StatefulWidget {
   State<BahamasConstituent> createState() => _BahamasConstituentState();
 }
 
-class _BahamasConstituentState extends State<BahamasConstituent> {
+class _BahamasConstituentState extends State<BahamasConstituent>{
+
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(

@@ -221,7 +221,7 @@ class _SignupScreenState extends State<ReportNewIssues> {
                                               SizedBox(height: 20.h),
                                               InkWell(
                                                 onTap: (){
-                                                  issueProvider.pickImage(ImageSource.gallery);
+                                                  issueProvider.pickImage(ImageSource.gallery,);
 
                                                   // controller.getImageGallery(context);
                                                   Navigator.pop(context);
@@ -338,19 +338,16 @@ class _SignupScreenState extends State<ReportNewIssues> {
                                 width: MediaQuery.of(context).size.width,
                                 onTap: () {
                                   if(_issueKey.currentState?.validate() ?? false){
-                                    if(issueProvider.uploadImageUrl == ""){
+                                    if(issueProvider.uploadImageUrl.isEmpty){
                                       Utils.toastMessage("Please Upload A Image");
                                     } else if(
                                     issueProvider.venueController.text.trim() ==""
                                     ){
                                       Utils.toastMessage("Please Select Place or Venue");
-
                                     }
-
                                     else {
                                       issueProvider.createIssue();
                                     }
-
                                   }
                                   // Navigator.push(context,MaterialPageRoute(builder: (context)=> SubmissionConfirmationScreen()));
                                 },

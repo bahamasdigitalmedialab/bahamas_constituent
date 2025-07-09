@@ -10,6 +10,11 @@ class HomeProvider extends ChangeNotifier {
   bool isLoading = false;
   HomeData? homeData;
 
+
+
+
+
+
   setLoading(bool value){
     isLoading = value;
     notifyListeners();

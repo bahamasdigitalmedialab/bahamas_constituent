@@ -421,7 +421,7 @@ class _AddNewPollScreenState extends State<AddNewPollScreen> {
                               final selectedDate = await showDatePicker(
                                 context: context,
                                 initialDate: DateTime.now(),
-                                firstDate: DateTime(2024),
+                                firstDate: DateTime.now(),
                                 lastDate: DateTime(2030),
                               );
 

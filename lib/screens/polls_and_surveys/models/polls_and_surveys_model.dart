@@ -145,7 +145,7 @@ class PollOrSurvey {
   final String updatedAt;
   final int v;
   final int totalResponse;
-  final dynamic filtered_questions;
+  final int filtered_questions;
 
   PollOrSurvey({
     required this.id,
@@ -202,16 +202,14 @@ class PollOrSurvey {
       final DateTime end = DateTime.parse(endDate).toLocal();
       final DateTime now = DateTime.now();
 
-      if (now.isAfter(end)) return 1.0;
+      if (now.isAfter(end)) return 0.5;
       if (now.isBefore(start)) return 0.0;
 
       final totalDuration = end.difference(start).inSeconds;
       final elapsedDuration = now.difference(start).inSeconds;
-
       if (totalDuration <= 0) return 0.0;
-
       double progress = elapsedDuration / totalDuration;
-      return progress.clamp(0.0, 1.0);
+      return progress.clamp(0.0, 0.5);
     } catch (e) {
       return 0.0;
     }
@@ -239,7 +237,8 @@ class PollOrSurvey {
       updatedAt: json['updated_at'],
       v: json['__v'],
       totalResponse: json['total_response'] ?? 0,
-      filtered_questions:  json['filter_question'] == null ? 0 :(json['filtered_questions'] as List).length,
+      filtered_questions:  (json['filtered_questions'] as List).length,
+
     );
   }
 

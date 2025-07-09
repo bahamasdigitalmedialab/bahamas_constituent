@@ -259,7 +259,10 @@ PopScope(
 
     return Scaffold(
       appBar: CommonAppbar(
-          title: "Resource Centre",
+        title: "Resource Centre",
+          // title: widget.category,
+
+
       ),
       body: Consumer<ResourceProvider>(
         builder: (context, resourceProvider, child) {
@@ -452,9 +455,14 @@ PopScope(
                                                       width: screenWidth * 0.06,
                                                       height: screenHeight * 0.029)),
                                               SizedBox(width: screenWidth * 0.035),
-                                              GestureDetector(
+                                              resourceProvider.isLoadingAt(index) ? SizedBox(
+                                                 width: 18.w, height: 18.w,
+                                                 child: Center(child: CircularProgressIndicator(strokeWidth: 2,),)): GestureDetector(
                                                 onTap: () {
-                      resourceProvider.downloadImage(context, detail.image ?? "");
+                                                  resourceProvider.setLoadingForIndex(index, true);
+                      resourceProvider.downloadImage(context, detail.image ?? "").then((value) {
+                        resourceProvider.setLoadingForIndex(index, false);
+                      },);
                                                 },
                                                 child: Image.asset(AppAssets.dawalod,
                                                     width: screenWidth * 0.06,

@@ -27,7 +27,7 @@ setLoading(bool value){
 }
 bool buttonLoading = false;
   setButtonLoading(bool value){
-  isLoading = value;
+    buttonLoading = value;
   notifyListeners();
 }
   policyProviderSS() {
@@ -97,10 +97,14 @@ bool buttonLoading = false;
           },
         )  ,NavigatorService.navigatorKey.currentContext!);
       }else {
+        setButtonLoading(false);
+
         Utils.snackBar("File Not Downloaded", NavigatorService.navigatorKey.currentContext!);
       }
       notifyListeners();
     }else {
+      setButtonLoading(false);
+
       Utils.toastMessage("Error Download File");
     }
 

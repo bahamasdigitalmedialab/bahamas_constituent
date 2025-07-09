@@ -17,6 +17,7 @@ class _AccountSuccessfullyScreenState extends State<AccountSuccessfullyScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
+      canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         Navigator.pushNamedAndRemoveUntil(context, AppRoutes.signin, (route) => false,);
       },

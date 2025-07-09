@@ -92,7 +92,7 @@ class _SurveyQuestionScreenState extends State<SurveyQuestionScreen> {
                         width: 300.w,
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(10.r), color: AppColors.secondary.withOpacity(.2)),
                       ),
-                      Container(
+                      questionLength == null ? SizedBox.shrink():Container(
                         height: 12.h,
                         width: (300.w/questionLength!)*(pollsAndSurveysProvider.questionIndex),
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(10.r), color: AppColors.secondary),

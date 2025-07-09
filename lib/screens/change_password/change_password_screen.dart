@@ -70,8 +70,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       //  inputFormatters: [LengthLimitingTextInputFormatter(15)],
                       isPassword: true,
                       validator: (value) {
+                        // RegExp regex =
+                        // RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z]).{8,}$');
                         RegExp regex =
-                        RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z]).{8,}$');
+                            RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$');
+
                         if (value!.isEmpty) {
                           return 'Please enter password';
                         } else {

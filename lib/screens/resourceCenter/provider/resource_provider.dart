@@ -65,7 +65,24 @@ clearQuery(){
 notifyListeners();
 
   }
+  bool isButtonLoading = false;
+  setButtonLoading(bool value){
+    isButtonLoading= value;
+    notifyListeners();
+  }
+  Set<int> loadingIndices = {}; // or use Set<String> if based on IDs
 
+  void setLoadingForIndex(int index, bool isLoading) {
+    if (isLoading) {
+      loadingIndices.add(index);
+    } else {
+      loadingIndices.remove(index);
+    }
+    notifyListeners();
+  }
+  bool isLoadingAt(int index) {
+    return loadingIndices.contains(index);
+  }
   Future<Directory?> getOrCreateDownloadSubdirectory() async {
     Directory? baseDir;
     try {
@@ -91,11 +108,15 @@ notifyListeners();
     }
   }
   Future<void> downloadImage(BuildContext context, String imageUrl) async {
+
+    setButtonLoading(true);
     final status = await Utils.requestStoragePermission();
     if (status.isGranted) {
       try {
         final response = await http.get(Uri.parse(imageUrl));
         if (response.statusCode != 200) {
+          setButtonLoading(false);
+
           throw Exception("Failed to load image");
         }
         final dirc = await getOrCreateDownloadSubdirectory();
@@ -103,6 +124,7 @@ notifyListeners();
         print(filePath);
         final file = File(filePath);
         await file.writeAsBytes(response.bodyBytes);
+        setButtonLoading(false);
 
         // ScaffoldMessenger.of(context).showSnackBar(
         //   SnackBar(content: Text("Download started",)),
@@ -115,15 +137,21 @@ notifyListeners();
           },
         )  ,NavigatorService.navigatorKey.currentContext!);
       } catch (e) {
+        setButtonLoading(false);
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text("Failed to start download")),
         );
       }
     } else if (status.isDenied) {
+      setButtonLoading(false);
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Storage permission denied")),
       );
     } else if (status.isPermanentlyDenied) {
+      setButtonLoading(false);
+
       openAppSettings();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Please grant storage permission from settings")),

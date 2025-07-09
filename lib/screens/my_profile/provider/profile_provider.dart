@@ -17,6 +17,11 @@ import '../model/profile_model.dart';
 
 class ProfileProvider with ChangeNotifier {
   final ProfileRepo profileRepo = ProfileRepo();
+  String location= "";
+  locationSet(String value){
+    location= value;
+    notifyListeners();
+  }
 
   TimeOfDay selectedTime = const TimeOfDay(hour: 18, minute: 0); // 06:00 AM
   TimeOfDay workInSelected = const TimeOfDay(hour: 09, minute: 0); // 10:00 AM
@@ -89,18 +94,32 @@ setLoading(bool value){
   _isLoading = value;
   notifyListeners();
 }
+ bool _isButtonLoading = false;
+ bool get isButtonLoading => _isButtonLoading;
+  setButtonLoading(bool value){
+    _isButtonLoading = value;
+  notifyListeners();
+}
   Future<void> updateProfile(BuildContext context) async{
     final Map<String, dynamic> updateData = {};
     // setProfileFields();
     if(fullNameCController.text.isEmpty){
-      Utils.greenToastMessage("please Enter Your Full Name");
-
+      Utils.toastMessage("please Enter Your Full Name");
     } else
     if(emailController.text.isEmpty){
-      Utils.greenToastMessage("please Enter Your Email");
+      Utils.toastMessage("please Enter Your Email");
 
-    } else {
-      setLoading(true);
+    }
+    else if(selectedGender.isEmpty
+    ){
+      Utils.toastMessage("please Select Your Gender");
+
+    }  else if(dobController.text.isEmpty
+    ){
+      Utils.toastMessage("please Select Your DOB");
+
+    }    else {
+      setButtonLoading(true);
       Map<String, dynamic> data = {
         "name" : fullNameCController.text,
         "dob" : dobController.text,
@@ -117,17 +136,18 @@ setLoading(bool value){
       };
       final result = await ProfileRepo().updateProfile(data);
       if(result != null && result.status){
-        setLoading(false);
+        setButtonLoading(false);
         fetchProfile();
         Navigator.pushReplacementNamed(NavigatorService.navigatorKey.currentContext!, AppRoutes.myProfile);
         Utils.greenToastMessage("Profile Updated Successfully");
       }
       else {
+        setButtonLoading(false);
         Utils.toastMessage("error updating Profile");
         // setLoading(false);
 
       }
-      setLoading(false);
+      setButtonLoading(false);
       notifyListeners();
     }
 

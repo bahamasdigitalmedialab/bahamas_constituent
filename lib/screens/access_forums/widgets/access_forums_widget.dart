@@ -1,13 +1,10 @@
-
-import 'package:flutter/material.dart';
-
-import '../../../components/bahamas_text_widget.dart';
-import '../../../components/sizes_box.dart';
-import '../../../small-widgets/app_colors.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class AccessForumsWidget extends StatelessWidget {
   final String title;
   final String? category;
+  final dynamic image;
   final String? commentsNumber;
   final String? threadsNumber;
   final String? newThreadsNumber;
@@ -18,6 +15,7 @@ class AccessForumsWidget extends StatelessWidget {
       {super.key,
       required this.title,
       this.category,
+      this.image,
       this.commentsNumber,
       this.time,
       this.threadsNumber,
@@ -28,6 +26,10 @@ class AccessForumsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    double responsiveSize(double size) {
+      return size * (screenWidth / 375);
+    }
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -45,15 +47,25 @@ class AccessForumsWidget extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                CircleAvatar(
+                  backgroundImage: CachedNetworkImageProvider(
+                    image,
+                    errorListener: (p0) {},
+                  ),
+                  radius: responsiveSize(20),
+                ),
+                SizedBox(
+                  width: 7.w,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       BahamasTextWidget(
                         text: title,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 13.sp,
                         textAlign: TextAlign.start,
+                        fontWeight: FontWeight.w700,
                       ),
                       BahamasTextWidget(
                         text: category ?? "Category",

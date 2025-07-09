@@ -150,6 +150,20 @@ setimageUrl(String value){
     notifyListeners();
 
   }
+
+clearUploadedImage() async {
+  uploadImagePath == null;
+  uploadImageUrl == "";
+  if (uploadImagePath != null) {
+    final file = File(uploadImagePath!.path);
+    if (await file.exists()) {
+      await file.delete();
+    }
+    uploadImagePath = null;
+  }
+  // notifyListeners();
+  log("this is path ${uploadImagePath?.path}");
+}
 Future<ThreadResponse> uploadImage(File imageFile) async {
   try {
     var request = http.MultipartRequest(
@@ -351,12 +365,12 @@ final id = response?.body["data"]["title_id"];
 log("Issue Id in create Issue $id");
 // issueList = response?.body['data'];
 Utils.greenToastMessage("SuccessFully Reported Issue");
-    Navigator.popAndPushNamed(NavigatorService.navigatorKey.currentContext!,AppRoutes.submissionConfirmationScreen,
+    Navigator.pushReplacementNamed(NavigatorService.navigatorKey.currentContext!,AppRoutes.submissionConfirmationScreen,
     arguments: {
       "issueTitleId" : id
         }
-
     ).then((value) {
+      clearUploadedImage();
       clearController();
       clearVenueData();
       notifyListeners();

@@ -32,13 +32,11 @@ class ChatScreen extends StatefulWidget {
   @override
   _ChatScreenState createState() => _ChatScreenState();
 }
-
 class _ChatScreenState extends State<ChatScreen> {
   final _recorder = AudioRecorder();
   bool _isRecording = false;
   bool _isLockedRecording = false;
   Offset _longPressStartOffset = Offset.zero;
-
   final Map<String, Player> _audioPlayers = {};
   final Map<String, bool> _isPlayingMap = {};
   late TextEditingController _messageController;
@@ -68,14 +66,12 @@ class _ChatScreenState extends State<ChatScreen> {
       _isRecording = true;
       _recordingDuration = Duration.zero;
     });
-
     _recordingTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       setState(() {
         _recordingDuration += const Duration(seconds: 1);
       });
     });
   }
-
   Future<File?> _stopRecording() async {
     await _recorderController.stop(); // stops waveform
     final path = await _recorder.stop(); // stops actual audio
@@ -89,7 +85,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     return null;
   }
-
   @override
   void initState() {
     super.initState();
@@ -98,7 +93,6 @@ class _ChatScreenState extends State<ChatScreen> {
     _recorderController = RecorderController();
     // ..updateFrequency = const Duration(milliseconds: 100);
   }
-
   String _formatDuration(Duration duration) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
     final minutes = twoDigits(duration.inMinutes.remainder(60));
@@ -246,7 +240,9 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
+final provider = Provider.of<ChatProvider>(context, listen: false);
+provider.clearSearchQuery();
+    // FocusManager.instance.primaryFocus?.unfocus();
     SharedPreferences.getInstance().then((prefs) async {
       final blockedByMe =
           await FirebaseFirestore.instance
@@ -270,13 +266,11 @@ class _ChatScreenState extends State<ChatScreen> {
       });
     });
   }
-
   @override
   void dispose() {
     _messageController.dispose();
     super.dispose();
   }
-
   bool iBlockedUser = false;
   bool iAmBlocked = false;
   String formatLastActive(DateTime? lastActive) {
@@ -606,9 +600,12 @@ class _ChatScreenState extends State<ChatScreen> {
                                                       TextOverflow.ellipsis,
                                                 ),
                                               )
-                                              : Text(
-                                                snapshot.data!
-                                                    .data()!['message'],
+                                              : Expanded(
+                                                child: Text(
+                                                  snapshot.data!
+                                                      .data()!['message'],
+                                                  maxLines: null,
+                                                ),
                                               )
                                           : SizedBox(),
                             ),
@@ -649,7 +646,8 @@ class _ChatScreenState extends State<ChatScreen> {
                           style: TextStyle(fontSize: 12, color: Colors.black54),
                         ),
                         SizedBox(width: 4.0),
-                        Icon(Icons.check, size: 16.0, color: Colors.black54),
+                        Image.asset(AppAssets.checkIcon, height: 16, ),
+                        // Icon(Icons.double, size: 16.0, color: Colors.black54),
                       ],
                     ),
                   ],
@@ -964,6 +962,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         }).toList();
 
                     return ListView.builder(
+                      
                       controller: chatProvider.scrollController,
                       itemCount: messages.length,
                       itemBuilder: (context, index) {
@@ -1151,10 +1150,13 @@ class _ChatScreenState extends State<ChatScreen> {
                                                                               TextOverflow.ellipsis,
                                                                         ),
                                                                       )
-                                                                      : Text(
-                                                                        snapshot
-                                                                            .data!
-                                                                            .data()!['message'],
+                                                                      : Expanded(
+                                                                        child: Text(
+                                                                          snapshot
+                                                                              .data!
+                                                                              .data()!['message'],
+       maxLines: 2,overflow: TextOverflow.ellipsis,
+                                                                        ),
                                                                       )
                                                                   : SizedBox(),
                                                     ),
@@ -1172,25 +1174,31 @@ class _ChatScreenState extends State<ChatScreen> {
                                                 ),
                                               ),
                                             TextField(
+                                              maxLines: null,
                                               controller: _messageController,
+                                              keyboardType: TextInputType.multiline,
                                               enabled:
                                                   _pendingMediaFile == null &&
                                                   _pickedImage == null &&
                                                   !_isRecording,
                                               onChanged:
                                                   (value) => setState(() {}),
+
                                               decoration: InputDecoration(
+
                                                 hintText: 'Type a message',
+
                                                 filled: true,
-                                                enabled:
-                                                    _pickedImage == null ||
+                                                enabled:_pickedImage == null ||
                                                     _pickedImage!.path.isEmpty,
                                                 fillColor: Colors.grey[300],
+
                                                 border: OutlineInputBorder(
                                                   borderSide: BorderSide.none,
                                                   borderRadius:
                                                       BorderRadius.circular(15),
                                                 ),
+
                                               ),
                                             ),
                                           ],
@@ -1396,6 +1404,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   );
                 },
               ),
+              SizedBox(height: MediaQuery.of(context).padding.bottom,)
             ],
           );
         },

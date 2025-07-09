@@ -131,7 +131,6 @@ notifyListeners();
 setLoading(false);
       if (useFor == "ForgetPassword") {
         setLoading(false);
-
         Navigator.popAndPushNamed(
           NavigatorService.navigatorKey.currentContext!,
           AppRoutes.setPassword,

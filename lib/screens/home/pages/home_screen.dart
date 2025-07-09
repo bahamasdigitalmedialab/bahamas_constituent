@@ -1,23 +1,31 @@
 
+import 'package:bahamas_constituent/screens/home/provider/dashboard_provider.dart';
 import 'package:bahamas_constituent/screens/issues/widget/issues_reported_widgets.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:location/location.dart' as currentLocation;
+import '../../massage/provider/chat_provider.dart';
 import '../../my_profile/provider/profile_provider.dart';
 import '../../notification/providers/notification_provider.dart';
 import '../provider/home_provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+ final String location;
+  const HomeScreen({super.key, required this.location});
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _key = GlobalKey();
+  // String userLocation = '';
   @override
   void initState() {
-
      WidgetsBinding.instance.addPostFrameCallback((_)async {
+       final userId = sp?.getString(LocalConfig.userId);
+       final chatProvider = Provider.of<ChatProvider>(context, listen: false);
+       chatProvider.getUserUnreadCount(userId);
        final provider = Provider.of<NotificationProvider>(context, listen: false);
        provider.fetchNotifications();
         final homeProvider = Provider.of<HomeProvider>(context, listen: false);
@@ -26,8 +34,6 @@ class _HomeScreenState extends State<HomeScreen> {
         final date1 =  changeDateYMD(formatedDate);
         homeProvider.dateSelected = date1;
         homeProvider.fetchHome(context);
-
-
     });
     super.initState();
   }
@@ -100,24 +106,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                // subtitle: Row(
-                //   mainAxisAlignment: MainAxisAlignment.start,
-                //   children: [
-                //     const Icon(
-                //       Icons.location_on_outlined,
-                //       size: 15,
-                //     ),
-                //     const SizedBox(width: 3),
-                //     Text(
-                //       "Bank location",
-                //       style: TextStyle(
-                //         fontSize: 12,
-                //         fontWeight: FontWeight.bold,
-                //         // fontFamily: GoogleFonts.montserrat().fontFamily
-                //       ),
-                //     ),
-                //   ],
-                // ),
+
+                subtitle: widget.location.isEmpty ? SizedBox.shrink():Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 15,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      widget.location,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        // fontFamily: GoogleFonts.montserrat().fontFamily
+                      ),
+                    ),
+                  ],
+                ),
                 trailing: SizedBox(
                   width: 100,
                   height: 18,
@@ -167,13 +174,19 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Consumer<HomeProvider>(
           builder: (context, homeProvider, child) {
+            final notiProvider = Provider.of<NotificationProvider>(context, listen: false);
+            final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
             final homedata = homeProvider.homeData;
             bool hasTodayEvents = homedata?.todayEventList != null && homedata!.todayEventList!.isNotEmpty;
             return homeProvider.isLoading ? Center(child:  CircularProgressIndicator(),) : RefreshIndicator(
-              onRefresh: () => homeProvider.fetchHome(context),
+              onRefresh: () {
+                notiProvider.fetchNotifications();
+                profileProvider.fetchProfile();
+               return homeProvider.fetchHome(context);
+              },
               child: ListView(
                 children: [
-                  if(homedata== null)
+                  if(homedata == null)
                     Center(child: BahamasTextWidget(text: "No Data Found"),),
                   if(homedata != null)
                   Padding(
@@ -202,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     context,
                                     AppRoutes.eventCalender,
                                   );
-                                }, child: Text("view All",
+                                }, child: Text("View All",
 
                                 style: TextStyle(
                                     fontWeight: FontWeight.w500,
@@ -392,121 +405,144 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: 15,
                             ),
                             Expanded(
-                              child: ForumsNotifications(
-                                title: "Unread Messages",
-                                numbers: "20",
-                                image: AppAssets.sendMassage2,
-                               // showNotificationDot: true,
+                              child: Consumer<ChatProvider>(
+                                builder: (context, chatProvider, child) {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      final dashBoardProvider = Provider.of<DashboardProvider>(context, listen: false);
+                                      dashBoardProvider.onItemTapped(2);
+                                    },
+                                    child: ForumsNotifications(
+                                      title: "Unread Messages",
+                                      numbers: "${chatProvider.totalUnreadMessages}",
+                                      image: AppAssets.messagesIcon,
+                                     // showNotificationDot: true,
+                                    ),
+                                  );
+                                }
                               ),
                             ),
                           ],
                         ),
                         SizedBox(height: 12,),
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                       homedata.policy?.isEmpty ?? true ? SizedBox.shrink():Column(
                           children: [
-                            BahamasTextWidget(
-                              text: "Policies",
-                              textAlign: TextAlign.left,
-                              fontSize: 14,
+                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                BahamasTextWidget(
+                                  text: "Policies",
+                                  textAlign: TextAlign.left,
+                                  fontSize: 14,
 
-                              fontWeight: FontWeight.w700,
-                            ),
-                            InkWell(
-                              onTap: () => Navigator.pushNamed(context, AppRoutes.policyListScreen),
-                              child: Text('View All', style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(
-                                  0XFF00778B), fontSize: 16.sp),),
-                            ),
-                          ],
-                        ),
-                        hSizedBox1,
-                        GestureDetector(
-                          onTap: (){
-                            Navigator.push(context,MaterialPageRoute(builder: (context)=> ManagePolicyScreen()));
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: [
-                                BoxShadow(color: AppColors.shadow, blurRadius: 4),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                InkWell(
+                                  onTap: () => Navigator.pushNamed(context, AppRoutes.policyListScreen),
+                                  child: Text('View All', style: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(
+                                      0XFF00778B), fontSize: 16.sp),),
+                                ),
                               ],
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  BahamasTextWidget(text: homedata.policy?[0].title ?? "",
-                                      color: AppColors.blackBlue,
-                                      fontSize: screenWidth * 0.05,
-                                      fontWeight: FontWeight.w700),
-                                  SizedBox(height: screenHeight * 0.0097),
-                                  BahamasTextWidget(
-                                      text: homedata.policy?[0].description ?? "",
-                                      textAlign: TextAlign.start,
-                                      color: AppColors.grey,
-                                      fontSize: screenWidth * 0.032,
-                                      fontWeight: FontWeight.w500),
-                                  SizedBox(height: screenHeight * 0.0097),
-                                  Divider(color: AppColors.black.withOpacity(.1)),
-                                  SizedBox(height: screenHeight * 0.0097),
-                                  Row(
-                                    children: [
-                                      ManageDateAndText(
-                                          date: changeDateFormatDHA(homedata.policy?[0].effectiveDate),
-                                          text: 'Effective date'),
-                                      SizedBox(width: screenWidth * 0.025),
-                                      ManageDateAndText(
-                                          date: changeDateFormatDHA(homedata.policy?[0].updatedAt),
+                            hSizedBox1,
+                            GestureDetector(
+                              onTap: (){
+                                // Navigator.push(context,MaterialPageRoute(builder: (context)=> ManagePolicyScreen()));
+                                Navigator.pushNamed(context, AppRoutes.policyDetailScreen,
+                                    arguments: {
+                                      "policyId" : homedata.policy?[0].id
+                                    });
 
-                                          text: 'Last update'),
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: [
+                                    BoxShadow(color: AppColors.shadow, blurRadius: 4),
+                                  ],
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      BahamasTextWidget(text: homedata.policy?[0].title ?? "",
+                                          color: AppColors.blackBlue,
+                                          fontSize: screenWidth * 0.05,
+                                          fontWeight: FontWeight.w700),
+                                      SizedBox(height: screenHeight * 0.0097),
+                                      BahamasTextWidget(
+                                          text: homedata.policy?[0].description ?? "",
+                                          textAlign: TextAlign.start,
+                                          color: AppColors.grey,
+                                          fontSize: screenWidth * 0.032,
+                                          fontWeight: FontWeight.w500),
+                                      SizedBox(height: screenHeight * 0.0097),
+                                      Divider(color: AppColors.black.withOpacity(.1)),
+                                      SizedBox(height: screenHeight * 0.0097),
+                                      Row(
+                                        children: [
+                                          ManageDateAndText(
+                                              date: changeDateFormatDHA(homedata.policy?[0].effectiveDate),
+                                              text: 'Effective date'),
+                                          SizedBox(width: screenWidth * 0.025),
+                                          ManageDateAndText(
+                                              date: changeDateFormatDHA(homedata.policy?[0].updatedAt),
+
+                                              text: 'Last update'),
+                                        ],
+                                      ),
                                     ],
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
-                        hSizedBox2,
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            BahamasTextWidget(
-                              text: "Issue Reported",
-                              textAlign: TextAlign.left,
-                              fontSize: 14,
-
-                              fontWeight: FontWeight.w700,
-                            ),
-                            InkWell(
-                              onTap: () {
-                                Navigator.pushNamed(context, AppRoutes.issuesReported);
-                              },
-                              child: Text('View All', style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(
-
-                                  0XFF00778B), fontSize: 16.sp),),
                             ),
                           ],
                         ),
-                        hSizedBox1,
-ListView.builder(
-  shrinkWrap: true,
-  physics: NeverScrollableScrollPhysics(),
-  itemCount: homedata.recentTwoReport?.length ?? 0,
-  itemBuilder: (context, index) {
+                        hSizedBox2,
+                       homedata.recentTwoReport?.isEmpty ?? false? SizedBox.shrink(): Column(
+                          children: [
+                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                BahamasTextWidget(
+                                  text: "Issue Reported",
+                                  textAlign: TextAlign.left,
+                                  fontSize: 14,
 
-  final issueData = homedata.recentTwoReport?[index];
-  return IssuesReportedWidget(issueId: issueData?.titleid,
-  id: issueData?.id,
-  status: issueData?.status,
-reportedBy: issueData?.title,
-    dateTime: issueData?.dateReported,
-  );
-},)
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                InkWell(
+                                  onTap: () {
+                                    Navigator.pushNamed(context, AppRoutes.issuesReported);
+                                  },
+                                  child: Text('View All', style: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(
+
+                                      0XFF00778B), fontSize: 16.sp),),
+                                ),
+                              ],
+                            ),
+                            hSizedBox1,
+                                                  ListView.builder(
+                              shrinkWrap: true,
+                              physics: NeverScrollableScrollPhysics(),
+                              itemCount: homedata.recentTwoReport?.length ?? 0,
+                              itemBuilder: (context, index) {
+
+                              final issueData = homedata.recentTwoReport?[index];
+                              return IssuesReportedWidget(issueId: issueData?.titleid,
+                              id: issueData?.id,
+                              status: issueData?.status,
+                            reportedBy: issueData?.title,
+                                dateTime: issueData?.dateReported,
+                              );
+                            },),
+                          ],
+                        )
                       ],
                     ),
                   )

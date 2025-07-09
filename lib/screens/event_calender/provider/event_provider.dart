@@ -25,7 +25,8 @@ class EventProvider extends ChangeNotifier {
     log("this is lat and long $lat and $lng");
     final Uri mapUri = Platform.isIOS
         ? Uri.parse('http://maps.apple.com/?q=$lat,$lng')
-        : Uri.parse('https://www.google.com/maps/search/?api=AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs&query=$lat,$lng');
+        : Uri.parse('https://maps.google.com/?q=$lat,$lng');
+        // : Uri.parse('https://www.google.com/maps/search/?api=AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs&query=$lat,$lng');
 
     if (await canLaunchUrl(mapUri)) {
       await launchUrl(mapUri, mode: LaunchMode.externalApplication);

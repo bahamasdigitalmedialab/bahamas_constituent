@@ -33,9 +33,12 @@ class AuthenticationProvider extends ChangeNotifier {
     emailController.clear();
     otpController.clear();
     passwordController.clear();
-    passwordController.clear();
+    confirmPasswordController.clear();
     uploadImageController.clear();
+    pinCodeController.clear();
     imageFile?.path == '';
+    // uploadImagePath == null;
+    clearUploadedImage();
     constituencyController.clear();
     tcPP = false;
     notifyListeners();
@@ -47,6 +50,18 @@ class AuthenticationProvider extends ChangeNotifier {
   }
   // String? get uploadedImageUrl => uploadedImageUrl;
 
+  clearUploadedImage() async {
+    uploadImagePath == null;
+    if (uploadImagePath != null) {
+      final file = File(uploadImagePath!.path);
+      if (await file.exists()) {
+    await file.delete();
+    }
+    uploadImagePath = null;
+    }
+    // notifyListeners();
+    log("this is path ${uploadImagePath?.path}");
+  }
 
   File? imageFile;
   setImageFile(File file ){
@@ -270,7 +285,6 @@ class AuthenticationProvider extends ChangeNotifier {
     });
     notifyListeners(); // Notify listeners when the timer starts
   }
-
   void stopTimer() {
     _timer?.cancel();
     notifyListeners();
@@ -283,7 +297,6 @@ class AuthenticationProvider extends ChangeNotifier {
     initTimer();
     notifyListeners();
   }
-
   // Future<void> sendOtp(String email, String useFor) async {
   //   final url = BhamasaApiConstant.sendOtpApi;
   //   final AuthRepository authRepo = AuthRepository();
@@ -316,46 +329,91 @@ class AuthenticationProvider extends ChangeNotifier {
   //
   //   }
   // }
-  Future<void> resendOTP() async {
+  Future<void> resendOTP(String useFor, String email) async {
     if (_sendOTPCount <= 0) {
       resetTimer();
-      reSendOtp();
+      reSendOtp(useFor, email);
 
     }
   }
-  Future<void> reSendOtp() async {
+//   Future<void> reSendOtp() async {
+//     final AuthRepository authRepo = AuthRepository();
+//     // final url = BhamasaApiConstant.sendOtpApi;
+//     setLoading(true);
+// // final email = emailController.text;
+//     final useFor = userForValue;
+//     final email = emailController.text;
+//
+//     // final email = "devesh.prajapat@inventcolab.com";
+// // final useFor = 'SignUp';
+//     log("use for value in send otp $userForValue $email");
+//
+//
+//
+//     final response = await authRepo.SendOtpApi(email, useFor);
+//     log("response code is ${response?.status}");
+//     if (response?.status) {
+//       log("sentotp code ${response?.message}");
+//       setLoading(false);
+//       Utils.greenToastMessage("OTP has been Send Again Successfully");
+//       // return Navigator.popAndPushNamed(
+//       //   navKey.currentContext!,
+//       //   AppRoutes.otpVerification,
+//       // );
+//       // return OtpResponse.fromJson(jsonDecode(response.message));
+//     } else {
+//       CustomSnackbar.redShowSnackBar("Error", response!.message ?? "");
+//       // return null ;
+//       setLoading(false);
+//       notifyListeners();
+//       throw Exception("Failed to login");
+//
+//     }
+//   }
+  Future<void> reSendOtp(String useFor, String email) async {
     final AuthRepository authRepo = AuthRepository();
     // final url = BhamasaApiConstant.sendOtpApi;
     setLoading(true);
 // final email = emailController.text;
-    final useFor = userForValue;
-    final email = emailController.text;
+//     final useForValue = useFor;
+//     final email = emailController.text;
+    final Map<String, dynamic> data = {
+      "email" : email,
+      "use_for" : useFor,
+    };
 
+    Map<String, String> headers = {
+      "Content-Type": "application/json",
+      "Connection": "Keep-Alive",
+    };
     // final email = "devesh.prajapat@inventcolab.com";
 // final useFor = 'SignUp';
     log("use for value in send otp $userForValue $email");
 
 
 
-    final response = await authRepo.SendOtpApi(email, useFor);
+    final response = await authRepo.SendOtpApi(data, headers);
     log("response code is ${response?.status}");
     if (response?.status) {
-      log("sentotp code ${response?.message}");
       setLoading(false);
-      Utils.greenToastMessage("OTP has been Send Again Successfully");
+      otpController.clear();
+      log("sentotp code ${response?.message}");
+      Utils.greenToastMessage("OTP has been sent successfully");
+      return response?.status;
       // return Navigator.popAndPushNamed(
-      //   navKey.currentContext!,
+      //   NavigatorService.navigatorKey.currentContext!,
       //   AppRoutes.otpVerification,
       // );
       // return OtpResponse.fromJson(jsonDecode(response.message));
     } else {
-      CustomSnackbar.redShowSnackBar("Error", response!.message ?? "");
+      CustomSnackbar.redShowSnackBar("Error", response?.message ?? "");
       // return null ;
       setLoading(false);
       notifyListeners();
       throw Exception("Failed to login");
 
     }
+
   }
   Future<void> sendOtp(String useFor) async {
     final AuthRepository authRepo = AuthRepository();
@@ -383,6 +441,7 @@ class AuthenticationProvider extends ChangeNotifier {
     log("response code is ${response?.status}");
     if (response?.status) {
       setLoading(false);
+      otpController.clear();
       log("sentotp code ${response?.message}");
       Utils.greenToastMessage("OTP has been sent successfully");
       return response?.status;
@@ -422,7 +481,7 @@ class AuthenticationProvider extends ChangeNotifier {
       "name": name,
       "email": email,
       "constituency_id": constituencyid,
-      "image": uploadImageUrl,
+      "government_image": uploadImageUrl,
      "state" :constPro.stateId,
      "city" :"1",
      "country" :constPro.countryId,
@@ -437,9 +496,10 @@ class AuthenticationProvider extends ChangeNotifier {
         log("${response.token} in login provider");
         // sp?.putString(LocalConfig.token, response.token ?? "");
         sp?.putString(LocalConfig.token, "SignIn");
-        sp?.putString(LocalConfig.rememberEmail, email);
-        sp?.putString(LocalConfig.rememberPassword, password);
+        // sp?.putString(LocalConfig.rememberEmail, email);
+        // sp?.putString(LocalConfig.rememberPassword, password);
         // Navigator.popAndPushNamed(navKey.currentContext!, AppRoutes.signin);
+        clearController();
         setLoading(false);
         notifyListeners();
         await Navigator.pushNamed(
@@ -571,18 +631,15 @@ class AuthenticationProvider extends ChangeNotifier {
     };
       log("$email $password");
       final response = await authRepo.ResetPasswordApi(data, headers);
-log("this is log ${response?.status} and ${response?.message}");
-      if (response?.status ) {
+      log("this is log ${response?.status} and ${response?.message}");
+      if (response?.status) {
         setButtonLoading(false);
-            passwordController.clear();
-            confirmPasswordController.clear();
         showDialog(
           context: NavigatorService.navigatorKey.currentContext!,
           barrierDismissible: false,
-
           builder: (context) => BahamasModal(
             // isCloseBtn: false,
-
+            // popFunction:clearController(),
             isCloseBtn: false,
             topColor: AppColors.green,
             imageUrl: "image",
@@ -591,7 +648,9 @@ log("this is log ${response?.status} and ${response?.message}");
             'Your password has been successfully changed!',
             buttonText: 'Back to Login',
             onButtonPressed: () {
-              Navigator.popAndPushNamed(context, AppRoutes.signin);
+              // passwordController.clear();
+              // confirmPasswordController.clear();
+              Navigator.pushNamedAndRemoveUntil(context, AppRoutes.signin,(route) => false,).then((value) =>      clearController(),);
             },
           ),
         );
@@ -610,7 +669,6 @@ log("this is log ${response?.status} and ${response?.message}");
         //   AppRoutes.dashboard,
         //       (route) => false,
         // );
-
         return;
       } else {
         setButtonLoading(false);

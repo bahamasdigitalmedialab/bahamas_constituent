@@ -42,7 +42,6 @@ class LoginProvider extends ChangeNotifier{
     passwordController.clear();
     notifyListeners();
   }
-
   void togglePasswordVisibility() {
     isPasswordObscured = !isPasswordObscured;
     notifyListeners();
@@ -58,6 +57,8 @@ class LoginProvider extends ChangeNotifier{
   bool? isRememberMeChecked = sp?.getBool(LocalConfig.isRememberMeChecked);
   void toggleRememberMe(bool value) {
     sp?.putBool(LocalConfig.isRememberMeChecked, value);
+   final value1 =  sp?.getBool(LocalConfig.isRememberMeChecked);
+    log("this is value $value1");
     notifyListeners();
   }
   late List<String> _userRoles = [];
@@ -78,7 +79,7 @@ class LoginProvider extends ChangeNotifier{
   //Clear Remember me Credentials
   Future<void> clearRememberCred() async {
     final prefs = await SharedPreferences.getInstance();
-
+prefs.setBool(LocalConfig.isRememberMeChecked, false);
     await prefs.setString(LocalConfig.rememberEmail,"");
     await prefs.setString(LocalConfig.rememberPassword,"");
   }
@@ -99,6 +100,7 @@ class LoginProvider extends ChangeNotifier{
     }
 }
   Future<void> login(BuildContext context) async {
+    bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
     final fcmtoken = sp?.getString(LocalConfig.fcmToken) ?? "";
     final email = emailController.text;
     final password = passwordController.text;
@@ -124,13 +126,21 @@ log("this is device type : $plateform");
       log("this is login Token ==>  $token and this is message ${response?.message} and statustext ${response?.statusText}");
       if(response?.message == "Welcome! Login Successfully"){
         setLoading(false);
+
         final User = UserModel.fromJson(response?.body['user']);
         log("this is User Data ${User.name}");
         sp?.putString(LocalConfig.token, token);
+
        Utils.greenToastMessage("SuccessFully LoggedIn");
+
         await saveUserToFirestore(User, fcmtoken).then((value) {
   Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.dashboard, (route) => false,);
         },);
+        if(isremember == true){
+          log("remember me saved");
+          sp?.putString(LocalConfig.rememberEmail, email);
+          sp?.putString(LocalConfig.rememberPassword, password);
+        }
         cleanLoginCred();
         notifyListeners();
       }

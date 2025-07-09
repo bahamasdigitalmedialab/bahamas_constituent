@@ -1,3 +1,4 @@
+import 'package:bahamas_constituent/screens/authentication/provider/sigin_provider.dart';
 import 'package:bahamas_constituent/screens/my_profile/provider/profile_provider.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -292,6 +293,8 @@ errorWidget: (context, url, error) {
                                       textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
                                       radius: BorderRadius.circular(50.r),
                                       onTap: () {
+                                        // final loginProvider = Provider.of<LoginProvider>(context, listen: false);
+                                        // loginProvider.clearRememberCred();
                                         sp?.putString(LocalConfig.token, "SignIn");
                                         Navigator.of(context).pop();
                                         Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);

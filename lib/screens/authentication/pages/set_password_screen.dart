@@ -26,21 +26,22 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
 
 
 
-  @override
-  void didChangeDependencies() {
-    // TODO: implement didChangeDependencies
-    final provider = Provider.of<AuthenticationProvider>(context, listen: false);
-    provider.passwordController.clear();
-    provider.confirmPasswordController.clear();
-    super.didChangeDependencies();
-  }
+  // @override
+  // void didChangeDependencies() {
+  //   // TODO: implement didChangeDependencies
+  //   final provider = Provider.of<AuthenticationProvider>(context, listen: false);
+  //   provider.passwordController.clear();
+  //   provider.confirmPasswordController.clear();
+  //   super.didChangeDependencies();
+  // }
   @override
   Widget build(BuildContext context) {
     return PopScope(
+
       onPopInvokedWithResult: (didPop, result) {
-        final provider = Provider.of<AuthenticationProvider>(context, listen: false);
-        provider.passwordController.clear();
-        return provider.confirmPasswordController.clear();
+        // final provider = Provider.of<AuthenticationProvider>(context, listen: false);
+        // provider.passwordController.clear();
+        // return provider.confirmPasswordController.clear();
       },
       child: Scaffold(
         body: Consumer<AuthenticationProvider>(
@@ -99,8 +100,9 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                           // Password
                           BahamasTextFormField(
                             validator: (value) {
-                              RegExp regex =
-                              RegExp(r'^(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[a-z]).{8,}$');
+                              // RegExp regex =
+                              // RegExp(r'^(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[a-z]).{8,}$');
+                              RegExp regex =RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$');
                               if (value!.isEmpty) {
                                 return 'Please enter password';
                               } else {

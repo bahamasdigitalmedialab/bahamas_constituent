@@ -7,6 +7,11 @@ class SubmissionConfirmationScreen extends StatelessWidget {
   const SubmissionConfirmationScreen({super.key, required this.issueTitleId});
 
   @override
+      // canPop: false,
+      //  onPopInvokedWithResult: (didPop, result) {
+      //    Navigator.popAndPushNamed(context, AppRoutes.issuesReported,);
+      //
+      //  },
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CommonAppbar(title: "",),
@@ -75,7 +80,8 @@ class SubmissionConfirmationScreen extends StatelessWidget {
             BahamasButton(
               buttonText: "View Citizen Points",
               onTap: () {
-                Navigator.popAndPushNamed(context, AppRoutes.issuesReported,);
+                // Navigator.pop(context);
+                Navigator.pushReplacementNamed(context, AppRoutes.issuesReported,);
               },
               buttonColor:Color(0XFF00778B),
               textColor: AppColors.white,

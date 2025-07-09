@@ -77,7 +77,8 @@ log("category length : ${provider.resourceCategoryList?.resourceCategoryDetail?.
                   onTap:() {
                     log("clicked");
                     Navigator.pushNamed(context, AppRoutes.resourcesList,arguments: {
-                      "category" : categoryDetail.category
+                      "category" : categoryDetail.category,
+
                     });
                   },
                   child: ForumsNotifications(
@@ -137,7 +138,10 @@ log("category length : ${provider.resourceCategoryList?.resourceCategoryDetail?.
                     ),
                     child:
                     // Image.asset(image),
-                    CachedNetworkImage(imageUrl: image, fit: BoxFit.cover,),
+                    CachedNetworkImage(imageUrl: image, fit: BoxFit.cover,
+                    errorWidget: (context, url, error) => Image.asset(AppAssets.legal2),
+                    
+                    ),
                   ),
                   if (showNotificationDot)
                     Positioned(

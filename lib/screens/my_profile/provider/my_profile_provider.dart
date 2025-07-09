@@ -23,53 +23,161 @@ class MyProfileProvider with ChangeNotifier{
   Future<bool> validateJWT() async {
     final result = await _profileRepo.fetchProfileData();
     log("profile JWT token provider ==> ${result?.message}");
+
     if (result != null && result.message == "JWT_EXPIRED") {
       log("JWT Token Expired");
-
-
       Navigator.pushNamedAndRemoveUntil(
         NavigatorService.navigatorKey.currentContext!,
-        // navKey.currentContext!,
         AppRoutes.signin,
             (route) => false,
       );
     }
-    else if(result?.message == "Profile Fetched Successfully"){
+    else if (result?.message == "Profile Fetched Successfully") {
       log("JWT Token validated && ${result?.status}");
-      authenticate() async {
 
-        log("dashboard Opened");
-        final prefs = await SharedPreferences.getInstance();
-        final biometricHelper = BiometricHelper();
-        final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
-        log('is biometric available ==> $isBiomatric and can auth ${biometricHelper.canAuthenticate()}');
-        if(await biometricHelper.canAuthenticate()){
-          final isAuthenticated = await biometricHelper.authenticate();
-          if(isAuthenticated == false){
-            Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.signin, (route) => false,);
-          }
-        }else {
-          return null ;
+      final prefs = await SharedPreferences.getInstance();
+      final biometricHelper = BiometricHelper();
+      final canBio = await biometricHelper.canAuthenticate();
+      final bool? isBiometric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+      log('Is Biometric available ==> $canBio');
+
+      // if (canBio && isBiometric == true) {
+      if (canBio) {
+        log('Biometric available and enabled');
+        final isAuthenticated = await biometricHelper.authenticate();
+
+        if (!isAuthenticated) {
+          log('Biometric failed');
+          Navigator.pushNamedAndRemoveUntil(
+            NavigatorService.navigatorKey.currentContext!,
+            AppRoutes.signin,
+                (route) => false,
+          );
+          return false;
         }
       }
 
-      authenticate().then((value) {
-        Navigator.pushNamedAndRemoveUntil(
-          NavigatorService.navigatorKey.currentContext!,
-          // navKey.currentContext!,
-          AppRoutes.dashboard,
-              (route) => false,
-        );
-      },);
-      // Navigator.pushNamedAndRemoveUntil(
-      //  NavigatorService.navigatorKey.currentContext!,
-      //   // navKey.currentContext!,
-      //   AppRoutes.dashboard,
-      //       (route) => false,
-      // );
+      // Auth passed or biometric disabled
+      log('Navigating to dashboard');
+      Navigator.pushNamedAndRemoveUntil(
+        NavigatorService.navigatorKey.currentContext!,
+        AppRoutes.dashboard,
+            (route) => false,
+      );
+    }
+    else if (result?.message == "failed") {
+      log('JWT validation failed');
+      Navigator.pushNamedAndRemoveUntil(
+        NavigatorService.navigatorKey.currentContext!,
+        AppRoutes.signin,
+            (route) => false,
+      );
     }
     return true;
   }
+  Future<bool> authBioCheck() async {
+
+
+      final prefs = await SharedPreferences.getInstance();
+      final biometricHelper = BiometricHelper();
+      final canBio = await biometricHelper.canAuthenticate();
+      final bool? isBiometric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+
+      if (canBio && isBiometric == true) {
+        log('Biometric available and enabled');
+        final isAuthenticated = await biometricHelper.authenticate();
+
+        if (!isAuthenticated) {
+          log('Biometric failed');
+          Navigator.pushNamedAndRemoveUntil(
+            NavigatorService.navigatorKey.currentContext!,
+            AppRoutes.signin,
+                (route) => false,
+          );
+          return false;
+        }
+        return false;
+      }
+      else {
+        // log('Navigating to dashboard');
+        // Navigator.pushNamedAndRemoveUntil(
+        //   NavigatorService.navigatorKey.currentContext!,
+        //   AppRoutes.dashboard,
+        //       (route) => false,
+        // );
+        return true;
+      }
+
+      // Auth passed or biometric disabled
+
+
+
+  }
+//   Future<bool> validateJWT() async {
+//     final result = await _profileRepo.fetchProfileData();
+//     log("profile JWT token provider ==> ${result?.message}");
+//     if (result != null && result.message == "JWT_EXPIRED") {
+//       log("JWT Token Expired");
+//
+//
+//       Navigator.pushNamedAndRemoveUntil(
+//         NavigatorService.navigatorKey.currentContext!,
+//         // navKey.currentContext!,
+//         AppRoutes.signin,
+//             (route) => false,
+//       );
+//     }
+//     else if(result?.message == "Profile Fetched Successfully"){
+//       log("JWT Token validated && ${result?.status}");
+//       authenticate() async {
+//
+//         log("dashboard Opened");
+//         final prefs = await SharedPreferences.getInstance();
+//         final biometricHelper = BiometricHelper();
+//         final canBio =  await biometricHelper.canAuthenticate();
+//
+//         final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+//         if(canBio){
+//           log('is biometric available ==> $isBiomatric and can auth true');
+//           final isAuthenticated = await biometricHelper.authenticate();
+//           if(isAuthenticated == false){
+//             Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.signin, (route) => false,);
+//           }
+//         }else {
+//           log('is biometric available ==> $isBiomatric and can auth false');
+//           Navigator.pushNamedAndRemoveUntil(
+//             NavigatorService.navigatorKey.currentContext!,
+//             // navKey.currentContext!,
+//             AppRoutes.dashboard,
+//                 (route) => false,
+//           );
+//           // return null;
+//         }
+//       }
+// authenticate();
+//       // authenticate().then((value) {
+//       //   Navigator.pushNamedAndRemoveUntil(
+//       //     NavigatorService.navigatorKey.currentContext!,
+//       //     // navKey.currentContext!,
+//       //     AppRoutes.dashboard,
+//       //         (route) => false,
+//       //   );
+//       // },);
+//       // Navigator.pushNamedAndRemoveUntil(
+//       //  NavigatorService.navigatorKey.currentContext!,
+//       //   // navKey.currentContext!,
+//       //   AppRoutes.dashboard,
+//       //       (route) => false,
+//       // );
+//     }
+//     else if(result?.message == "failed"){
+//       Navigator.pushNamedAndRemoveUntil(    NavigatorService.navigatorKey.currentContext!,
+//         // navKey.currentContext!,
+//         AppRoutes.signin,
+//             (route) => false,);
+//     }
+//     return true;
+//   }
   Future<void> fetchProfileData() async {
     // final url = Uri.parse(BhamasaApiConstant.getprofile);
     //

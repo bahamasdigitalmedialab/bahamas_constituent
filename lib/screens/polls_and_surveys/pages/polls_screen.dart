@@ -43,7 +43,6 @@ class _PollsScreenState extends State<PollsScreen> {
                   if(polls.isNotEmpty)
                   ListView.builder(
                     shrinkWrap: true,
-
                      physics: NeverScrollableScrollPhysics(),
                      itemCount: polls.length ?? 0,
                      itemBuilder: (context, index) {

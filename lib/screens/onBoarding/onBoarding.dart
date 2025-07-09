@@ -1,5 +1,6 @@
 import 'package:bahamas_constituent/data/services/storage/local_config.dart';
 import 'package:bahamas_constituent/screens/onBoarding/provider/on_boarding_provider.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../components/bahamas_button.dart';
@@ -55,7 +56,7 @@ class OnBoarding extends StatelessWidget {
                                           BahamasTextWidget(
                                             text: onBoardingData.heading ?? "",
                                             textAlign: TextAlign.center,
-                                            fontSize: 30,
+                                            fontSize: 28.sp,
                                             height: 1.3,
                                             fontWeight: FontWeight.w700,
                                             color: AppColors.blackBlue,
@@ -64,7 +65,7 @@ class OnBoarding extends StatelessWidget {
                                           BahamasTextWidget(
                                             text: onBoardingData.title,
                                             textAlign: TextAlign.center,
-                                            fontSize: 16,
+                                            fontSize: 16.sp,
                                             fontWeight: FontWeight.w400,
                                             color: AppColors.grey,
                                             height: 1.5,
@@ -154,7 +155,8 @@ class OnBoarding extends StatelessWidget {
                               ],
                             );
                           }),
-                      const SizedBox(height: 40),
+                      // const SizedBox(height: 40),
+                       SizedBox(height: MediaQuery.of(context).padding.bottom + 5),
                     ],
                   ),
                 )
@@ -177,7 +179,7 @@ class OnBoarding extends StatelessWidget {
                       child: TextButton(
                         onPressed: () {
                           sp?.putString(LocalConfig.token, "SignIn");
-                          Navigator.pushNamed(context, AppRoutes.signin);
+                          Navigator.pushNamed(context, AppRoutes.signup);
                         },
                         child: const Text(
                           "Skip",

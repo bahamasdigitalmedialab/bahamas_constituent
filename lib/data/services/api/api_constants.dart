@@ -27,13 +27,11 @@ class BhamasaApiConstant {
   static final pollsSurveyListApi = "${BASE_URL}constituent/polls-surveys/list?type=";
   static final deletePollSurveyApi = "${BASE_URL}constituent/polls-surveys/delete/";
   static final createPollApi = "${BASE_URL}constituent/polls-surveys/create";
-  static final editPollSurveyApi = "${BASE_URL}constituent/polls-surveys/add-edit/";
+  static final editPollSurveyApi = "${BASE_URL}constituent/polls-surveys/create/";
   static final changeStatusPollSurveyApi = "${BASE_URL}constituent/polls-surveys/status-change/";
   static final pollSurveyQuestionListApi = "${BASE_URL}constituent/polls-surveys/questions-list/";
   static final pollResultApi = "${BASE_URL}constituent/polls-surveys/question-options-average/";
   static final submitQnaResponseApi = "${BASE_URL}constituent/polls-surveys/submit-response/";
-
-
 
   static final loginApiUrl = "${BASE_URL}constituent/auth/login";
   static final signUpApiUrl = "${BASE_URL}constituent/auth/sign-up";
@@ -59,7 +57,6 @@ class BhamasaApiConstant {
   /// Forum
   static final getForumListApi = "${BASE_URL}constituent/forum/list";
 
-
   // Issue Reported
   static final fetchIssueListApi = "${BASE_URL}constituent/issue-reported/list";
   static final fetchIssueDetailApi = "${BASE_URL}constituent/issue-reported/view/";
@@ -69,9 +66,7 @@ class BhamasaApiConstant {
   static final fetchProfileApi = "${BASE_URL}constituent/auth/get-profile";
   static final updateProfile = "${BASE_URL}constituent/auth/update-profile";
 
-
-
-
+  
   //calender - Event endpoints
   static final eventList = "${BASE_URL}constituent/event/list?";
   static final eventDetail = "${BASE_URL}constituent/event/view/";

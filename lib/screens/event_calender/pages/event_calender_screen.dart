@@ -33,7 +33,6 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
   void initState() {
     _tabController = TabController(length: 3, vsync: this);
     final date = changeDateYMD(DateTime.now().toString());
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final eventProvider = Provider.of<EventProvider>(context, listen: false);
       await eventProvider.fetchEventByDate(date);
@@ -162,7 +161,6 @@ DateTime selected = DateTime.now();
                   eventListData.isEmpty ?  Center(child: Text("No Event Found"),):
                   ListView.builder(itemCount: eventListData.length,
                     itemBuilder: (context, index) {
-
                       final eventData = eventListData[index];
                       // log('${eventData.id} <== data log');
                       return  eventCard(
@@ -174,7 +172,8 @@ DateTime selected = DateTime.now();
                         description: eventData.description,
                         imageUrl: eventData.image?.isEmpty ?? true ? null : eventData.image?.first ,
                         eventType: eventData.category?.name ?? "General Event",
-                        isRsvp: eventData.isRsvp ? true:false,
+                        isRsvp: eventData.isRsvp,
+                        // isRsvp: eventData.isRsvp ? true:false,
                         isLive: eventData.isLive,
                         isCompleted:eventData.isFeedback
                       );
@@ -195,8 +194,8 @@ DateTime selected = DateTime.now();
                         lang: eventData.lang,
                         imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "N/a",
                           eventType: eventData.category?.name ?? "General Event",
-
-                          isRsvp: eventData.isRsvp ? true:false,
+                          isRsvp: eventData.isRsvp,
+                          // isRsvp: eventData.isRsvp ? true:false,
                         isLive: eventData.isLive
                         // isLive: eventData.isLive
                         // isLive: eventData.i,
@@ -221,8 +220,6 @@ DateTime selected = DateTime.now();
                         isLive: eventData.isLive,
                       );
                     },
-
-
                   ),
                 ]),
               );
@@ -242,8 +239,8 @@ DateTime selected = DateTime.now();
     required String? imageUrl,
     dynamic lat,
     dynamic lang,
-    bool? isRsvp = false,
-    bool? isLive = false,
+    dynamic isRsvp = false,
+    dynamic isLive = false,
     String? eventType = "General Event",
     bool isCompleted = false,
   }) {
@@ -266,19 +263,34 @@ DateTime selected = DateTime.now();
         children: [
           InkWell(
             onTap: () {
-             isCompleted ?Navigator.pushNamed(
-                 context,
-                 AppRoutes.reviewScreen,
-                 arguments: {
-                   "eventId": id,
-                 }
-             ) : Navigator.pushNamed(
-                  context,
-                  AppRoutes.rsvpSubmitScreen,
-                  arguments: {
-                    "eventId": id,
-                  }
-              );
+              isLive ? Navigator.pushNamed(context, AppRoutes.liveEventDetailScreen, arguments: {"eventId": id}) : isRsvp ?  Navigator.pushNamed(
+                       context,
+                       AppRoutes.rsvpSubmitScreen,
+                       arguments: {
+                         "eventId": id,
+                       }
+                   ) :
+              Navigator.pushNamed(context, AppRoutes.liveEventDetailScreen, arguments: {"eventId": id});
+              // Navigator.pushNamed(
+              //         context,
+              //         AppRoutes.reviewScreen,
+              //         arguments: {
+              //           "eventId": id,
+              //         }
+              //     );
+             // isCompleted ?Navigator.pushNamed(
+             //     context,
+             //     AppRoutes.reviewScreen,
+             //     arguments: {
+             //       "eventId": id,
+             //     }
+             // ) : Navigator.pushNamed(
+             //      context,
+             //      AppRoutes.rsvpSubmitScreen,
+             //      arguments: {
+             //        "eventId": id,
+             //      }
+             //  );
             },
             child: Stack(
               children: [

@@ -70,7 +70,9 @@ provider.fetchPolicyList();
           child: Consumer<PolicyProvider>(
             builder: (context, policyProvider, child) {
               final policyList = policyProvider.policyList?.docs ?? [];
-              return policyProvider.isLoading ? Center(child: CircularProgressIndicator(),) : RefreshIndicator(
+              return policyProvider.isLoading ? SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.75,
+                  child: Center(child: CircularProgressIndicator(),)) : RefreshIndicator(
                 onRefresh: () => policyProvider.fetchPolicyList(),
                 child: ListView(
                   shrinkWrap: true,
@@ -78,7 +80,10 @@ provider.fetchPolicyList();
                   children: [
                     if(policyList.isEmpty)
 
-                    BahamasTextWidget(text: "No Policy Found"),
+                    SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.75,
+
+                        child: Center(child: BahamasTextWidget(text: "No Policy Found"))),
                     if(policyList.isNotEmpty)
 
                             ListView.builder(
@@ -173,7 +178,9 @@ provider.fetchPolicyList();
                                      },
                                      child: Image.asset(AppAssets.iconEye, width: 24.w, height: 24.w)),
                                  SizedBox(width: 10.w),
-                                 GestureDetector(
+                                policyProvider.buttonLoading ? SizedBox(
+                      width: 18.w, height: 18.w,
+                                    child: Center(child: CircularProgressIndicator(strokeWidth: 2,),)): GestureDetector(
                                      onTap: () =>policyProvider.downloadAndSaveImage(policyDetail.attachment ?? ""),
 
                                      child: Image.asset(AppAssets.iconFileDownload, width: 24.w, height: 24.w)),
@@ -257,6 +264,7 @@ provider.fetchPolicyList();
                     //                 Container(
                     //                 height: 60,
                     //                 width: 60,
+                    //                 color: Color(0xffEAF7FB),
                     //                 color: Color(0xffEAF7FB),
                     //                 child: Icon(
                     //                 Icons.person,

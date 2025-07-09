@@ -29,9 +29,9 @@ class ConstituencyProvider with ChangeNotifier {
   dynamic countryId = "17";
   Future<void> setCountryId(dynamic value) async {
     print("Selected City ID: $value");
-
     countryId = value;
-    // _states = [];
+    _states = [];
+    await fetchStatesByCountry();
     notifyListeners();
   }
   dynamic stateId = "3870";
@@ -122,42 +122,80 @@ class ConstituencyProvider with ChangeNotifier {
     setLoading(false);
     notifyListeners();
   }
-  Future<void> fetchStatesByCountry(BuildContext context) async {
-    log("fetchStatesByCountry called $countryId");
-final response = await commanRepo.fetchStatesByCountry(headers, countryId);
-    log("this is fetch Country api response  ==> ${response?.status}");
-    if(response?.status == true){
-      // setLoading(false);
 
-      log("this is fetch States api response true");
+  Future<void> fetchStatesByCountry() async {
+    log("fetchStatesByCountry called with $countryId");
 
+    try {
+      dynamic response;
+      try {
+        response = await commanRepo.fetchStatesByCountry(headers, countryId.toString());
+      } catch (e,stac) {
+        print("Error during API call: $e");
+        print("Error during API call: $stac");
+        return;
+      }
 
-      _states = (response?.body["data"] as List).map((challenge) =>
-          StateData.fromJson(challenge as Map<String, dynamic>)).toList();
-      notifyListeners();
+      log("API Response for fetchStatesByCountry: ${response?.status}");
+
+      if (response?.status == true) {
+        _states = (response?.body["data"] as List)
+            .map((e) => StateData.fromJson(e as Map<String, dynamic>))
+            .toList();
+        // final selected = _states.firstWhere((c) => c[0]);
+        // sp?.putString(LocalConfig.selectState, selected.id.t?oString());
+        log("States fetched successfully, count: ${_states.length}");
+        notifyListeners();
+      } else {
+        log("API returned false status");
+      }
+    } catch (e, stacktrace) {
+      print("Exception in fetchStatesByCountry: $e");
+      print("Stacktrace: $stacktrace");
     }
-    // await CommanRepo().fetchStatesByCountry(headers, countryId).then((value) {
-    //   log("this is fetch Country api response  ==> ${value?.status}");
-    //   if(value?.status == true){
-    //     // setLoading(false);
-    //
-    //     log("this is fetch States api response true");
-    //
-    //
-    //     _states = (value?.body["data"] as List).map((challenge) =>
-    //         StateData.fromJson(challenge as Map<String, dynamic>)).toList();
-    //     notifyListeners();
-    //   }
-    //   // setLoading(false);
-    //   //
-    //   // _constituencies = (value?.body["data"] as List).map((challenge) =>
-    //   //     Constituency.fromJson(challenge as Map<String, dynamic>)).toList();
-    // },    );
-
-
-    // setLoading(false);
-    notifyListeners();
   }
+
+
+  // Future<void> fetchStatesByCountry() async {
+  //
+  //   log("fetchStatesByCountry called $countryId");
+  //   try{
+  //   final response = await commanRepo.fetchStatesByCountry(headers, countryId);
+  //   log("fetchStatesByCountry called 2 $countryId");
+  //   log("this is fetch Country api response  ==> ${response?.status}");
+  //   if(response?.status == true){
+  //     // setLoading(false);
+  //     log("this is fetch States api response true");
+  //     _states = (response?.body["data"] as List).map((challenge) =>
+  //         StateData.fromJson(challenge as Map<String, dynamic>)).toList();
+  //     notifyListeners();
+  //   }
+  //   // await CommanRepo().fetchStatesByCountry(headers, countryId).then((value) {
+  //   //   log("this is fetch Country api response  ==> ${value?.status}");
+  //   //   if(value?.status == true){
+  //   //     // setLoading(false);
+  //   //
+  //   //     log("this is fetch States api response true");
+  //   //
+  //   //
+  //   //     _states = (value?.body["data"] as List).map((challenge) =>
+  //   //         StateData.fromJson(challenge as Map<String, dynamic>)).toList();
+  //   //     notifyListeners();
+  //   //   }
+  //   //   // setLoading(false);
+  //   //   //
+  //   //   // _constituencies = (value?.body["data"] as List).map((challenge) =>
+  //   //   //     Constituency.fromJson(challenge as Map<String, dynamic>)).toList();
+  //   // },    );
+  //
+  //
+  //   // setLoading(false);
+  //   notifyListeners();}catch(e,stacktrace){
+  //     print("ee===>${e.toString()}");
+  //     print("stack===>${stacktrace.toString()}");
+  //   }
+  //
+  // }
   Future<void> fetchCityByStates(BuildContext context) async {
     setLoading(true);
     notifyListeners();

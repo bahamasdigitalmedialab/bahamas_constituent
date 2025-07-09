@@ -14,6 +14,7 @@ class BahamasModal extends StatelessWidget {
   final Color? topColor;
   final String? imageUrl;
   final VoidCallback? onButtonPressed;
+  final Function? popFunction;
 
   const BahamasModal({
     super.key,
@@ -21,6 +22,7 @@ class BahamasModal extends StatelessWidget {
     required this.message,
     required this.buttonText,
     this.onButtonPressed,
+    this.popFunction,
     this.topColor,
     this.isCloseBtn = false,
     this.imageUrl,
@@ -32,8 +34,10 @@ class BahamasModal extends StatelessWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult:  (didPop, result) {
-        Navigator.pushNamedAndRemoveUntil(context, AppRoutes.signin, (route) => true,);
-      },
+      //   Navigator.pushNamedAndRemoveUntil(context, AppRoutes.signin, (route) => true,);
+      // popScope;
+        },
+
       child: Center(
         child: Material(
           color: Colors.transparent,
@@ -52,7 +56,10 @@ class BahamasModal extends StatelessWidget {
                     alignment: Alignment.topRight,
                     child: IconButton(
                       padding: EdgeInsets.zero,
-                      onPressed: () => Navigator.pushNamedAndRemoveUntil(context, AppRoutes.signin, (route) => true,),
+                      // onPressed: () => Navigator.pushNamedAndRemoveUntil(context, AppRoutes.signin, (route) => true,).then(
+                      //
+                      //       (value) => popFunction,),
+                      onPressed: onButtonPressed,
                       icon: Container(
                         padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(

@@ -17,7 +17,7 @@ class EventRepo {
       "Content-Type": "application/json",
       "Authorization": "Bearer ${sp?.getString(LocalConfig.token)?.trim()}",
     };
-    final apiServices = NetworkApiService();
+
     // final url = BhamasaApiConstant.getCategoryList + eventId;
     final url = BhamasaApiConstant.getRsvpList + eventId;
 
@@ -25,8 +25,6 @@ class EventRepo {
       ResponseHelper? response = await _apiServices.getGetApiResponse(url, headers, showMessage: false);
       return response;
     } catch (e) {
-
-
       rethrow;
     }
   }

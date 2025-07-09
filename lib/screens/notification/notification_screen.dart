@@ -9,6 +9,7 @@ import '../../components/bahamas_text_widget.dart';
 import '../../small-widgets/app_assets.dart';
 import '../../small-widgets/app_colors.dart';
 import '../../small-widgets/app_date_time_formatter.dart';
+import '../../utils/utils.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -43,14 +44,25 @@ class _NotificationScreenState extends State<NotificationScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           onSelected: (value) {
             if (value == 0) {
-              provider.readNotification();
+              if(groups?.docs.isEmpty ?? true){
+                Utils.toastMessage("No Notification Found");
+              }
+              else{              provider.readNotification();}
               // Handle Read All
             } else if (value == 1) {
-              provider.unReadNotification();
+    if(groups?.docs.isEmpty ?? true){
+    Utils.toastMessage("No Notification Found");
+    }
+    else{
+    provider.unReadNotification();}
 
               // Handle Unread All
             } else if (value == 2) {
-              provider.deleteNotification();
+    if(groups?.docs.isEmpty ?? true){
+    Utils.toastMessage("No Notification Found");
+    }
+    else{
+    provider.deleteNotification();}
 
               // Handle Delete All
             }

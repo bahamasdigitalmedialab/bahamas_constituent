@@ -48,7 +48,7 @@ class _OwnPollsScreenState extends State<OwnPollsScreen> {
                       itemCount: survey.length,
                       itemBuilder: (context, index) {
                         var data = survey[index];
-                        return PollsAndSurveyListDetails(index : index,data: data, isPoll: false, text: data.type,);
+                        return PollsAndSurveyListDetails(index : index,data: data, isPoll: false, text: data.type,isOwn: true,);
                       },
                     ),
                 ],

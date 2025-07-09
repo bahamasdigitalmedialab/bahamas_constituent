@@ -19,7 +19,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<AuthenticationProvider>(context, listen: false);
-      provider.clearController();
+      // provider.clearController();
       provider.initTimer();
     });
     super.initState();
@@ -28,7 +28,8 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   void dispose() {
     // TODO: implement dispose
     final provider = Provider.of<AuthenticationProvider>(context, listen: false);
-    provider.clearController();
+    // provider.clearController();
+    otpController.clear();
     provider.stopTimer();
     super.dispose();
   }
@@ -180,7 +181,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
                             buttonColor: AppColors.transparent,
                             onTap: () async {
-                              await authProvider.resendOTP();
+                              await authProvider.resendOTP(widget.useFor, widget.email);
                             },
                             buttonText: "Resend code",
                             textSize: 16,

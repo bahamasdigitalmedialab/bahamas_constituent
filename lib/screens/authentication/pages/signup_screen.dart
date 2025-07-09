@@ -23,7 +23,7 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
 // final country = Provider.of<CountryProvider>(context,listen: false);
       constituency.fetchConstituencies(context);
       constituency.fetchCountries(context);
-      constituency.fetchStatesByCountry(context);
+      constituency.fetchStatesByCountry();
       sp?.putString(LocalConfig.selectCountry, "17");
       sp?.putString(LocalConfig.selectState, "3593");
 // country.fetchCountries(context);
@@ -35,15 +35,18 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
   void didChangeDependencies() {
     // TODO: implement didChangeDependencies
   final provider = Provider.of<AuthenticationProvider>(context, listen: false);
-  provider.clearController();
+  final provider2 = Provider.of<ConstituencyProvider>(context, listen: false);
+  // provider.clearController();
+  provider2.fetchStatesByCountry();
+
     super.didChangeDependencies();
   }
   @override
   Widget build(BuildContext context) {
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
-        final provider = Provider.of<AuthenticationProvider>(context, listen: false);
-        provider.clearController();
+        // final provider = Provider.of<AuthenticationProvider>(context, listen: false);
+        // provider.clearController();
       },
       child: Scaffold(
         body: Consumer2<AuthenticationProvider, ConstituencyProvider>(
@@ -141,25 +144,7 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                         },
                         // inputFormatters: [LengthLimitingTextInputFormatter(25)],
                       ),
-                      //Confirm Password
-                      // Consumer<ConstituencyProvider>(builder: (context, constituencyProvider, child) {
-                      //   return  BahamasDropDown(
-                      //     items: constituencyProvider.constituencyNames,
-                      //     hintText: "Select Constituency",
-                      //     label: Text("Constituency",style: TextStyle(    fontSize: 14,
-                      //       fontWeight: FontWeight.w600,
-                      //       color: AppColors.blackBlue,),),
-                      //
-                      //     onChanged: (value) {
-                      //       // Handle selected item
-                      //       print("Selected Constituency: $value");
-                      //       final selected = constituencyProvider.constituencies
-                      //           .firstWhere((c) => c.name == value);
-                      //       // sp?.putString(LocalConfig.selectConstituency, selected.id);
-                      //       print("Selected ID: ${selected.id}");
-                      //     },
-                      //   );
-                      // },),
+
                    if(consituency.constituencyNames.isNotEmpty)
                       BahamasDropDown(
                       items: consituency.constituencyNames ?? [],
@@ -186,35 +171,56 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                       label: Text("Select Country",style: TextStyle(fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.blackBlue,),),
-                      onChanged: (value) async {
-                        final constProvider = Provider.of<ConstituencyProvider>(context, listen: false);
-                        print("Selected City: $value");
-                        final selected = consituency.countries
-                            .firstWhere((c) => c.name == value);
-                        await constProvider.setCountryId(selected.id);
-                        constProvider.fetchStatesByCountry(context);
-                        sp?.putString(LocalConfig.selectCountry, selected.id.toString());
-                        return print("Selected City ID: ${selected.id}");
-                      },
+                          onChanged: (value) async {
+                            print("Dropdown changed: $value");
+                            final selected = consituency.countries.firstWhere((c) => c.name == value);
+                            sp?.putString(LocalConfig.selectCountry, selected.id.toString());
+                            consituency.setCountryId(selected.id);
+                            print("Calling fetchStatesByCountry with ID: ${selected.id}");
+                           await consituency.fetchStatesByCountry();
+
+                            // setState(() {
+                            // });
+
+                          },
+
+                        // onChanged: (value) async {
+                      //   // final constProvider = Provider.of<ConstituencyProvider>(context, listen: false);
+                      //   print("Selected City: $value");
+                      //   final selected = consituency.countries
+                      //       .firstWhere((c) => c.name == value);
+                      //   // await consituency.setCountryId(selected.id);
+                      //   sp?.putString(LocalConfig.selectCountry, selected.id.toString());
+                      //   // await consituency.fetchStatesByCountry();
+                      //   print("Selected City ID: ${selected.id}");
+                      //    consituency.setCountryId(selected.id);
+                      //    consituency.fetchStatesByCountry();
+                      //   // return constProvider.fetchStatesByCountry();
+                      // },
                     ),
-                      if(consituency.statesName.isNotEmpty)
-                      BahamasDropDown(
-                      items: consituency.statesName ?? [],
-                      hintText: "Select States",
-                        initialItem: "Berry Islands",
-                        isSearch: true,
-                      label: Text("Select State",style: TextStyle(    fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.blackBlue,),),
-                      onChanged: (value) {
-                        print("Selected Country: $value");
-                        final selected = consituency.states
-                            .firstWhere((c) => c.name == value);
-                        consituency.setStateId(selected.id);
-                        sp?.putString(LocalConfig.selectState, selected.id.toString());
-                        print("Selected ID: ${selected.id}");
-                      },
-                    ) ,
+                      if(consituency.states.isNotEmpty)
+                      Consumer<ConstituencyProvider>(
+                        builder: (context, constProvider, child) {
+                          return BahamasDropDown(
+                          items: consituency.statesName ?? [],
+                          hintText: "Select States",
+                            initialItem: consituency.statesName[0],
+                            isSearch: true,
+                          label: Text("Select State",style: TextStyle(    fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.blackBlue,),),
+
+                          onChanged: (value) {
+                            print("Selected Country: $value");
+                            final selected = consituency.states
+                                .firstWhere((c) => c.name == value);
+                            sp?.putString(LocalConfig.selectState, selected.id.toString());
+                            consituency.setStateId(selected.id);
+                            print("Selected ID: ${selected.id}");
+                          },
+                          );
+                        }
+                      ) ,
 
 
                     //   BahamasDropDown(
@@ -248,7 +254,7 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                       BahamasTextFormField(
                         label: "Enter Password",
                         hintText: "Enter your password",
-                        inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                        inputFormatters: [LengthLimitingTextInputFormatter(25), FilteringTextInputFormatter.deny(" ")],
 
                         prefixIcon: Container(
                           padding: EdgeInsets.symmetric(vertical: 14),
@@ -260,8 +266,9 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                           ),
                         ),
                         validator: (value) {
-                          RegExp regex =
-                          RegExp(r'^(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[a-z]).{8,}$');
+                          // RegExp regex =
+                          // RegExp(r'^(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[a-z]).{8,}$');
+                          RegExp regex =RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$');
                           if (value!.isEmpty) {
                             return 'Please enter password';
                           } else {
@@ -310,10 +317,16 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // BahamasButton(onTap: () {
+                          //   // authProvider.uploadImagePath == null;
+                          //   // authProvider.uploadImagePath?.path == "";
+                          //   // authProvider.uploadImagePath?.path == null;
+                          //   // authProvider.clearUploading();
+                          //   // setState(() {});
+                          // } , buttonText: "Clear Path"),
                           authProvider.uploadImagePath != null ?Align(
                             alignment : Alignment.centerLeft,
                             child: SizedBox(
-
                               height: 150.h,
                               // width: 300.h,
                               child: authProvider.uploadImagePath != null
@@ -363,7 +376,6 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                                               InkWell(
                                                 onTap: (){
                                                   authProvider.pickImage(ImageSource.camera);
-
                                                   // controller.getImageCamera(context);
                                                   Navigator.pop(context);
                                                 },

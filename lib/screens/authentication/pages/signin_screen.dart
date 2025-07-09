@@ -1,4 +1,6 @@
 
+import 'dart:developer';
+
 import 'package:bahamas_constituent/screens/authentication/provider/sigin_provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +12,8 @@ import '../../../components/bahamas_button.dart';
 import '../../../components/bahamas_text_field.dart';
 import '../../../components/bahamas_text_widget.dart';
 import '../../../components/sizes_box.dart';
+import '../../../data/services/storage/local_config.dart';
+import '../../../main.dart';
 import '../../../utils/routes/routes.dart';
 import '../../../small-widgets/app_assets.dart';
 import '../../../small-widgets/app_colors.dart';
@@ -31,6 +35,28 @@ class _SigninScreenState extends State<SigninScreen> {
     super.dispose();
     final provider = Provider.of<LoginProvider>(context, listen: false);
     provider.cleanLoginCred();
+  }
+  @override
+  void initState() {
+    // TODO: implement initState
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      final loginProvider = context.read<LoginProvider>();
+
+      final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
+      if (isremember ?? false) {
+        final email = sp?.getString(LocalConfig.rememberEmail);
+        final password = sp?.getString(LocalConfig.rememberPassword);
+        log("is remember me check in sign in screen init $isremember $email $password");
+        loginProvider.emailController.text = email;
+        loginProvider.passwordController.text = password ?? "";
+        // if (email != null && email.isNotEmpty) {
+        //   WidgetsBinding.instance.addPostFrameCallback((_) {
+        //
+        //   });
+        // }
+      }
+    },);
+    super.initState();
   }
   @override
   Widget build(BuildContext context) {
@@ -140,9 +166,16 @@ class _SigninScreenState extends State<SigninScreen> {
                                   width: 1.5,
                                 ),
                                 activeColor: AppColors.primary,
-                                value: authProvider.tcPP,
+                                value: sp?.getBool(
+                                    LocalConfig.isRememberMeChecked) ??
+                                    false,
                                 onChanged: (bool? value) {
-                                  authProvider.agreeTermsCPP();
+                                  loginProvider.toggleRememberMe(value!);
+                                  log(sp!
+                                      .getBool(
+                                      LocalConfig.isRememberMeChecked)
+                                      .toString());
+                                  // authProvider.agreeTermsCPP();
                                 },
                                 materialTapTargetSize:
                                     MaterialTapTargetSize.shrinkWrap,

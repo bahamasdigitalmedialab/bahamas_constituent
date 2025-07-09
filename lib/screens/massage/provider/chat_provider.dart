@@ -167,6 +167,30 @@ class ChatProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  getUserUnreadCount(String currentUser) async {
+    var users = await FirebaseFirestore.instance.collection('users').get();
+    int readcount = 0;
+    for (var user in users.docs) {
+      if (user.id == currentUser) {
+      } else {
+        var chatId = generateChatId(currentUser, user.id);
+        DocumentSnapshot chat = await FirebaseFirestore.instance
+            .collection('chats')
+            .doc(chatId)
+            .get();
+        if (chat.exists) {
+          readcount += int.tryParse((chat.data() as Map?)!['perUserUnreadCount']
+          [currentUser]
+              .toString()) ??
+              0;
+          notifyListeners();
+        }
+      }
+    }
+    _totalUnreadMessages = readcount;
+    notifyListeners();
+  }
+
   Future<void> archiveChat(String chatId, String userId) async {
     await _service.archiveChat(chatId, userId);
   }

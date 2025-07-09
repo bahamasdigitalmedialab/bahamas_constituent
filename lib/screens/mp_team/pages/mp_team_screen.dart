@@ -1,13 +1,7 @@
-
-import 'package:bahamas_constituent/components/bahamas_text_widget.dart';
 import 'package:bahamas_constituent/screens/my_profile/provider/profile_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:provider/provider.dart';
-import '../../../components/bahamas_text_field.dart';
-import '../../../components/sizes_box.dart';
-import '../../../small-widgets/app_assets.dart';
-import '../../home/pages/profile_drawer.dart';
+import '../../notification/providers/notification_provider.dart';
 import '../provider/mp_team_provider.dart';
 import '../widgets/mp_team_widget.dart';
 
@@ -26,7 +20,8 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
     // TODO: implement initState
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
 final provider = Provider.of<MpTeamProvider>(context, listen: false);
-
+final provider2 = Provider.of<NotificationProvider>(context, listen: false);
+provider2.fetchNotifications();
 provider.fetchMpTeam();
 
     },);
@@ -35,7 +30,8 @@ provider.fetchMpTeam();
   @override
   Widget build(BuildContext context) {
     final TeamProvider = context.watch<MpTeamProvider>();
-
+    final provider = context.watch<NotificationProvider>();
+    bool anyNotification = provider.groupedNotifications?.docs.isNotEmpty ?? false;
     return Scaffold(
 
     key: _key,
@@ -84,24 +80,24 @@ provider.fetchMpTeam();
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              // subtitle: Row(
-              //   mainAxisAlignment: MainAxisAlignment.start,
-              //   children: [
-              //     const Icon(
-              //       Icons.location_on_outlined,
-              //       size: 15,
-              //     ),
-              //     const SizedBox(width: 3),
-              //     Text(
-              //       "Bank location",
-              //       style: TextStyle(
-              //         fontSize: 12,
-              //         fontWeight: FontWeight.bold,
-              //         // fontFamily: GoogleFonts.montserrat().fontFamily
-              //       ),
-              //     ),
-              //   ],
-              // ),
+              subtitle:value.location.isEmpty ? SizedBox.shrink():Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.location_on_outlined,
+                    size: 15,
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    value.location,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      // fontFamily: GoogleFonts.montserrat().fontFamily
+                    ),
+                  ),
+                ],
+              ),
               trailing: SizedBox(
                 width: 100,
                 height: 18,
@@ -115,12 +111,37 @@ provider.fetchMpTeam();
                             IconButton(
                               padding: EdgeInsets.zero,
                               onPressed: () {
-
+                                Navigator.pushNamed(context, AppRoutes.notification);
                               },
-                              icon: Image.asset(
+                              icon: anyNotification ? Stack(
+                                children: [
+
+                                  Image.asset(
+                                    height: 20.sp,
+                                    width: 20.sp,
+                                    AppAssets.bellIcon,
+                                  ),
+                                  Positioned(top: 0, right: 0,
+                                      child: Container(
+                                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.red,),
+                                        height: 7.sp,width: 7.sp,
+                                      ))
+                                ],
+                              ) :    Image.asset(
+
                                 AppAssets.bellIcon,
                               ),
                             ),
+
+                            // IconButton(
+                            //   padding: EdgeInsets.zero,
+                            //   onPressed: () {
+                            //
+                            //   },
+                            //   icon: Image.asset(
+                            //     AppAssets.bellIcon,
+                            //   ),
+                            // ),
                             // Notification badge
                             Positioned(
                               right: 15,
@@ -182,7 +203,6 @@ provider.fetchMpTeam();
                           },
                           child: Icon(Icons.cancel_outlined))
                           : SizedBox(),
-
                       hintText: "Search by name, email or role",
                       prefixIcon: Icon(Icons.search),
                       onChanged: (value) {
@@ -190,55 +210,62 @@ provider.fetchMpTeam();
                       },
                     ),
                     hSizedBox1,
-                    if(hasData == false)
-                      Center(
-                        child: BahamasTextWidget(text: "No Mp Team Found"),),
-                    if(hasData == true)
-                      ...List.generate(mpTeamProvider.filteredMpTeamList?.docs.length ??
-                          0, (index) {
-                        final item = mpTeamProvider.filteredMpTeamList?.docs[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4.0),
-                          child: Slidable(
-                            key: ValueKey(item!.email + index.toString()),
-                            // endActionPane: ActionPane(
-                            //   motion: const DrawerMotion(),
-                            //   children: [
-                            //     SlidableAction(
-                            //       onPressed: (value) {
-                            //         showDialog(
-                            //           context: context,
-                            //           barrierDismissible: false,
-                            //           builder: (context) =>
-                            //               BahamasModal(
-                            //                 title: 'Are you sure?',
-                            //                 message: 'Do you really want to permanently remove this member?',
-                            //                 buttonText: 'Yes, Confirm',
-                            //                 topColor: AppColors.red,
-                            //                 imageUrl: AppAssets.deleteIcon,
-                            //                 onButtonPressed: () {
-                            //                   Navigator.pop(context);
-                            //                 },
-                            //               ),
-                            //         );
-                            //       },
-                            //       icon: Icons.delete,
-                            //       label: 'Delete',
-                            //       backgroundColor: Colors.red,
-                            //       foregroundColor: Colors.white,
-                            //     ),
-                            //   ],
-                            // ),
-                            child: MpTeamWidget(
-                              isActivated: false,
-                              title: item.name,
-                              workIn: item.workIn,
-                              role: item.roles.toString(),
-                              mail: item.email,
-                            ),
-                          ),
-                        );
-                      }),
+                    mpTeamProvider.isLoading ? SizedBox(
+                        height : MediaQuery.of(context).size.height * 0.75,
+                        child : Center(child: CircularProgressIndicator(),) ): Column(
+                      children: [
+                        if(hasData == false)
+                          Center(
+                            child: BahamasTextWidget(text: "No Mp Team Found"),),
+                        if(hasData == true)
+                          ...List.generate(mpTeamProvider.filteredMpTeamList?.docs.length ??
+                              0, (index) {
+                            final item = mpTeamProvider.filteredMpTeamList?.docs[index];
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4.0),
+                              child: Slidable(
+                                key: ValueKey(item!.email + index.toString()),
+                                // endActionPane: ActionPane(
+                                //   motion: const DrawerMotion(),
+                                //   children: [
+                                //     SlidableAction(
+                                //       onPressed: (value) {
+                                //         showDialog(
+                                //           context: context,
+                                //           barrierDismissible: false,
+                                //           builder: (context) =>
+                                //               BahamasModal(
+                                //                 title: 'Are you sure?',
+                                //                 message: 'Do you really want to permanently remove this member?',
+                                //                 buttonText: 'Yes, Confirm',
+                                //                 topColor: AppColors.red,
+                                //                 imageUrl: AppAssets.deleteIcon,
+                                //                 onButtonPressed: () {
+                                //                   Navigator.pop(context);
+                                //                 },
+                                //               ),
+                                //         );
+                                //       },
+                                //       icon: Icons.delete,
+                                //       label: 'Delete',
+                                //       backgroundColor: Colors.red,
+                                //       foregroundColor: Colors.white,
+                                //     ),
+                                //   ],
+                                // ),
+                                child: MpTeamWidget(
+                                  isActivated: false,
+                                  title: item.name,
+                                  workIn: item.workIn,
+                                  role: item.roles.toString(),
+                                  mail: item.email,
+                                ),
+                              ),
+                            );
+                          }),
+                      ],
+                    ),
+
                   ],
                 ),
               )

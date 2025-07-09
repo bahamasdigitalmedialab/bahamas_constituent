@@ -16,12 +16,12 @@ class PollsAndSurveysProvider with ChangeNotifier {
   final TextEditingController pollNameController = TextEditingController();
 String pollSurveyId = "";
 
-  String _launchDate = "";
 TextEditingController launchTimePoll = TextEditingController();
 TextEditingController closeTimePoll = TextEditingController();
+
+
   String _closingDate = "";
-
-
+  String _launchDate = "";
   String get launchDate => _launchDate;
   String get closingDate => _closingDate;
 
@@ -229,6 +229,10 @@ notifyListeners();
   void updateQueType(String type){
     isSingleQue = type;
     filteredPollsSurveys();
+    notifyListeners();
+  }
+  setDetailedFilter(){
+    isSingleQue = "All";
     notifyListeners();
   }
 
@@ -510,11 +514,12 @@ void filteredPollsSurveys(){
     if(isSingleQue == "All"){
       _filteredPolls = _pollsModel;
       _filteredSurveys = _surveysModel?.data;
-
     }
+
     if(isSingleQue == "Single") {
       List<PollOrSurvey> pollsList = _pollsModel?.docs.where((element) => element.filtered_questions == 1 ,).toList() ?? [];
       List<PollOrSurvey> surveyList = _surveysModel?.data?.docs.where((element) => element.filtered_questions == 1 ,).toList() ?? [];
+      log("this is filteredPolls ==>  $pollsList");
 
       _filteredPolls = PollsAndSurveysData(
         docs: pollsList,
@@ -527,22 +532,18 @@ void filteredPollsSurveys(){
         totalPages: _pollsModel!.totalPages,
         nextPage: _pollsModel!.nextPage,
         prevPage: _pollsModel!.prevPage,
-
-
       );
       _filteredSurveys = PollsAndSurveysData(
         docs: surveyList,
         hasNextPage: _surveysModel!.data?.hasNextPage ?? false,
         hasPrevPage: _surveysModel?.data?.hasPrevPage ?? false,
-        limit: _surveysModel?.data?.limit ?? 10,
-        page: _surveysModel?.data?.page ?? 1,
-        pagingCounter:_surveysModel?.data?.pagingCounter  ?? 2,
-        totalDocs: _surveysModel?.data?.totalDocs ?? 5,
-        totalPages: _surveysModel?.data?.totalPages ?? 2,
-        nextPage: _surveysModel?.data?.nextPage ?? 1,
-        prevPage: _surveysModel?.data?.prevPage ?? 2,
-
-
+        limit: _surveysModel?.data?.limit ?? 0,
+        page: _surveysModel?.data?.page ?? 0,
+        pagingCounter:_surveysModel?.data?.pagingCounter  ?? 0,
+        totalDocs: _surveysModel?.data?.totalDocs ?? 0,
+        totalPages: _surveysModel?.data?.totalPages ?? 0,
+        nextPage: _surveysModel?.data?.nextPage ?? 0,
+        prevPage: _surveysModel?.data?.prevPage ?? 0,
       );
       notifyListeners();
     }
@@ -593,8 +594,10 @@ Future<void> fetchPolls() async {
     notifyListeners();
     final result = await PollsRepository().fetchPollsAndSurveysList("Polls");
     if (result != null && result.status == 200) {
+      log('this is Fetch polls response ==> ${result.data?.toJson().toString()}');
       _pollsModel = result.data;
-      _filteredPolls = _pollsModel;
+      // _filteredPolls = _pollsModel;
+      _filteredPolls = result.data;
       setLoading(false);
       notifyListeners();
     } else {
@@ -720,7 +723,6 @@ Future<void> createPoll(String type) async {
     //   Utils.toastMessage("Please enter poll title");
     //   return;
     // }
-
     // if (descriptionController.text.isEmpty) {
     //   Utils.toastMessage("Please enter poll description");
     //   return;
@@ -732,16 +734,20 @@ Future<void> createPoll(String type) async {
     // }
 if(questionType?.isEmpty ?? true){
   Utils.toastMessage("Please Select Question Type");
-
 }
   else  if (questions.isEmpty) {
       Utils.toastMessage("Please add at least one question");
       return;
-    } else if(closingDate.isEmpty && launchDate.isEmpty){
-  Utils.toastMessage("Select Launching And Closing Time");
+    } else if(launchDate.isEmpty){
+  Utils.toastMessage("Select A Launching Date");
     return ;
+}else if(closingDate.isEmpty)
+{
+  Utils.toastMessage("Select A Closing Date");
 }
-
+  else if(selectResult == null && selectResult == ""){
+  Utils.toastMessage("Please Select Show Results Value");
+}
   else {
   setButtonLoading(true);
   Map<String, dynamic> toJson() {
@@ -815,7 +821,7 @@ Future<void> editPollSurvey(String id) async {
         "start_date": _launchDate,
         "end_date": _closingDate,
         "show_results": selectResult,
-        // "questions": _questions.map((q) => q.toJson()).toList(),
+        "questions": _questions.map((q) => q.toJson()).toList(),
 
       };
 

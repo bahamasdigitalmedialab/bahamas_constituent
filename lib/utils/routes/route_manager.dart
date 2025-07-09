@@ -19,7 +19,7 @@ import '../../screens/event_calender/pages/event_calender_screen.dart';
 import '../../screens/event_calender/pages/location_picker_screen.dart';
 import '../../screens/faqs/page/faq_question_screen.dart';
 import '../../screens/health/pages/reply_screen.dart';
-import '../../screens/home/pages/bottom_sheet.dart';
+import '../../screens/home/pages/dashboard_screen.dart';
 import '../../screens/issues/pages/issue_detailed.dart';
 import '../../screens/issues/pages/issues_reported.dart';
 import '../../screens/issues/widget/submission.dart';
@@ -69,7 +69,7 @@ return {
     },
     AppRoutes.forgotPassword: (context) => const ForgotPasswordScreen(),
     AppRoutes.accountSuccessfully: (context) => const AccountSuccessfullyScreen(),
-     AppRoutes.dashboard: (context) => const BottomSheetScreen(),
+     AppRoutes.dashboard: (context) => const DashboardScreen(),
      AppRoutes.addMember: (context) => const AddMemberScreen(),
     AppRoutes.accessForums: (context) => const AccessForumsScreen(),
     AppRoutes.threadList: (context) {Map arguments = args as Map;return  Health(title : arguments["title"],forumID : arguments["forumID"],);
@@ -141,6 +141,7 @@ eventId: arguments["eventId"],
       Map argument = args as Map;
       return  ResourcePiker(
         category: argument["category"],
+
       );
 
 

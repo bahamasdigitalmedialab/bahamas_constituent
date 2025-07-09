@@ -30,6 +30,7 @@ class _PollsAndSurveysScreenState extends State<PollsAndSurveysScreen> with Tick
       pollsSurveys.fetchPolls();
       pollsSurveys.fetchSurveys();
       pollsSurveys.fetchOwnList();
+      pollsSurveys.setDetailedFilter();
     },);
     super.initState();
   }
@@ -39,74 +40,93 @@ class _PollsAndSurveysScreenState extends State<PollsAndSurveysScreen> with Tick
     return Scaffold(
       appBar: CommonAppbar(
           title: "Polls & Surveys",
-          // actions: Padding(
-          //   padding: EdgeInsets.only(right: 16.w),
-          //   child: InkWell(
-          //     onTap: () {
-          //       showDialog(
-          //         context: context,
-          //         builder: (context) {
-          //           return AlertDialog(
-          //             contentPadding: EdgeInsets.symmetric(horizontal: 15..w,vertical: 30.h),
-          //             backgroundColor: AppColors.white,
-          //             content: SizedBox(
-          //               height: 130.h,
-          //               child: Consumer<PollsAndSurveysProvider>(
-          //                 builder: (BuildContext context, controller, Widget? child) {
-          //                   return Column(
-          //                     children: [
-          //                       InkWell(
-          //                         onTap: (){
-          //                           controller.updateQueType('Single');
-          //                           Navigator.pop(context);
-          //                         },
-          //                         child: Container(
-          //                           height: 55.h,
-          //                           width: double.infinity,
-          //                           decoration: BoxDecoration(
-          //                               borderRadius: BorderRadius.circular(10.r),
-          //                               color: controller.isSingleQue == "Single" ?  AppColors.primary : AppColors.white,
-          //                               border: Border.all(color: AppColors.grey)),
-          //                           child: Center(
-          //                             child: BahamasTextWidget(text: "Single Question", fontSize: 15.sp,
-          //                                 fontWeight: FontWeight.w700, color: controller.isSingleQue == "Single" ?  AppColors.white : AppColors.blackBlue),
-          //                           ),
-          //                         ),
-          //                       ),
-          //                       SizedBox(height: 20.h),
-          //                       InkWell(
-          //                         onTap: (){
-          //                           controller.updateQueType("Multi");
-          //                           Navigator.pop(context);
-          //
-          //                         },
-          //                         child: Container(
-          //                           height: 55.h,
-          //                           width: double.infinity,
-          //                           decoration: BoxDecoration(
-          //                               borderRadius: BorderRadius.circular(10.r),
-          //                               color: controller.isSingleQue == "Multi" ?  AppColors.primary : AppColors.white, border: Border.all(color: AppColors.grey)),
-          //                           child: Center(
-          //                             child: BahamasTextWidget(text: "Multi Question", fontSize: 15.sp, fontWeight: FontWeight.w700,color: controller.isSingleQue  == "Multi" ?  AppColors.white : AppColors.blackBlue),
-          //                           ),
-          //                         ),
-          //                       )
-          //                     ],
-          //                   );
-          //                 },
-          //               ),
-          //             ),
-          //           );
-          //         },
-          //       );
-          //     },
-          //     child: Image.asset(
-          //       AppAssets.filterIcon,
-          //       width: 48.w,
-          //       height: 48.w,
-          //     ),
-          //   ),
-          // )
+          actions: Padding(
+            padding: EdgeInsets.only(right: 16.w),
+            child: InkWell(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return AlertDialog(
+                      contentPadding: EdgeInsets.symmetric(horizontal: 15..w,vertical: 30.h),
+                      backgroundColor: AppColors.white,
+                      content: SizedBox(
+                        height: 205.h,
+                        child: Consumer<PollsAndSurveysProvider>(
+                          builder: (BuildContext context, controller, Widget? child) {
+                            return Column(
+                              children: [
+                                InkWell(
+                                  onTap: (){
+                                    controller.updateQueType('All');
+                                    Navigator.pop(context);
+                                  },
+                                  child: Container(
+                                    height: 55.h,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10.r),
+                                        color: controller.isSingleQue == "All" ?  AppColors.primary : AppColors.white,
+                                        border: Border.all(color: AppColors.grey)),
+                                    child: Center(
+                                      child: BahamasTextWidget(text: "All Question", fontSize: 15.sp,
+                                          fontWeight: FontWeight.w700, color: controller.isSingleQue == "All" ?  AppColors.white : AppColors.blackBlue),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: 20.h),
+                                InkWell(
+                                  onTap: (){
+                                    controller.updateQueType('Single');
+                                    Navigator.pop(context);
+                                  },
+                                  child: Container(
+                                    height: 55.h,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10.r),
+                                        color: controller.isSingleQue == "Single" ?  AppColors.primary : AppColors.white,
+                                        border: Border.all(color: AppColors.grey)),
+                                    child: Center(
+                                      child: BahamasTextWidget(text: "Single Question", fontSize: 15.sp,
+                                          fontWeight: FontWeight.w700, color: controller.isSingleQue == "Single" ?  AppColors.white : AppColors.blackBlue),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: 20.h),
+                                InkWell(
+                                  onTap: (){
+                                    controller.updateQueType("Multi");
+                                    Navigator.pop(context);
+
+                                  },
+                                  child: Container(
+                                    height: 55.h,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10.r),
+                                        color: controller.isSingleQue == "Multi" ?  AppColors.primary : AppColors.white, border: Border.all(color: AppColors.grey)),
+                                    child: Center(
+                                      child: BahamasTextWidget(text: "Multi Question", fontSize: 15.sp, fontWeight: FontWeight.w700,color: controller.isSingleQue  == "Multi" ?  AppColors.white : AppColors.blackBlue),
+                                    ),
+                                  ),
+                                )
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+              child: Image.asset(
+                AppAssets.filterIcon,
+                width: 48.w,
+                height: 48.w,
+              ),
+            ),
+          )
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: Padding(

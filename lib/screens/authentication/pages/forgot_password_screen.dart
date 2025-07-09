@@ -9,15 +9,23 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  // void initState() {
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final provider = Provider.of<AuthenticationProvider>(context, listen: false);
+  //     provider.clearController();
+  //     // provider.initTimer();
+  //   });
+  //   super.initState();
+  // }
   @override
   Widget build(BuildContext context) {
     final formKey = GlobalKey<FormState>();
+
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
         final provider = Provider.of<AuthenticationProvider>(context, listen: false);
         formKey.currentState!.reset();
-
          return provider.emailController.clear();
 
       },

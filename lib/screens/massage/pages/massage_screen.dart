@@ -96,6 +96,7 @@ class MessageScreen extends StatelessWidget {
                   ),
                 ),
                 // Your Actions (user avatar)
+
                 Consumer<ProfileProvider>(
                   builder: (context, value, child) {
                     final profile = value.profile;
@@ -111,8 +112,10 @@ class MessageScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(100),
                               child: CachedNetworkImage(
                                 imageUrl: profile?.image ?? '',
-                                placeholder:
-                                    (context, url) => Center(
+                                height: 100,
+                                width: 100,
+                                fit: BoxFit.cover,
+                                placeholder:(context, url) => Center(
                                       child: Padding(
                                         padding: const EdgeInsets.all(8.0),
                                         child: CircularProgressIndicator(),
@@ -266,19 +269,16 @@ class MessageScreen extends StatelessWidget {
                                   ),
                             );
                           },
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              right: responsiveSize(8.0),
+                          child:Container(
+                            margin: EdgeInsets.only(right: 10),
+                            height: 48.sp,
+                            width: 48.sp,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
                             ),
-                            child: CircleAvatar(
-                              radius: 25,
-                              backgroundColor: const Color(0XFF00778B),
-                              child: Image.asset(
-                                AppAssets.filterIcon,
-                                width: 18,
-                                height: 18,
-                              ),
-                            ),
+                            padding: EdgeInsets.all(5),
+                            child: Image.asset(AppAssets.filterIcon, height: 40.sp, width: 40.sp,),
                           ),
                         ),
                       ),
@@ -320,6 +320,7 @@ class MessageScreen extends StatelessWidget {
                             FirebaseFirestore.instance
                                 .collection('users')
                                 .where('uid', isNotEqualTo: userId)
+
                                 .snapshots(),
                         builder:
                             (context, snapshot) =>
@@ -516,6 +517,7 @@ class MessageScreen extends StatelessWidget {
                             FirebaseFirestore.instance
                                 .collection('chats')
                                 .where('participants', arrayContains: userId)
+                                .orderBy('lastMessageTime', descending: true)
                                 .snapshots(),
                         builder:
                             (context, snapshot) =>
@@ -547,8 +549,7 @@ class MessageScreen extends StatelessWidget {
                                                     element.data()['perUserUnreadCount'][userId] ==
                                                         null ||
                                                     element.data()['perUserUnreadCount'][userId] ==
-                                                        0,
-                                              )
+                                                        0,)
                                               .toList()
                                               .length,
                                         ('unread') =>
@@ -652,7 +653,7 @@ class MessageScreen extends StatelessWidget {
                                                 .firstWhere(
                                                   (id) => id != userId,
                                                 );
-                                            return (!snapshot.hasData)
+                                            return (!chat.hasData)
                                                 ? Column(
                                                   children: [
                                                     Center(
@@ -701,7 +702,7 @@ class MessageScreen extends StatelessWidget {
                                                                       : 0,
                                                                 ),
                                                           );
-                                                      return (!snapshot.hasData)
+                                                      return (!userSnapshot.hasData)
                                                           ? Column(
                                                             children: [
                                                               Center(
