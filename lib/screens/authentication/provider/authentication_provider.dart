@@ -83,8 +83,8 @@ class AuthenticationProvider extends ChangeNotifier {
       final file = File(pickedFile.path);
       uploadImagePath = pickedFile;
 
-      print("📷 Selected file: $file");
-      print("📂 File path: ${file.path}");
+      log("📷 Selected file: $file");
+      log("📂 File path: ${file.path}");
 
       // setState(() {
       //   _imageFile = file;
@@ -102,11 +102,11 @@ class AuthenticationProvider extends ChangeNotifier {
       // Print full response for debugging
       setImageFile(file);
 
-      print("✅ Status: ${response.status}");
-      print("📝 Message: ${response.statusText}");
+      log("✅ Status: ${response.status}");
+      log("📝 Message: ${response.statusText}");
       notifyListeners();
     } else {
-      print('⚠️ No image selected.');
+      log('⚠️ No image selected.');
     }
     notifyListeners();
 
@@ -259,16 +259,14 @@ class AuthenticationProvider extends ChangeNotifier {
 
   Timer? _timer;
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-
   String getSendOTPCount() {
     return '${_sendOTPCount.toString().padLeft(2, '0')}s';
   }
-
   int get sendOTPCount => _sendOTPCount;
   bool isTimerVisible = true;
   void initTimer()async {
     stopTimer();
+    _sendOTPCount = 60;
     isTimerVisible = true; // Make the timer visible when starting the timer
     _timer =   Timer.periodic(const Duration(seconds: 1), (timer) async{
       print(timer.tick);
@@ -461,6 +459,7 @@ class AuthenticationProvider extends ChangeNotifier {
 
   }
   Future<void> signUp() async {
+    otpController.clear();
     final constituencyid = sp?.getString(LocalConfig.selectConstituency);
     final prefs = await SharedPreferences.getInstance();
     // final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);

@@ -25,14 +25,16 @@ class BhamasaApiConstant {
   //Polls & Survey endpoints
   static final ownPollApiList = "${BASE_URL}constituent/polls-surveys/list?Own=true";
   static final pollsSurveyListApi = "${BASE_URL}constituent/polls-surveys/list?type=";
-  static final deletePollSurveyApi = "${BASE_URL}constituent/polls-surveys/delete/";
   static final createPollApi = "${BASE_URL}constituent/polls-surveys/create";
   static final editPollSurveyApi = "${BASE_URL}constituent/polls-surveys/create/";
   static final changeStatusPollSurveyApi = "${BASE_URL}constituent/polls-surveys/status-change/";
+  static final deletePollSurveyApi = "${BASE_URL}constituent/polls-surveys/delete/";
   static final pollSurveyQuestionListApi = "${BASE_URL}constituent/polls-surveys/questions-list/";
   static final pollResultApi = "${BASE_URL}constituent/polls-surveys/question-options-average/";
   static final submitQnaResponseApi = "${BASE_URL}constituent/polls-surveys/submit-response/";
 
+
+  // Auth Endpoints
   static final loginApiUrl = "${BASE_URL}constituent/auth/login";
   static final signUpApiUrl = "${BASE_URL}constituent/auth/sign-up";
   static final socialLogin = "";
@@ -49,7 +51,6 @@ class BhamasaApiConstant {
   /// Mp Team
   static final mpteamListApi = "${BASE_URL}constituent/mp-team/list";
 
-
   /// Policy
   static final getPolicyList = "${BASE_URL}constituent/policy/list";
   static final getPolicyDetail = "${BASE_URL}constituent/policy/view/";
@@ -61,6 +62,15 @@ class BhamasaApiConstant {
   static final fetchIssueListApi = "${BASE_URL}constituent/issue-reported/list";
   static final fetchIssueDetailApi = "${BASE_URL}constituent/issue-reported/view/";
   static final createNewIssue = "${BASE_URL}constituent/issue-reported/create";
+
+  //Bill Proposed
+  static final ProposeNewBillApi = "${BASE_URL}constituent/bill-propose/create";
+  static final billProposalListApi = "${BASE_URL}constituent/bill-propose/list";
+  static final billProposalDetailApi = "${BASE_URL}constituent/bill-propose/view/";
+  static final changeProposalStatusApi =
+      "${BASE_URL}constituent/bill-propose/change-stage/";
+  static final assignProposalApi =
+      "${BASE_URL}mp/bill-propose/assign-bill-propose/";
 
 /// Get Profile
   static final fetchProfileApi = "${BASE_URL}constituent/auth/get-profile";
@@ -89,9 +99,9 @@ class BhamasaApiConstant {
   //comments Section
   static final commentOnThread = "${BASE_URL}constituent/forum/comment-add-edit/";
   static final deleteComment = "${BASE_URL}constituent/forum/comment-delete/";
+  static final addThread = "${BASE_URL}constituent/forum/thread-add-edit/";
   static final editComment = "${BASE_URL}constituent/forum/comment-add-edit/";
   static final threadWithComment = "${BASE_URL}constituent/forum/thread-with-comments/";
-
 
   //Issue report Endpoints
   static final issueReportList = "${BASE_URL}mp/issue-reported/list";

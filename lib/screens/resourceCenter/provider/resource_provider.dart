@@ -121,7 +121,7 @@ notifyListeners();
         }
         final dirc = await getOrCreateDownloadSubdirectory();
         final filePath = '${dirc!.path}/${imageUrl.split('/').last}';
-        print(filePath);
+        log(filePath);
         final file = File(filePath);
         await file.writeAsBytes(response.bodyBytes);
         setButtonLoading(false);

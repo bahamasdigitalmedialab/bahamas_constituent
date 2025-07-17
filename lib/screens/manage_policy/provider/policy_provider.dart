@@ -78,6 +78,18 @@ bool buttonLoading = false;
     notifyListeners();
 
   }
+  Set<int> loadingIndices = {}; // or use Set<String> if based on IDs
+  bool isLoadingAt(int index) {
+    return loadingIndices.contains(index);
+  }
+  void setLoadingForIndex(int index, bool isLoading) {
+    if (isLoading) {
+      loadingIndices.add(index);
+    } else {
+      loadingIndices.remove(index);
+    }
+    notifyListeners();
+  }
   Future<void> downloadAndSaveImage(String url) async {
     setButtonLoading(true);
     final response = await http.get(Uri.parse(url));

@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:bahamas_constituent/utils/routes/navigator_service.dart';
 import 'package:bahamas_constituent/utils/routes/routes.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../data/services/api/api_constants.dart';
@@ -22,7 +23,6 @@ class ProfileProvider with ChangeNotifier {
     location= value;
     notifyListeners();
   }
-
   TimeOfDay selectedTime = const TimeOfDay(hour: 18, minute: 0); // 06:00 AM
   TimeOfDay workInSelected = const TimeOfDay(hour: 09, minute: 0); // 10:00 AM
 setInTime(String value){
@@ -161,7 +161,14 @@ setLoading(bool value){
     isNotification = notificationStatus;
     notifyListeners();
   }
-
+  Future<void> updateUserToFirestore(String image) async {
+    log("save to firestore called");
+    final userId = sp?.getString(LocalConfig.userId);
+    log("this is instance ${FirebaseFirestore.instance.collection('users')}");
+    FirebaseFirestore.instance.collection('users').doc(userId).update({
+      'image': image,
+    });
+  }
   // image picker handle
   XFile? imagePath;
   XFile? uploadImagePath;
@@ -236,6 +243,7 @@ setLoading(bool value){
     final result = await ProfileRepo().updateProfile(data);
     if(result != null && result.status){
       setLoading(false);
+      updateUserToFirestore(imageUrl);
       Utils.greenToastMessage("Profile Image Updated Successfully");
       // Navigator.pop(navKey.currentContext!);
       fetchProfile();

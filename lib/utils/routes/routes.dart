@@ -11,6 +11,8 @@ class AppRoutes {
   static const dashboard = "/dashboard";
   static const addMember = "/addMember";
   static const accessForums = "/accessForums";
+  static const createThread = "/createThread";
+  static const editThread = "/editThread";
   static const threadList = "/threadList";
   static const threadReply = "/threadReply";
   static const issuesReported = "/issuesReported";
@@ -19,6 +21,12 @@ class AppRoutes {
   static const submissionConfirmationScreen = "/submissionConfirmationScreen";
 
 
+
+
+  /// Bill Proposed
+  static const billProposedScreen = "/billProposedScreen";
+  static const proposeBillScreen = "/proposeBillScreen";
+  static const billDetailScreen = "/billDetailScreen";
 
 
   /// Resource Center

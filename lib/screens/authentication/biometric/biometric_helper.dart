@@ -1,4 +1,6 @@
 // biometric_helper.dart
+import 'dart:developer';
+
 import 'package:local_auth/local_auth.dart';
 
 class BiometricHelper {
@@ -25,14 +27,18 @@ class BiometricHelper {
 
   Future<bool> authenticate() async {
     try {
-      return await _auth.authenticate(
+       final didAuthenticate =  await _auth.authenticate(
         localizedReason: 'Scan your fingerprint or face to authenticate',
+
         options: const AuthenticationOptions(
           biometricOnly: false,
+
           stickyAuth: true,
         ),
       );
+      return didAuthenticate;
     } catch (e) {
+      log("Biometric auth error: $e");
       return false;
     }
   }
@@ -54,7 +60,7 @@ class BiometricHelper {
         ),
       );
     } catch (e) {
-      print("Error using biometrics: $e");
+      log("Error using biometrics: $e");
       return false;
     }
   }

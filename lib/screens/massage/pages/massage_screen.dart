@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:bahamas_constituent/screens/massage/models/chat_model.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import '../../../components/bahamas_text_widget.dart';
 import '../../../small-widgets/app_assets.dart';
 import '../../../small-widgets/app_colors.dart';
 import '../../../main.dart';
+import '../../../utils/routes/routes.dart';
 import '../../home/provider/dashboard_provider.dart';
 import '../../my_profile/provider/profile_provider.dart';
 import '../provider/chat_provider.dart';
@@ -100,58 +102,61 @@ class MessageScreen extends StatelessWidget {
                 Consumer<ProfileProvider>(
                   builder: (context, value, child) {
                     final profile = value.profile;
-                    return CircleAvatar(
-                      radius: responsiveSize(25),
-                      // backgroundImage: CachedNetworkImageProvider(profile.profileImage
-                      //
-                      // ),
-                      child: Stack(
-                        children: [
-                          Center(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(100),
-                              child: CachedNetworkImage(
-                                imageUrl: profile?.image ?? '',
-                                height: 100,
-                                width: 100,
-                                fit: BoxFit.cover,
-                                placeholder:(context, url) => Center(
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: CircularProgressIndicator(),
+                    return GestureDetector(
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.myProfile),
+                      child: CircleAvatar(
+                        radius: responsiveSize(25),
+                        // backgroundImage: CachedNetworkImageProvider(profile.profileImage
+                        //
+                        // ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(100),
+                                child: CachedNetworkImage(
+                                  imageUrl: profile?.image ?? '',
+                                  height: 100,
+                                  width: 100,
+                                  fit: BoxFit.cover,
+                                  placeholder:(context, url) => Center(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: CircularProgressIndicator(),
+                                        ),
                                       ),
-                                    ),
-                                errorWidget:
-                                    (context, url, error) => Container(
-                                      height: 100,
-                                      width: 100,
-                                      color: Color(0xffEAF7FB),
-                                      child: Icon(
-                                        Icons.person,
-                                        size: 25,
-                                        color: AppColors.primary,
+                                  errorWidget:
+                                      (context, url, error) => Container(
+                                        height: 100,
+                                        width: 100,
+                                        color: Color(0xffEAF7FB),
+                                        child: Icon(
+                                          Icons.person,
+                                          size: 25,
+                                          color: AppColors.primary,
+                                        ),
                                       ),
-                                    ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            bottom: 2,
-                            right: 2,
-                            child: Container(
-                              width: responsiveSize(10),
-                              height: responsiveSize(10),
-                              decoration: BoxDecoration(
-                                color: Colors.green,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 1,
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                            Positioned(
+                              bottom: 2,
+                              right: 2,
+                              child: Container(
+                                width: responsiveSize(10),
+                                height: responsiveSize(10),
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
@@ -285,33 +290,37 @@ class MessageScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 1),
-                  InkWell(
-                    onTap: () {
-                      value.toggleArchiveView();
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(12.0),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.archive_outlined,
-                            color: Color(0XFF00778B),
-                            size: 30,
+                  Consumer<ChatProvider>(
+                    builder: (context, chatProvider , child) {
+                      return GestureDetector(
+                        onTap: () {
+                          chatProvider.toggleArchiveView();
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.all(12.0),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.archive_outlined,
+                                color: Color(0XFF00778B),
+                                size: 30,
+                              ),
+                              SizedBox(width: 7),
+                              Text(
+                                // "Archived",
+                                chatProvider.showArchived
+                                    ? "Hide Archived"
+                                    : "Show Archived",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 19,
+                                ),
+                              ),
+                            ],
                           ),
-                          SizedBox(width: 7),
-                          Text(
-                            // "Archived",
-                            value.showArchived
-                                ? "Hide Archived"
-                                : "Show Archived",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 19,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    }
                   ),
                   SizedBox(height: responsiveSize(1.0)),
                   (value.searchQuery.trim().trim().isNotEmpty)
@@ -320,12 +329,19 @@ class MessageScreen extends StatelessWidget {
                             FirebaseFirestore.instance
                                 .collection('users')
                                 .where('uid', isNotEqualTo: userId)
-
                                 .snapshots(),
                         builder:
-                            (context, snapshot) =>
-                                (!snapshot.hasData)
-                                    ? Column(
+                            (context, snapshot) {
+                              final filteredUsers = snapshot.data!.docs.where(
+                                    (element) => element
+                                    .data()['name']
+                                    .toString()
+                                    .toLowerCase()
+                                    .contains(value.searchQuery.trim().toLowerCase()),
+                              ).toList();
+
+                               return (!snapshot.hasData)
+                                    ?  Column(
                                       children: [
                                         Center(
                                           child: CircularProgressIndicator(),
@@ -334,25 +350,32 @@ class MessageScreen extends StatelessWidget {
                                     )
                                     : ListView.builder(
                                       shrinkWrap: true,
-                                      itemCount:
-                                          snapshot.data!.docs.isEmpty
-                                              ? 0
-                                              : snapshot.data!.docs
-                                                  .where(
-                                                    (element) => element
-                                                        .data()['name']
-                                                        .toString()
-                                                        .toLowerCase()
-                                                        .contains(
-                                                          value.searchQuery
-                                                              .trim()
-                                                              .trim()
-                                                              .toLowerCase(),
-                                                        ),
-                                                  )
-                                                  .toList()
-                                                  .length,
+                                  physics: NeverScrollableScrollPhysics(),
+                                      itemCount:filteredUsers.length,
+
+                                          // snapshot.data!.docs.isEmpty
+                                          //     ? 0
+                                          //     : snapshot.data!.docs
+                                          //         .where(
+                                          //           (element) => element
+                                          //               .data()['name']
+                                          //               .toString()
+                                          //               .toLowerCase()
+                                          //               .contains(
+                                          //                 value.searchQuery
+                                          //                     .trim()
+                                          //                     .trim()
+                                          //                     .toLowerCase(),
+                                          //               ),
+                                          //         )
+                                          //         .toList()
+                                          //         .length,
                                       itemBuilder: (context, index) {
+                                        final userDoc = filteredUsers[index];
+                                        final receiverId = userDoc.id;
+                                        final receiverName = userDoc.data()['name'];
+                                        final receiverAvatar = userDoc.data()['image'];
+                                        final receiverType = userDoc.data()['type'] ?? "";
                                         return (!snapshot.hasData)
                                             ? Column(
                                               children: [
@@ -366,21 +389,22 @@ class MessageScreen extends StatelessWidget {
                                               onTap: () {
                                                 var chatId = value.generateChatId(
                                                   userId,
-                                                  snapshot.data!.docs
-                                                      .where(
-                                                        (element) => element
-                                                            .data()['name']
-                                                            .toString()
-                                                            .toLowerCase()
-                                                            .contains(
-                                                              value.searchQuery
-                                                                  .trim()
-                                                                  .trim()
-                                                                  .toLowerCase(),
-                                                            ),
-                                                      )
-                                                      .toList()[index]
-                                                      .id,
+                                                    receiverId
+                                                  // snapshot.data!.docs
+                                                  //     .where(
+                                                  //       (element) => element
+                                                  //           .data()['name']
+                                                  //           .toString()
+                                                  //           .toLowerCase()
+                                                  //           .contains(
+                                                  //             value.searchQuery
+                                                  //                 .trim()
+                                                  //                 .trim()
+                                                  //                 .toLowerCase(),
+                                                  //           ),
+                                                  //     )
+                                                  //     .toList()[index]
+                                                  //     .id,
                                                 );
                                                 value.markMessagesAsRead(
                                                   chatId,
@@ -393,66 +417,67 @@ class MessageScreen extends StatelessWidget {
                                                         (_) => ChatScreen(
                                                           chatId: chatId,
                                                           senderId: userId,
-                                                          receiverId:
-                                                              snapshot
-                                                                  .data!
-                                                                  .docs
-                                                                  .where(
-                                                                    (
-                                                                      element,
-                                                                    ) => element
-                                                                        .data()['name']
-                                                                        .toString()
-                                                                        .toLowerCase()
-                                                                        .contains(
-                                                                          value
-                                                                              .searchQuery
-                                                                              .trim()
-                                                                              .toLowerCase(),
-                                                                        ),
-                                                                  )
-                                                                  .toList()[index]
-                                                                  .id,
+                                                          receiverId:receiverId,
+                                                              // snapshot
+                                                              //     .data!
+                                                              //     .docs
+                                                              //     .where(
+                                                              //       (
+                                                              //         element,
+                                                              //       ) => element
+                                                              //           .data()['name']
+                                                              //           .toString()
+                                                              //           .toLowerCase()
+                                                              //           .contains(
+                                                              //             value
+                                                              //                 .searchQuery
+                                                              //                 .trim()
+                                                              //                 .toLowerCase(),
+                                                              //           ),
+                                                              //     )
+                                                              //     .toList()[index]
+                                                              //     .id,
                                                           receiverName:
-                                                              snapshot
-                                                                  .data!
-                                                                  .docs
-                                                                  .where(
-                                                                    (
-                                                                      element,
-                                                                    ) => element
-                                                                        .data()['name']
-                                                                        .toString()
-                                                                        .toLowerCase()
-                                                                        .contains(
-                                                                          value
-                                                                              .searchQuery
-                                                                              .trim()
-                                                                              .toLowerCase(),
-                                                                        ),
-                                                                  )
-                                                                  .toList()[index]
-                                                                  .data()['name'],
-                                                          receiverAvatar:
-                                                              snapshot
-                                                                  .data!
-                                                                  .docs
-                                                                  .where(
-                                                                    (
-                                                                      element,
-                                                                    ) => element
-                                                                        .data()['name']
-                                                                        .toString()
-                                                                        .toLowerCase()
-                                                                        .contains(
-                                                                          value
-                                                                              .searchQuery
-                                                                              .trim()
-                                                                              .toLowerCase(),
-                                                                        ),
-                                                                  )
-                                                                  .toList()[index]
-                                                                  .data()['image'],
+                                                              receiverName,
+                                                              // snapshot
+                                                              //     .data!
+                                                              //     .docs
+                                                              //     .where(
+                                                              //       (
+                                                              //         element,
+                                                              //       ) => element
+                                                              //           .data()['name']
+                                                              //           .toString()
+                                                              //           .toLowerCase()
+                                                              //           .contains(
+                                                              //             value
+                                                              //                 .searchQuery
+                                                              //                 .trim()
+                                                              //                 .toLowerCase(),
+                                                              //           ),
+                                                              //     )
+                                                              //     .toList()[index]
+                                                              //     .data()['name'],
+                                                          receiverAvatar:receiverAvatar
+                                                              // snapshot
+                                                              //     .data!
+                                                              //     .docs
+                                                              //     .where(
+                                                              //       (
+                                                              //         element,
+                                                              //       ) => element
+                                                              //           .data()['name']
+                                                              //           .toString()
+                                                              //           .toLowerCase()
+                                                              //           .contains(
+                                                              //             value
+                                                              //                 .searchQuery
+                                                              //                 .trim()
+                                                              //                 .toLowerCase(),
+                                                              //           ),
+                                                              //     )
+                                                              //     .toList()[index]
+                                                              //     .data()['image'],
                                                         ),
                                                   ),
                                                 );
@@ -491,7 +516,6 @@ class MessageScreen extends StatelessWidget {
                                                     "",
                                                 "",
                                                 "",
-
                                                 snapshot.data!.docs
                                                     .where(
                                                       (element) => element
@@ -510,7 +534,7 @@ class MessageScreen extends StatelessWidget {
                                               ),
                                             );
                                       },
-                                    ),
+                                    );}
                       )
                       : StreamBuilder(
                         stream:
@@ -521,7 +545,7 @@ class MessageScreen extends StatelessWidget {
                                 .orderBy('lastMessageTime', descending: true)
                                 .snapshots() :  FirebaseFirestore.instance
                                .collection('chats')
-                               // .where("archived",  isEqualTo: [])
+                               .where("archived", isEqualTo: List.empty())
                                .where('participants', arrayContains: userId)
                                .orderBy('lastMessageTime', descending: true)
                                .snapshots(),
@@ -541,12 +565,13 @@ class MessageScreen extends StatelessWidget {
                                           CrossAxisAlignment.center,
                                       children: [
                                         Center(
-                                          child: Text('No Active Chats Found.'),
+                                          child:  value.showArchived ? Text('No Archived Chats Found.'):Text('No Chats Found.') ,
                                         ),
                                       ],
                                     )
                                     : ListView.builder(
                                       shrinkWrap: true,
+                                      physics: NeverScrollableScrollPhysics(),
                                       itemCount: switch (value.filterQuery) {
                                         ('read') =>
                                           snapshot.data!.docs
@@ -654,7 +679,7 @@ class MessageScreen extends StatelessWidget {
                                                 List<String>.from(
                                                   chatRoom['participants'],
                                                 );
-                                            print("this is $userId");
+                                            // log("this is $userId");
                                             final receiverId = participants
                                                 .firstWhere(
                                                   (id) => id != userId,
@@ -938,7 +963,8 @@ class MessageScreen extends StatelessWidget {
               MainAxisAlignment.spaceBetween,
               children: [
               SizedBox(height: 30.h, width: 30.w),
-              Image.asset(AppAssets.iconDeleteCircle,
+              Image.asset(AppAssets.archive,
+              color: AppColors.primary,
               height: 100.w, width: 100.w),
               InkWell(
               onTap: () {

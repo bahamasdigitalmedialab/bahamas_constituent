@@ -56,23 +56,27 @@ provider.fetchMpTeam();
               ),
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: Image.network(
-                 profileData?.image ?? "" ,
+                leading: GestureDetector(
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.myProfile),
+
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(100),
+                    child: Image.network(
+                   profileData?.image ?? "" ,
+                    height: 50,
+                    width: 50,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                  return Image.asset(
+                  AppAssets.men4,
                   height: 50,
                   width: 50,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                return Image.asset(
-                AppAssets.men4,
-                height: 50,
-                width: 50,
-                fit: BoxFit.cover,
-                );
-                },
+                  );
+                  },
+                  ),
+                                ),
                 ),
-              ),
               title: Text(
                 profileData?.name ?? "",
                 style: TextStyle(
@@ -101,73 +105,69 @@ provider.fetchMpTeam();
               trailing: SizedBox(
                 width: 100,
                 height: 18,
-                child: Stack(
+                child: Row(
                   children: [
-                    Row(
+                    Stack(
+                      clipBehavior: Clip.none,
                       children: [
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            IconButton(
-                              padding: EdgeInsets.zero,
-                              onPressed: () {
-                                Navigator.pushNamed(context, AppRoutes.notification);
-                              },
-                              icon: anyNotification ? Stack(
-                                children: [
-
-                                  Image.asset(
-                                    height: 20.sp,
-                                    width: 20.sp,
-                                    AppAssets.bellIcon,
-                                  ),
-                                  Positioned(top: 0, right: 0,
-                                      child: Container(
-                                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.red,),
-                                        height: 7.sp,width: 7.sp,
-                                      ))
-                                ],
-                              ) :    Image.asset(
-
-                                AppAssets.bellIcon,
-                              ),
-                            ),
-
-                            // IconButton(
-                            //   padding: EdgeInsets.zero,
-                            //   onPressed: () {
-                            //
-                            //   },
-                            //   icon: Image.asset(
-                            //     AppAssets.bellIcon,
-                            //   ),
-                            // ),
-                            // Notification badge
-                            Positioned(
-                              right: 15,
-                              top: 0,
-                              child: Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: Colors.red,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                         IconButton(
                           padding: EdgeInsets.zero,
                           onPressed: () {
-                            _key.currentState?.openDrawer();
-
+                            Navigator.pushNamed(context, AppRoutes.notification);
                           },
-                          icon: Image.asset(
-                            AppAssets.menuIcon,
+                          icon: anyNotification ? Stack(
+                            children: [
+
+                              Image.asset(
+                                height: 20.sp,
+                                width: 20.sp,
+                                AppAssets.bellIcon,
+                              ),
+                              Positioned(top: 0, right: 0,
+                                  child: Container(
+                                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.red,),
+                                    height: 7.sp,width: 7.sp,
+                                  ))
+                            ],
+                          ) :    Image.asset(
+
+                            AppAssets.bellIcon,
                           ),
                         ),
+
+                        // IconButton(
+                        //   padding: EdgeInsets.zero,
+                        //   onPressed: () {
+                        //
+                        //   },
+                        //   icon: Image.asset(
+                        //     AppAssets.bellIcon,
+                        //   ),
+                        // ),
+                        // Notification badge
+                        // Positioned(
+                        //   right: 15,
+                        //   top: 0,
+                        //   child: Container(
+                        //     width: 8,
+                        //     height: 8,
+                        //     decoration: BoxDecoration(
+                        //       color: Colors.red,
+                        //       shape: BoxShape.circle,
+                        //     ),
+                        //   ),
+                        // ),
                       ],
+                    ),
+                    IconButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () {
+                        _key.currentState?.openDrawer();
+
+                      },
+                      icon: Image.asset(
+                        AppAssets.menuIcon,
+                      ),
                     ),
                   ],
                 ),
@@ -262,17 +262,18 @@ provider.fetchMpTeam();
                                 ),
                               ),
                             );
-                          }),
+                          },
+                        ),
                       ],
                     ),
-
                   ],
                 ),
               )
             ],
           ),
         );
-      }),
-    );
+      }
+    ),
+   );
   }
 }

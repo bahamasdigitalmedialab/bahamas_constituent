@@ -30,7 +30,7 @@ class LoginProvider extends ChangeNotifier{
       'name': user.name,
       'email': user.email,
       'image': user.image,
-
+      'type': user.type,
       'fcmToken': fcmToken,
       'isOnline': true,
       'lastActive': FieldValue.serverTimestamp(),
@@ -115,7 +115,6 @@ log("this is device type : $plateform");
       "password" : password,
       "device_token" : fcmToken,
       "device_type" : plateform
-
     };
 
         Map<String, String> headers = {
@@ -127,13 +126,10 @@ log("this is device type : $plateform");
       log("this is login Token ==>  $token and this is message ${response?.message} and statustext ${response?.statusText}");
       if(response?.message == "Welcome! Login Successfully"){
         setLoading(false);
-
         final User = UserModel.fromJson(response?.body['user']);
         log("this is User Data ${User.name}");
         sp?.putString(LocalConfig.token, token);
-
        Utils.greenToastMessage("SuccessFully LoggedIn");
-
         await saveUserToFirestore(User, fcmtoken).then((value) {
   Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.dashboard, (route) => false,);
         },);
@@ -149,7 +145,6 @@ log("this is device type : $plateform");
         setLoading(false);
         Utils.toastMessage(response?.message ?? "Failed to Login");
         notifyListeners();
-
       }
       notifyListeners();
   }

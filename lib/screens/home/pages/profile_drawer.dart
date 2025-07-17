@@ -189,6 +189,15 @@ errorWidget: (context, url, error) {
                         AppRoutes.issuesReported,
                       );
                     },
+                  ),  profile(
+                    title: "Access Bill Proposed",
+                    image: AppAssets.issuesProfileIcon,
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.billProposedScreen,
+                      );
+                    },
                   ),
                   profile(
                     title: "Access Policy",

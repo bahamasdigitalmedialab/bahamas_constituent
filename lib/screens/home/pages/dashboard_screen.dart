@@ -23,12 +23,56 @@ class  DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver{
+  Future<void> location() async {
+    bool serviceEnabled;
+    currentLocation.PermissionStatus permissionGranted;
+    currentLocation.LocationData locationData;
+    serviceEnabled = await currentLocation.Location().serviceEnabled();
+    if (!serviceEnabled) {
+      serviceEnabled =
+      await currentLocation.Location().requestService();
+      if (!serviceEnabled) {
+        return;
+      }
+    }
+
+    permissionGranted =
+    await currentLocation.Location().hasPermission();
+    if (permissionGranted == currentLocation.PermissionStatus.denied) {
+      permissionGranted =
+      await currentLocation.Location().requestPermission();
+      if (permissionGranted !=
+          currentLocation.PermissionStatus.granted) {
+        return;
+      }
+    }
+
+    locationData = await currentLocation.Location().getLocation();
+    var place =
+    locationData.latitude == null || locationData.longitude == null
+        ? []
+        : await placemarkFromCoordinates(
+        locationData.latitude!, locationData.longitude!);
+    setState(() {
+      userLocation = place.isEmpty
+          ? 'N/a'
+          : '${place.first.locality!}, ${place.first.country!}';
+    });
+    final provider =  Provider.of<ProfileProvider>(context, listen: false);
+    provider.locationSet('${place.first.locality!}, ${place.first.country!}');
+    // WidgetsBinding.instance.addPostFrameCallback((_) async {
+    //   // var role = sp?.getStringList(LocalConfig.roles);
+    //
+    // });
+
+  }
+
 
   @override
   void initState() {
-    // Future.wait([
-    // authenticate()
-    // ]);
+    Future.wait([
+      location()
+    ]);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final profileProvider = Provider.of<ProfileProvider>(context, listen: false);

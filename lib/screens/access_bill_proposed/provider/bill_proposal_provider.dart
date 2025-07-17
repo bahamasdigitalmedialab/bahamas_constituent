@@ -1,0 +1,420 @@
+import 'dart:convert';
+import 'dart:developer';
+import 'package:bahamas_constituent/data/services/repository/issue_repo.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
+import '../../../data/services/repository/bill_repo.dart';
+import '../../../utils/app_imports.dart' as http;
+import '../models/bill_detail_model.dart';
+import '../models/bill_proposal_model.dart';
+
+class BillProposalProvider extends ChangeNotifier {
+TextEditingController titleController = TextEditingController();
+TextEditingController descriptionController = TextEditingController();
+TextEditingController locationController = TextEditingController();
+final  venueController = TextEditingController();
+
+
+
+
+String venue = "";
+String latitude = "";
+String longitude = "";
+
+void setLocation(String lat, String lng, String name) {
+  venueController.text = name;
+  venue = name;
+  latitude = lat;
+  longitude = lng;
+  notifyListeners();
+}
+setVenueController(String value){
+  venueController.text = value;
+  notifyListeners();
+}
+
+clearVenueData(){
+  venueController.text = "";
+  venueController.clear;
+  venue == "";
+  uploadImagePath = null;
+  notifyListeners();
+
+}
+
+  bool isLoading = false;
+  bool isAnonymous = false;
+  setIsAnonymous(){
+    isAnonymous = !isAnonymous;
+    // isAnonymous = value;
+    notifyListeners();
+  }
+  setLoading(bool value){
+    isLoading = value;
+    notifyListeners();
+  }
+
+String _selectedCategory = "";
+String get selectedCategory => _selectedCategory;
+setSelectedCategory(String value){
+  _selectedCategory = value;
+  notifyListeners();
+}
+final TextEditingController queryController = TextEditingController();
+void filterIssues(String query) {
+  if (_issueList == null) return;
+
+  if (query.isEmpty) {
+    _filteredIssueList = _issueList; // Reset to all issues
+  } else {
+    final docs = _issueList!.docs;
+
+    final filteredList = docs?.where((issue) {
+      final idMatch = issue.titleId.toLowerCase().contains(query.toLowerCase());
+      final titleMatch = issue.title.toLowerCase().contains(query.toLowerCase());
+      final statusMatch = issue.status.toLowerCase().contains(query.toLowerCase());
+      final reportedBy = issue.reportedByName.toLowerCase().contains(query.toLowerCase());
+      final descMatch = issue.description.toLowerCase().contains(query.toLowerCase());
+
+      return idMatch || titleMatch || descMatch || statusMatch || reportedBy;
+    }).toList();
+
+    _filteredIssueList = BillProposeData(
+        docs: filteredList,
+        totalDocs: filteredList!.length,
+        limit: _issueList!.limit,
+        page: _issueList!.page,
+        totalPages: _issueList!.totalPages,
+        pagingCounter: _issueList!.pagingCounter,
+        hasPrevPage: _issueList!.hasPrevPage,
+        hasNextPage: _issueList!.hasNextPage,
+        prevPage: _issueList!.prevPage,
+        nextPage: _issueList!.nextPage,
+      );
+    notifyListeners();
+
+  }
+
+  notifyListeners();
+}
+
+
+BillProposeData? _issueList;
+BillProposeData? _filteredIssueList;
+BillProposeData? get filteredIssueList => _filteredIssueList;
+BillProposeData? get issueList => _issueList;
+BillDetail? issueDetail;
+File? imageFile;
+setImageFile(File file ){
+  imageFile = file;
+  notifyListeners();
+}
+XFile? uploadImagePath;
+String uploadImageUrl = "";
+setimageUrl(String value){
+  uploadImageUrl = value;
+  log("Image Uploaded url $uploadImageUrl");
+  notifyListeners();
+}
+  Future<void> pickImage(ImageSource source) async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: source);
+    // final eventRepo = EventRepository();
+    if (pickedFile != null) {
+      final file = File(pickedFile.path);
+      uploadImagePath = pickedFile;
+
+      log("📷 Selected file: $file");
+      log("📂 File path: ${file.path}");
+
+      // setState(() {
+      //   _imageFile = file;
+      // });
+
+
+      // Call the repository to upload the image
+
+      ThreadResponse response = await uploadImage(file);
+      response= response;
+      if(response.status == "true"){
+        setImageFile(file);
+        log("file uploaded successfully");
+      }
+      // Print full response for debugging
+      setImageFile(file);
+
+      log("✅ Status: ${response.status}");
+      log("📝 Message: ${response.statusText}");
+      notifyListeners();
+    } else {
+      log('⚠️ No image selected.');
+    }
+    notifyListeners();
+
+  }
+
+clearUploadedImage() async {
+  uploadImagePath == null;
+  uploadImageUrl == "";
+  if (uploadImagePath != null) {
+    final file = File(uploadImagePath!.path);
+    if (await file.exists()) {
+      await file.delete();
+    }
+    uploadImagePath = null;
+  }
+  // notifyListeners();
+  log("this is path ${uploadImagePath?.path}");
+}
+Future<ThreadResponse> uploadImage(File imageFile) async {
+  try {
+    var request = http.MultipartRequest(
+      'POST',
+      Uri.parse(BhamasaApiConstant.uploadImage),
+    );
+
+    // Add headers
+    request.headers.addAll({
+      "Content-Type": "multipart/form-data",
+      "Connection": "Keep-Alive",
+    });
+
+    // Add the image file
+    request.files.add(await http.MultipartFile.fromPath(
+      'file', // should match API's expected field name
+      imageFile.path,
+    ));
+
+    // Add the 'type' field (if needed)
+    request.fields['type'] = 'image';
+
+    // Send request
+    final response = await request.send();
+    final responseData = await response.stream.bytesToString();
+
+    if (response.statusCode == 200) {
+      final jsonRes = json.decode(responseData);
+
+      // ✅ Extract image URL from result array
+      final String? imageUrl = (jsonRes['result'] as List).isNotEmpty
+          ? jsonRes['result'][0]
+          : null;
+      log("this is log ${response.statusCode.toString() } $imageUrl");
+      if (jsonRes['status'] == true && imageUrl != null) {
+        // ✅ Update the provider with the uploaded image URL
+        // context.read<AuthenticationProvider>().setUploadedImageUrl(imageUrl);
+        sp?.putString(LocalConfig.uploadedImage, imageUrl);
+setimageUrl(imageUrl);
+// authProvider.setUploadedImageUrl(imageUrl);
+        return ThreadResponse.fromJson({
+          'status': true,
+          'message': jsonRes['message'] ?? 'Image updated successfully',
+        });
+      } else {
+        return ThreadResponse.fromJson({
+          'status': false,
+          'message': jsonRes['message'] ?? 'Image upload failed',
+        });
+      }
+    } else {
+      final jsonRes = json.decode(responseData);
+      return ThreadResponse.fromJson({
+        'status': false,
+        'message': jsonRes['message'] ?? 'Image update failed',
+      });
+    }
+  } catch (e) {
+    return ThreadResponse.fromJson({
+      'status': false,
+      'message': 'Network error: $e',
+    });
+  }
+}
+
+final BillRepo billRepo = BillRepo();
+  String getTimeAgoShort(String? startDate, String? completeDate) {
+    if (startDate == null || startDate.isEmpty) return "Unknown";
+
+    try {
+      final parsedstartDate = DateTime.parse(startDate);
+      final parsedCompleteDate = DateTime.parse(completeDate!);
+
+      final now = DateTime.now();
+      final diff = parsedCompleteDate.difference(parsedstartDate);
+
+      if (diff.inDays >= 1) {
+        int days = diff.inDays;
+        return "$days ${days == 1 ? 'day' : 'days'}";
+      } else if(diff.inMinutes >= 60){
+        int hours = diff.inHours;
+        return "$hours ${hours == 1 ? 'hour' : 'hours'} ";
+      }else {
+        int minutes = diff.inMinutes;
+        return "$minutes ${minutes == 1 ? 'minute' : 'minutes'} ";
+      }
+
+    } catch (e) {
+      return "Invalid date";
+    }
+  }
+
+  clearController(){
+    titleController.clear();
+    descriptionController.clear();
+    locationController.clear();
+    uploadImagePath?.path == "";
+    uploadImagePath?.name == "";
+    isAnonymous = false;
+    venueController.clear();
+    notifyListeners();
+
+  }
+void filterReports() {
+  if (_issueList == null) return;
+
+  if (selectedCategory.isEmpty || selectedCategory == "All") {
+    _filteredIssueList = _issueList; // Reset to all issues
+
+  } else {
+    log("filter issues");
+    final docs = _issueList!.docs;
+
+    final filteredList = docs?.where((issue) {
+
+      if(selectedCategory ==  "Received"){
+        log("this is selected issue $selectedCategory");
+
+        final idMatch = issue.status.toLowerCase().contains("open");
+        return idMatch;
+      }
+      else{
+      final idMatch = issue.status.toLowerCase().contains(selectedCategory.toLowerCase());
+      return idMatch;}
+    }).toList();
+    _filteredIssueList = BillProposeData(
+        docs: filteredList,
+        totalDocs: filteredList!.length,
+        limit: issueList!.limit,
+        page: issueList!.page,
+        totalPages: issueList!.totalPages,
+        pagingCounter: issueList!.pagingCounter,
+        hasPrevPage: issueList!.hasPrevPage,
+        hasNextPage: issueList!.hasNextPage,
+        prevPage: issueList!.prevPage,
+        nextPage: issueList!.nextPage,
+      );
+notifyListeners();
+  }
+
+  notifyListeners();
+}
+
+  Future<ResponseHelper?> fetchIssueList() async {
+    setLoading(true);
+  final response  = await billRepo.fetchIssueList();
+
+  if(response?.status || response?.message == "List"){
+    log("this is response status ${response?.status} and this is body ${response?.body['data']} and status text ${response?.statusText}");
+    setLoading(false);
+// issueList = response?.body['data'];
+    _issueList = BillProposeData.fromJson(response?.body['data']);
+    _filteredIssueList = BillProposeData.fromJson(response?.body['data']);
+notifyListeners();
+
+         }else {
+           setLoading(false);
+           Utils.toastMessage("Failed to Load Issue list");
+         }
+notifyListeners();
+return null;
+  }
+  Future<ResponseHelper?> fetchIssueDetail(String issueId) async {
+    setLoading(true);
+  final response  = await billRepo.fetchIssueDetail(issueId);
+    log("this is response status ${response?.status} and this is body $issueDetail and status text ${response?.statusText}");
+
+  if(response?.status == 200 || response?.statusText == "SUCCESS"){
+    // log("this is response status ${response?.status} and this is body ${response?.body['data']} and status text ${response?.statusText}");
+    setLoading(false);
+
+// issueList = response?.body['data'];
+
+    issueDetail = BillDetail.fromJson(response?.body['data']);
+
+
+notifyListeners();
+  }else {
+    setLoading(false);
+    Utils.toastMessage("Failed To load Issue Detail");
+  }
+  return null;
+  }
+  Future<ResponseHelper?> createBill() async {
+    setLoading(true);
+    Map<String , dynamic> data = {
+      "title": titleController.text,
+      "description": descriptionController.text,
+      "location": venueController.text,
+      "is_anonymous": isAnonymous,
+      "attachments": uploadImageUrl,
+    };
+  final response  = await billRepo.createIssue(data);
+    log("this is response status ${response?.status} and this is body $issueDetail and status text ${response?.statusText}");
+
+  if(response?.status == 200 || response?.statusText == "SUCCESS"){
+    // log("this is response status ${response?.status} and this is body ${response?.body['data']} and status text ${response?.statusText}");
+    setLoading(false);
+final id = response?.body["data"]["title_id"];
+log("Bill Proposed $id");
+// issueList = response?.body['data'];
+Utils.greenToastMessage("SuccessFully Proposed New Bill");
+    Navigator.pushReplacementNamed(NavigatorService.navigatorKey.currentContext!,AppRoutes.billProposedScreen,
+    // arguments: {
+    //   "issueTitleId" : id
+    //     }
+    ).then((value) {
+      clearUploadedImage();
+      clearController();
+      clearVenueData();
+      notifyListeners();
+    },);
+    // issueDetail = IssueDetail.fromJson(response?.body['data']);
+
+
+notifyListeners();
+  }else {
+    setLoading(false);
+    Utils.toastMessage("Failed To Propose Bill");
+  }
+  return null;
+  }
+}
+
+class ThreadResponse {
+  final dynamic status;
+  final String statusText;
+  final int exeTime;
+
+  ThreadResponse({
+    required this.status,
+    required this.statusText,
+
+    required this.exeTime,
+  });
+
+  factory ThreadResponse.fromJson(Map<String, dynamic> json) {
+    return ThreadResponse(
+      status: json['status'] ?? 404,
+      statusText: json['statusText'] ?? "",
+
+      exeTime: json['exeTime'] ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status': status,
+      'message': statusText,
+      'exeTime': exeTime,
+    };
+  }
+}

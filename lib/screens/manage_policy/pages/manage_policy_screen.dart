@@ -178,10 +178,15 @@ provider.fetchPolicyList();
                                      },
                                      child: Image.asset(AppAssets.iconEye, width: 24.w, height: 24.w)),
                                  SizedBox(width: 10.w),
-                                policyProvider.buttonLoading ? SizedBox(
+                                policyProvider.isLoadingAt(index) ? SizedBox(
                       width: 18.w, height: 18.w,
                                     child: Center(child: CircularProgressIndicator(strokeWidth: 2,),)): GestureDetector(
-                                     onTap: () =>policyProvider.downloadAndSaveImage(policyDetail.attachment ?? ""),
+                                     onTap: () {
+                                       policyProvider.setLoadingForIndex(index, true);
+                                       policyProvider.downloadAndSaveImage(policyDetail.attachment ?? "").then((value) {
+                                       policyProvider.setLoadingForIndex(index, false);
+                                       },);
+                                     },
 
                                      child: Image.asset(AppAssets.iconFileDownload, width: 24.w, height: 24.w)),
                                ],

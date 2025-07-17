@@ -17,9 +17,12 @@ TextEditingController otpController = TextEditingController();
 class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   @override
   void initState() {
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<AuthenticationProvider>(context, listen: false);
       // provider.clearController();
+      // provider.stopTimer();
+
       provider.initTimer();
     });
     super.initState();
@@ -55,6 +58,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
     final focusedPinTheme = defaultPinTheme.copyWith(
       decoration: defaultPinTheme.decoration!.copyWith(
+
         border: Border.all(color: AppColors.primary, width: 2),
         boxShadow: [],
       ),
@@ -68,7 +72,8 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     );
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
-        final provider = Provider.of<OtpProvider>(context, listen: false);
+        final provider = Provider.of<AuthenticationProvider>(context, listen: false);
+        provider.clearController();
         return otpController.clear();
       },
       child: Scaffold(
@@ -204,7 +209,9 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                         width: MediaQuery.of(context).size.width,
                         onTap: () {
                           if(otpController.length == 4){
-                            otpProvider.verifyOtp(otpController.text, widget.email, widget.useFor);
+                            otpProvider.verifyOtp(otpController.text, widget.email, widget.useFor).then((value) {
+                              otpController.clear();
+                            },);
 
                           }
       else {

@@ -5,7 +5,6 @@ import 'package:bahamas_constituent/small-widgets/app_assets.dart';
 import 'package:bahamas_constituent/small-widgets/app_colors.dart';
 import 'package:flutter/material.dart';
 
-import '../utils/routes/routes.dart';
 class BahamasModal extends StatelessWidget {
   final String title;
   final String message;
@@ -15,7 +14,6 @@ class BahamasModal extends StatelessWidget {
   final String? imageUrl;
   final VoidCallback? onButtonPressed;
   final Function? popFunction;
-
   const BahamasModal({
     super.key,
     required this.title,
@@ -27,7 +25,6 @@ class BahamasModal extends StatelessWidget {
     this.isCloseBtn = false,
     this.imageUrl,
   });
-
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -37,7 +34,6 @@ class BahamasModal extends StatelessWidget {
       //   Navigator.pushNamedAndRemoveUntil(context, AppRoutes.signin, (route) => true,);
       // popScope;
         },
-
       child: Center(
         child: Material(
           color: Colors.transparent,

@@ -202,14 +202,14 @@ class PollOrSurvey {
       final DateTime end = DateTime.parse(endDate).toLocal();
       final DateTime now = DateTime.now();
 
-      if (now.isAfter(end)) return 0.5;
+      if (now.isAfter(end)) return 1.0;
       if (now.isBefore(start)) return 0.0;
 
       final totalDuration = end.difference(start).inSeconds;
       final elapsedDuration = now.difference(start).inSeconds;
       if (totalDuration <= 0) return 0.0;
       double progress = elapsedDuration / totalDuration;
-      return progress.clamp(0.0, 0.5);
+      return progress.clamp(0.0, 1.0);
     } catch (e) {
       return 0.0;
     }
@@ -230,7 +230,7 @@ class PollOrSurvey {
       endDate: json['end_date'] ?? "",
       targetAudience: json['target_audience'] ?? [],
       anonymous: json['anonymous'] ?? false,
-      isActive: json['is_active'] ?? true,
+      isActive: json['is_active'],
       isDelete: json['is_delete'] ?? false,
       isVoted: json['is_voted'] ?? false,
       createdAt: json['created_at'],

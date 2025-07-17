@@ -14,8 +14,6 @@ final url = BhamasaApiConstant.getHomeData + date;
       ResponseHelper? response = await _apiServices.getGetApiResponse(url, headers, showMessage: false);
       return response;
     } catch (e) {
-
-
       rethrow;
     }
   }

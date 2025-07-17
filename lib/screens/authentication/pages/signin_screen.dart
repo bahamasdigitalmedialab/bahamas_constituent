@@ -41,7 +41,6 @@ class _SigninScreenState extends State<SigninScreen> {
     // TODO: implement initState
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final loginProvider = context.read<LoginProvider>();
-
       final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
       if (isremember ?? false) {
         final email = sp?.getString(LocalConfig.rememberEmail);
@@ -65,6 +64,9 @@ class _SigninScreenState extends State<SigninScreen> {
       body: Consumer<AuthenticationProvider>(
           builder: (context, authProvider, child) {
         return Form(
+
+          autovalidateMode: AutovalidateMode.disabled,
+
           key: signinFormKey,
           child: ListView(
             children: [
@@ -102,9 +104,10 @@ class _SigninScreenState extends State<SigninScreen> {
                     hSizedBox2,
                     // Email
                     BahamasTextFormField(
+                      autoValidateMode: AutovalidateMode.disabled,
                       label: "Email Address",
                       hintText: "Enter Email address",
-                      inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                      inputFormatters: [LengthLimitingTextInputFormatter(40)],
                       controller: loginProvider.emailController,
                       keyboardType: TextInputType.emailAddress,
                       validator: (val) {
@@ -131,6 +134,7 @@ class _SigninScreenState extends State<SigninScreen> {
                     ),
                     // Password
                     BahamasTextFormField(
+                      autoValidateMode: AutovalidateMode.disabled,
                       label: "Enter Password",
                       hintText: "Enter your password",
                       inputFormatters: [LengthLimitingTextInputFormatter(25)],

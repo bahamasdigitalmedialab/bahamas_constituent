@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -25,14 +27,12 @@ class MutliSelectQuestionWidget extends StatelessWidget {
           final isSelected = pollsAndSurveysProvider.multiSelectAnswers.containsKey(questionId) &&
               (pollsAndSurveysProvider.multiSelectAnswers[questionId]as List).contains(qna?.options[index]);
           return
-
             InkWell(
               onTap: () {
                 // print((pollsAndSurveysProvider.multiSelectAnswers[questionId]as List)[index]);
-                print(qna?.options[index]);
+                // log(qna!.options[index]);
                 pollsAndSurveysProvider.updateMultiSelect(questionId, qna?.options[index] ?? "");
                 pollsAndSurveysProvider.getGroupedAns();
-
                 // pollsAndSurveysProvider.updatemultiIndex(questionId, index);
                 // pollsAndSurveysProvider.updateSingleSelect(questionId, index);
                 // pollsAndSurveysProvider.updateOptionIndex(index) ;
@@ -81,9 +81,7 @@ class SingleSelectQuestionWidget extends StatelessWidget {
           final questionId = qna?.id ?? "q_$index";
           final isSelected = pollsAndSurveysProvider.singleSelectAnswers.containsKey(questionId)
               &&  pollsAndSurveysProvider.singleSelectAnswers[questionId] == qna?.options[index];
-          return
-
-            InkWell(
+          return InkWell(
               onTap: () {
 // log(qna!.options[index].toString());
                 pollsAndSurveysProvider.updateSingleSelect(questionId, qna?.options[index] ??"");

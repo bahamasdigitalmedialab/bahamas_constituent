@@ -1,10 +1,33 @@
 import 'package:bahamas_constituent/utils/app_imports.dart';
 
+import '../../../screens/event_calender/models/category_model.dart';
+
 
 
 class IssueRepo {
   final NetworkApiService _apiServices = NetworkApiService();
+  Future<CategoryModel?> fetchCategoryList() async {
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer ${sp?.getString(LocalConfig.token)?.trim()}",
+    };
+    final apiServices = NetworkApiService();
+    final url = BhamasaApiConstant.getCategoryList;
 
+    try {
+      final response = await apiServices.getGetApiResponse(url, headers);
+
+      if (response != null && response.status) {
+        return CategoryModel.fromJson(response.body);
+      } else {
+        print("Failed to load constituencies");
+        return null;
+      }
+    } catch (e) {
+      print("Error fetching constituency list: $e");
+      return null;
+    }
+  }
   Future<ResponseHelper?> fetchIssueList() async {
 
 

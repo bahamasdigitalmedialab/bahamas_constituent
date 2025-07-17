@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:bahamas_constituent/data/services/storage/local_config.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
 import 'package:flutter/material.dart';
 import '../../../data/services/repository/forum_repo.dart';
 import '../../../main.dart';
@@ -30,8 +31,8 @@ class ThreadProvider with ChangeNotifier {
     isButtonLoading = value;
     notifyListeners();
   }
-  dynamic selectedThread ;
-  dynamic selectedThreadId ;
+  dynamic selectedThread;
+  dynamic selectedThreadId;
   dynamic selectedCommentId ;
   dynamic selectedThreadUserName ;
   dynamic selectedThreadTitle ;
@@ -94,6 +95,69 @@ class ThreadProvider with ChangeNotifier {
       return true;
     }
     return false;
+  }
+  Future<void> createThread(dynamic data) async {
+    setLoading(true);
+
+    final result = await forumRepo.createThread(data);
+    log("Create Thread api result : ${result?.message} and ${result?.status}");
+
+    if (result?.status &&  result?.message == "Your Thread has been added on Forum successfully") {
+      Utils.greenToastMessage("Successfully Created Thread");
+      setLoading(false);
+fetchThreadList(data['forum_id']);
+//     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
+    }
+    else {
+      Utils.toastMessage("Failed to Create Thread");
+      setLoading(false);
+    }
+    notifyListeners();
+  }
+  Future<void> editThread(String threadId) async {
+Map<String, dynamic> data = {
+  "title" : selectedThreadTitle,
+  'content' : contentController.text,
+};
+    setLoading(true);
+    final result = await forumRepo.editThread(threadId, data);
+    log("edit Thread api result : ${result?.message} and ${result?.status}");
+    if (result?.status &&  result?.message == "Your Thread has been update successfully") {
+      setLoading(false);
+      Utils.greenToastMessage("Successfully Edited Thread");
+      Navigator.pop(NavigatorService.navigatorKey.currentContext!);
+// fetchThreadList(data['forum_id']).then((value) =>
+// );
+//     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
+    }
+    else {
+      Utils.toastMessage("Failed to Edit Thread");
+      setLoading(false);
+    }
+    notifyListeners();
+  }
+  Future<void> deleteThread(String threadId) async {
+    setLoading(true);
+
+    final result = await forumRepo.deleteThread(threadId);
+    log("Create Thread api result : ${result?.message} and ${result?.status}");
+    if (result?.status &&  result?.message == "thread Deleted successfully" ) {
+      Utils.greenToastMessage("Successfully deleted Thread");
+      setLoading(false);
+      // Navigator.pop(
+      //   NavigatorService.navigatorKey.currentContext!,
+      //   // navKey.currentContext!,
+      //   // AppRoutes.dashboard,
+      //   // (route) => false,
+      // );
+
+// fetchThreadList(threadId);
+//     Navigator.pushNamed(navKey.currentContext!, AppRoutes.accessForums);
+    } else {
+      setLoading(false);
+      Utils.toastMessage("Failed to deleted thread");
+    }
+    notifyListeners();
   }
 
   Future<void> fetchThreadList(String forumId) async {
@@ -233,6 +297,7 @@ log("status text ${result?.statusText}  status ${result?.status}");
     // }
     notifyListeners();
   }
+
   Future<void> deleteComment(String commentId,) async {
     setLoading(true);
 

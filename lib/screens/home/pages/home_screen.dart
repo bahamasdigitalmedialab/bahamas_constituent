@@ -22,23 +22,25 @@ class _HomeScreenState extends State<HomeScreen> {
   // String userLocation = '';
   @override
   void initState() {
+        final homeProvider = Provider.of<HomeProvider>(context, listen: false);
+        homeProvider.fetchHome(context);
      WidgetsBinding.instance.addPostFrameCallback((_)async {
        final userId = sp?.getString(LocalConfig.userId);
        final chatProvider = Provider.of<ChatProvider>(context, listen: false);
        chatProvider.getUserUnreadCount(userId);
        final provider = Provider.of<NotificationProvider>(context, listen: false);
        provider.fetchNotifications();
-        final homeProvider = Provider.of<HomeProvider>(context, listen: false);
         final DateTime date = DateTime.now();
         final formatedDate =  DateTime.parse(date.toString()).toString();
         final date1 =  changeDateYMD(formatedDate);
         homeProvider.dateSelected = date1;
-        homeProvider.fetchHome(context);
     });
     super.initState();
   }
+
   @override
   Widget build(BuildContext context) {
+    final userId = sp?.getString(LocalConfig.userId) ?? "";
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final provider = context.watch<NotificationProvider>();
@@ -66,24 +68,16 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: CachedNetworkImage(imageUrl: profileData?.image ?? "",
-                    height: 50,
-                    width: 50,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
+                leading: GestureDetector(
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.myProfile),
+
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(100),
+                    child: CachedNetworkImage(imageUrl: profileData?.image ?? "",
                       height: 50,
                       width: 50,
-                      color: Color(0xffEAF7FB),
-                      child: Icon(
-                        Icons.person,
-                        size: 35,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    errorWidget: (context, url, error) {
-                      return Container(
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
                         height: 50,
                         width: 50,
                         color: Color(0xffEAF7FB),
@@ -92,11 +86,23 @@ class _HomeScreenState extends State<HomeScreen> {
                           size: 35,
                           color: AppColors.primary,
                         ),
-                      );
-                    },
+                      ),
+                      errorWidget: (context, url, error) {
+                        return Container(
+                          height: 50,
+                          width: 50,
+                          color: Color(0xffEAF7FB),
+                          child: Icon(
+                            Icons.person,
+                            size: 35,
+                            color: AppColors.primary,
+                          ),
+                        );
+                      },
+                    ),
+
+
                   ),
-
-
                 ),
 
                 title:  Text(
@@ -106,7 +112,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-
                 subtitle: widget.location.isEmpty ? SizedBox.shrink():Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
@@ -169,7 +174,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             );
           },
-
         ),
       ),
       body: Consumer<HomeProvider>(
@@ -181,12 +185,12 @@ class _HomeScreenState extends State<HomeScreen> {
             return homeProvider.isLoading ? Center(child:  CircularProgressIndicator(),) : RefreshIndicator(
               onRefresh: () {
                 notiProvider.fetchNotifications();
-                profileProvider.fetchProfile();
-               return homeProvider.fetchHome(context);
+                 homeProvider.fetchHome(context);
+               return profileProvider.fetchProfile();
               },
               child: ListView(
                 children: [
-                  if(homedata != null)
+                  if(homedata != null && !homeProvider.isLoading)
                     Padding(
                       padding: const EdgeInsets.symmetric(
                           vertical: 20, horizontal: 15),
@@ -410,11 +414,21 @@ class _HomeScreenState extends State<HomeScreen> {
                                           final dashBoardProvider = Provider.of<DashboardProvider>(context, listen: false);
                                           dashBoardProvider.onItemTapped(2);
                                         },
-                                        child: ForumsNotifications(
-                                          title: "Unread Messages",
-                                          numbers: "${chatProvider.totalUnreadMessages}",
-                                          image: AppAssets.messagesIcon,
-                                          // showNotificationDot: true,
+                                        child:  StreamBuilder(
+                                            stream: chatProvider.getUserUnreadCountStream(userId),
+                                            builder: (context, snapshot) {
+                                              return snapshot.hasData ?ForumsNotifications(
+                                                  title: "Unread Messages",
+                                                  numbers: "${snapshot.data ?? 0}",
+                                                  // numbers:
+                                                  //     "${chatProvider.totalUnreadMessages}",
+                                                  image: AppAssets.messagesIcon): ForumsNotifications(
+                                                  title: "Unread Messages",
+                                                  numbers: "0",
+                                                  // numbers:
+                                                  //     "${chatProvider.totalUnreadMessages}",
+                                                  image: AppAssets.messagesIcon);
+                                            }
                                         ),
                                       );
                                     }
@@ -470,6 +484,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         BahamasTextWidget(text: homedata.policy?[0].title ?? "",
                                             color: AppColors.blackBlue,
                                             fontSize: screenWidth * 0.05,
+                                            maxLines: null,
                                             fontWeight: FontWeight.w700),
                                         SizedBox(height: screenHeight * 0.0097),
                                         BahamasTextWidget(
@@ -488,7 +503,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 text: 'Effective date'),
                                             SizedBox(width: screenWidth * 0.025),
                                             ManageDateAndText(
-                                                date: changeDateFormatDHA(homedata.policy?[0].updatedAt),
+                                                date: changeDateFormatUDHA(homedata.policy?[0].updatedAt),
 
                                                 text: 'Last update'),
                                           ],
@@ -546,14 +561,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   if(homedata == null)
                     Center(child: BahamasTextWidget(text: "No Data Found"),),
-
                 ],
               ),
             );
           }),
     );
   }
-
   Widget ForumsNotifications({
     required String title,
     required String numbers,

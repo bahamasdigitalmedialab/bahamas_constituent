@@ -41,8 +41,8 @@ class NotificationRepo {
       return response;
 
     } catch (e, stacked) {
-      print("Error While Reading Notification: $e");
-      print("Error While Reading Notification: $stacked");
+      log("Error While Reading Notification: $e");
+      log("Error While Reading Notification: $stacked");
 
       return null;
     }
@@ -61,8 +61,8 @@ class NotificationRepo {
       return response;
 
     } catch (e, stacked) {
-      print("Error While UnReading Notification: $e");
-      print("Error While UnReading Notification: $stacked");
+      log("Error While UnReading Notification: $e");
+      log("Error While UnReading Notification: $stacked");
 
       return null;
     }
@@ -79,8 +79,8 @@ class NotificationRepo {
       final response = await apiServices.getGetApiResponse(url, headers);
 return response;
     } catch (e, stacked) {
-      print("Error While Deleting Notification: $e");
-      print("Error While Deleting Notification: $stacked");
+      log("Error While Deleting Notification: $e");
+      log("Error While Deleting Notification: $stacked");
       // Utils.toastMessage("An error occurred while Deleting Notification");
       return null;
     }
@@ -98,7 +98,7 @@ return response;
       log("this is new response ==> ${response?.body}");
       return response;
     } catch (e, stacked) {
-      print("Error While Turning Notification: $stacked");
+      log("Error While Turning Notification: $stacked");
 
       return null;
     }

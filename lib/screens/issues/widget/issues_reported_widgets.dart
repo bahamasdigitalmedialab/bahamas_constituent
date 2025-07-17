@@ -69,10 +69,9 @@ class IssuesReportedWidget extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      Container(
-                        padding:
-                            EdgeInsets.symmetric(vertical: 2, horizontal: 10),
-                        decoration: BoxDecoration(
+                         Container(
+                           padding:EdgeInsets.symmetric(vertical: 2, horizontal: 10),
+                           decoration: BoxDecoration(
                           color: status == "Resolved"
                               ? AppColors.green
                               : status == "In Progress"
@@ -96,6 +95,7 @@ class IssuesReportedWidget extends StatelessWidget {
                     text: reportedBy ?? "N/a",
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
+                    textAlign: TextAlign.start,
                   ),
                   // hSizedBox,
                   Row(
@@ -108,7 +108,7 @@ class IssuesReportedWidget extends StatelessWidget {
                       ),
                       wSizedBox,
                       BahamasTextWidget(
-                        text: changeDateFormatDHA(dateTime),
+                        text: changeDateFormatUDHA(dateTime),
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
                         color: AppColors.grey,

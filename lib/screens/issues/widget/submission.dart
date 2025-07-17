@@ -80,8 +80,8 @@ class SubmissionConfirmationScreen extends StatelessWidget {
             BahamasButton(
               buttonText: "View Citizen Points",
               onTap: () {
-                // Navigator.pop(context);
-                Navigator.pushReplacementNamed(context, AppRoutes.issuesReported,);
+                Navigator.pop(context);
+                // Navigator.pushReplacementNamed(context, AppRoutes.issuesReported,);
               },
               buttonColor:Color(0XFF00778B),
               textColor: AppColors.white,

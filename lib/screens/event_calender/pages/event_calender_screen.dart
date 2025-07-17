@@ -21,11 +21,9 @@ import '../provider/event_provider.dart';
 
 class EventCalenderScreen extends StatefulWidget {
   const EventCalenderScreen({super.key});
-
   @override
   State<EventCalenderScreen> createState() => _EventCalenderScreenState();
 }
-
 class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerProviderStateMixin {
   late TabController _tabController;
 
@@ -36,8 +34,9 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final eventProvider = Provider.of<EventProvider>(context, listen: false);
       await eventProvider.fetchEventByDate(date);
+      await eventProvider.fetchUpEventByDate(date);
       await eventProvider.fetchCompletedEvent();
-      await eventProvider.fetchUpcomingEvent();
+      // await eventProvider.fetchUpcomingEvent();
     });
     super.initState();
   }
@@ -51,8 +50,9 @@ DateTime selected = DateTime.now();
       body: RefreshIndicator(
         onRefresh: () async{
           await eventProvider.fetchEventByDate(date);
+          await eventProvider.fetchUpEventByDate(date);
           await eventProvider.fetchCompletedEvent();
-          await eventProvider.fetchUpcomingEvent();
+          // await eventProvider.fetchUpcomingEvent();
         },
         child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -115,8 +115,7 @@ DateTime selected = DateTime.now();
                             onDaySelected: (selectedDay, focusedDay) {
                               log(" selected Date = ${changeDateYMD(selectedDay.toString())}");
         calenderProvider.setDate(selectedDay);
-        eventProvider.fetchEventByDate(changeDateYMD(selectedDay.toString()));
-
+        eventProvider.fetchUpEventByDate(changeDateYMD(selectedDay.toString()));
                             },
                           );
                         },
@@ -152,7 +151,8 @@ DateTime selected = DateTime.now();
               final eventProvider = context.watch<EventProvider>();
               final eventListData = eventProvider.eventListModel?.docs ?? [];
               final completedEventList = eventProvider.completedEventList?.docs ?? [];
-              final upcomingEventList = eventProvider.upcomingEventList?.docs ?? [];
+              // final upcomingEventList = eventProvider.upcomingEventList?.docs ?? [];
+              final upcomingEventList = eventProvider.upEventListModel?.docs ?? [];
               // log('${eventListData.length} <== data log');
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15.0),

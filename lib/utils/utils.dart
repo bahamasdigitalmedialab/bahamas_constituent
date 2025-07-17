@@ -25,6 +25,14 @@ class Utils {
         action: action,
         content: Text(message)));
   }
+  static unAuthtoastMessage() {
+    Fluttertoast.showToast(
+      msg: 'You Are Not Authorised',
+      backgroundColor: Colors.red,
+      textColor: Colors.white,
+      // toastLength: Toast.LENGTH_LONG,
+    );
+  }
   static toastMessage(String message) {
 
     Fluttertoast.showToast(

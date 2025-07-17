@@ -171,7 +171,7 @@ class _PolicyDetailsScreenState extends State<PolicyDetailsScreen> {
                                 children: [
                                   Image.asset(AppAssets.iconCalender, width: 14.w, height: 14.w),
                                   SizedBox(width: 5.w),
-                                  BahamasTextWidget(text: changeDateFormatDHA(policydata?.updatedAt), textAlign: TextAlign.start, color: AppColors.grey, fontSize: 10.sp, fontWeight: FontWeight.w500)
+                                  BahamasTextWidget(text: changeDateFormatUDHA(policydata?.updatedAt), textAlign: TextAlign.start, color: AppColors.grey, fontSize: 10.sp, fontWeight: FontWeight.w500)
                                 ],
                               ),
                             ],

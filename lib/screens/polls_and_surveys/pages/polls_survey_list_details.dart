@@ -22,16 +22,15 @@ class PollsAndSurveyListDetails extends StatelessWidget {
 
   final PollOrSurvey? data;
 statusValue(){
-
    if(data?.isActive == true){
     return "Deactivate";  }
   else if(data?.isActive == false){
     return "Activate";  }
 }
-
   @override
   Widget build(BuildContext context) {
-  final canClick = data?.timeLeft != "Poll Ended" && data?.isVoted == false;
+  final canClick = data?.timeLeft != "Poll Ended" ;
+      // && data?.isVoted == false;
     return Column(
       children: [
         Row(
@@ -133,6 +132,7 @@ statusValue(){
                                           ),
                                           BahamasTextWidget(
                                             text: "Do you want to ${statusValue().toString()} this poll",
+                                            // text: "Do you want to ${statusValue().toString()} this poll",
                                             fontSize: 15.sp,
                                             fontWeight: FontWeight.w400,
                                             color: AppColors.grey,
@@ -312,7 +312,7 @@ statusValue(){
                   text: data!.description, textAlign: TextAlign.start, color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w500),
               SizedBox(height: 8.h),
               InkWell(
-                onTap: canClick == false ? (){Utils.greenToastMessage("This ${data?.type} Ended");}:data?.type== "Polls" ? () {
+                onTap: canClick == false ? (){Utils.toastMessage("${data?.type} Ended");}:data?.type== "Polls" ? () {
                   data!.isVoted ?Navigator.pushNamed(context, AppRoutes.pollsDownloadScreen, arguments: {"pollSurveyId": data?.id}) :
                   Navigator.pushNamed(context, AppRoutes.pollsQuestionScreen, arguments: {
                     "pollSurveyId" : data?.id
@@ -325,33 +325,96 @@ statusValue(){
                     "pollSurveyId" : data?.id
                   });
                 } ,
-                child: Stack(
+                child:
+                Stack(
+                  alignment: Alignment.centerLeft,
                   children: [
+                    // Background bar
                     Container(
                       height: 40.h,
                       width: MediaQuery.of(context).size.width - 32.w,
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(.1),
+                        color: AppColors.primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                     ),
-                    Container(
-                      height: 40.h,
-                      width: (MediaQuery.of(context).size.width - 32.w) * data?.progressUntilEnd * 2,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                      child: Center(
-                        child: Text(data?.timeLeft.toString() ?? "No data Found",
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(color: AppColors.white, fontSize: 12.sp,
 
-                                fontWeight: FontWeight.w700)),
-                      ),
+                    // Foreground progress bar
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final fullWidth = constraints.maxWidth;
+                        final progress = (data?.progressUntilEnd ?? 0.0).clamp(0.0, 0.5);
+                        final filledWidth = fullWidth * (progress * 2); // Your logic doubles the progress
+
+                        return AnimatedContainer(
+                          duration: Duration(milliseconds: 500),
+                          width: filledWidth,
+                          height: 40.h,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: (filledWidth > 60)
+                              ? Center(
+                            child: Text(
+                              data?.timeLeft.toString() ?? "No data Found",
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.poppins(
+                                color: AppColors.white,
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          )
+                              : const SizedBox.shrink(), // Hide text if space too small
+                        );
+                      },
                     ),
+
+                    // Text always visible (optional overlay)
+                    if ((data?.progressUntilEnd ?? 0.0) < 0.1)
+                      Positioned.fill(
+                        child: Center(
+                          child: Text(
+                            data?.timeLeft.toString() ?? "No data Found",
+                            style: GoogleFonts.poppins(
+                              color: AppColors.blackBlue,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
-                ),
+                )
+
+                // Stack(
+                //   children: [
+                //     Container(
+                //       height: 40.h,
+                //       width: MediaQuery.of(context).size.width - 32.w,
+                //       decoration: BoxDecoration(
+                //         color: AppColors.primary.withOpacity(.1),
+                //         borderRadius: BorderRadius.circular(10.r),
+                //       ),
+                //     ),
+                //     Container(
+                //       height: 40.h,
+                //       width: (MediaQuery.of(context).size.width - 32.w) * data?.progressUntilEnd * 2,
+                //       decoration: BoxDecoration(
+                //         color: AppColors.primary,
+                //         borderRadius: BorderRadius.circular(10.r),
+                //       ),
+                //       child: Center(
+                //         child: Text(data?.timeLeft.toString() ?? "No data Found",
+                //             textAlign: TextAlign.center,
+                //             style: GoogleFonts.poppins(color: AppColors.white, fontSize: 12.sp,
+                //
+                //                 fontWeight: FontWeight.w700)),
+                //       ),
+                //     ),
+                //   ],
+                // ),
               ),
             ],
           ),

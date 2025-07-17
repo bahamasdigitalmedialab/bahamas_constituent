@@ -5,6 +5,9 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 
+import '../../../main.dart';
+import '../storage/local_config.dart';
+
 class FirebaseService {
   final CollectionReference users = FirebaseFirestore.instance.collection(
     'users',
@@ -66,6 +69,7 @@ class FirebaseService {
       await chatRef.set({
         'participants': [data['senderId'], data['receiverId']],
         'lastMessage': data['message'],
+        'archived' : List.empty(),
         'lastMessageTime': data['timestamp'],
         'perUserUnreadCount': {data['receiverId']: 1},
       });
@@ -141,12 +145,38 @@ class FirebaseService {
     await deleteCollection(chatID);
   }
 
+  // Future<void> markMessagesAsRead(String chatId, String currentUserId) async {
+  //   final chatRef = FirebaseFirestore.instance.collection('chats').doc(chatId);
+  //   final DocumentSnapshot snapshot = await chatRef.get();
+  //
+  //   if (snapshot.exists) {
+  //     final data = snapshot.data() as Map<String, dynamic>;
+  //     final Map<String, int> unreadCounts = Map<String, int>.from(
+  //       data['perUserUnreadCount'] ?? {},
+  //     );
+  //
+  //     unreadCounts[currentUserId] = 0;
+  //
+  //     await chatRef.update({'perUserUnreadCount': unreadCounts});
+  //   }
+  // }
   Future<void> markMessagesAsRead(String chatId, String currentUserId) async {
     final chatRef = FirebaseFirestore.instance.collection('chats').doc(chatId);
-    final DocumentSnapshot snapshot = await chatRef.get();
+    final messagesRef = chatRef.collection('messages');
 
-    if (snapshot.exists) {
-      final data = snapshot.data() as Map<String, dynamic>;
+    final QuerySnapshot snapshot = await messagesRef
+        .where('receiverId', isEqualTo: currentUserId)
+        .where('isRead', isEqualTo: false)
+        .get();
+
+    for (var doc in snapshot.docs) {
+      await doc.reference.update({'isRead': true});
+    }
+
+    // Also update chat-level unread count
+    final DocumentSnapshot chatSnapshot = await chatRef.get();
+    if (chatSnapshot.exists) {
+      final data = chatSnapshot.data() as Map<String, dynamic>;
       final Map<String, int> unreadCounts = Map<String, int>.from(
         data['perUserUnreadCount'] ?? {},
       );
@@ -156,7 +186,21 @@ class FirebaseService {
       await chatRef.update({'perUserUnreadCount': unreadCounts});
     }
   }
+  Future<void> updateUserStatus(bool isOnline) async {
+    final userId = sp?.getString(LocalConfig.userId);
+    final userId2 = sp?.getString("userId");
 
+    log("this is userId $userId");
+    log("this is userId2 $userId");
+    final currentUser = userId;
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(currentUser)
+        .update({
+      'isOnline': isOnline,
+      if (!isOnline) 'lastActive': DateTime.now(),
+    });
+  }
   Future<String> uploadImage(XFile image) async {
     final storageRef = FirebaseStorage.instance.ref();
     final imagePath =

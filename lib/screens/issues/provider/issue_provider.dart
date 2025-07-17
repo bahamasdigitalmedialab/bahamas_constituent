@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:developer';
+import 'package:bahamas_constituent/data/services/repository/event_repo.dart';
 import 'package:bahamas_constituent/data/services/repository/issue_repo.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
 import '../../../utils/app_imports.dart' as http;
+import '../../event_calender/models/category_model.dart';
 import '../models/issue_detail_model.dart';
 import '../models/issue_report_model.dart';
 
@@ -13,6 +15,34 @@ TextEditingController locationController = TextEditingController();
 final  venueController = TextEditingController();
 
 
+List<Category> _categories = [];
+List<Category> get categories => _categories;
+List<String> get categoryIds {
+  return _categories.map((constituency) => constituency.id).toList();
+}
+String category = "";
+String categoryId = "";
+
+List<String> get categoryNames {
+  return _categories.map((constituency) => constituency.name).toList();
+}
+void changeCategory(String categoryS, catId) {
+  category = categoryS;
+  categoryId = catId;
+  notifyListeners();
+}
+
+Future<void> fetchCategoryList() async {
+  final issueRepo = IssueRepo();
+  setLoading(true);
+  final response = await issueRepo.fetchCategoryList();
+  if (response != null && response.status) {
+    _categories = response.data;
+    setLoading(false);
+    log("this is constituecies list length ${_categories.length.toString()}");
+  }
+  setLoading(false);
+}
 
 
 String venue = "";
@@ -114,16 +144,23 @@ setimageUrl(String value){
   log("Image Uploaded url $uploadImageUrl");
   notifyListeners();
 }
+bool isImageLoading = false;
+
+setImageLoading(bool value){
+  isImageLoading = value;
+  notifyListeners();
+}
   Future<void> pickImage(ImageSource source) async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: source);
+
     // final eventRepo = EventRepository();
     if (pickedFile != null) {
       final file = File(pickedFile.path);
       uploadImagePath = pickedFile;
 
-      print("📷 Selected file: $file");
-      print("📂 File path: ${file.path}");
+      log("📷 Selected file: $file");
+      log("📂 File path: ${file.path}");
 
       // setState(() {
       //   _imageFile = file;
@@ -141,11 +178,11 @@ setimageUrl(String value){
       // Print full response for debugging
       setImageFile(file);
 
-      print("✅ Status: ${response.status}");
-      print("📝 Message: ${response.statusText}");
+      log("✅ Status: ${response.status}");
+      log("📝 Message: ${response.statusText}");
       notifyListeners();
     } else {
-      print('⚠️ No image selected.');
+      log('⚠️ No image selected.');
     }
     notifyListeners();
 
@@ -165,6 +202,7 @@ clearUploadedImage() async {
   log("this is path ${uploadImagePath?.path}");
 }
 Future<ThreadResponse> uploadImage(File imageFile) async {
+  setImageLoading(true);
   try {
     var request = http.MultipartRequest(
       'POST',
@@ -192,6 +230,7 @@ Future<ThreadResponse> uploadImage(File imageFile) async {
 
     if (response.statusCode == 200) {
       final jsonRes = json.decode(responseData);
+      // setImageLoading(false);
 
       // ✅ Extract image URL from result array
       final String? imageUrl = (jsonRes['result'] as List).isNotEmpty
@@ -199,22 +238,28 @@ Future<ThreadResponse> uploadImage(File imageFile) async {
           : null;
       log("this is log ${response.statusCode.toString() } $imageUrl");
       if (jsonRes['status'] == true && imageUrl != null) {
+        setImageLoading(false);
+
         // ✅ Update the provider with the uploaded image URL
         // context.read<AuthenticationProvider>().setUploadedImageUrl(imageUrl);
         sp?.putString(LocalConfig.uploadedImage, imageUrl);
-setimageUrl(imageUrl);
-// authProvider.setUploadedImageUrl(imageUrl);
+          setimageUrl(imageUrl);
+          // authProvider.setUploadedImageUrl(imageUrl);
         return ThreadResponse.fromJson({
           'status': true,
           'message': jsonRes['message'] ?? 'Image updated successfully',
         });
       } else {
+        setImageLoading(false);
+
         return ThreadResponse.fromJson({
           'status': false,
           'message': jsonRes['message'] ?? 'Image upload failed',
         });
       }
     } else {
+      setImageLoading(false);
+
       final jsonRes = json.decode(responseData);
       return ThreadResponse.fromJson({
         'status': false,
@@ -222,6 +267,8 @@ setimageUrl(imageUrl);
       });
     }
   } catch (e) {
+    setImageLoading(false);
+
     return ThreadResponse.fromJson({
       'status': false,
       'message': 'Network error: $e',
@@ -260,13 +307,15 @@ final IssueRepo issueRepo = IssueRepo();
     titleController.clear();
     descriptionController.clear();
     locationController.clear();
+    category == '';
+    categoryId == "";
     uploadImagePath?.path == "";
     uploadImagePath?.name == "";
     isAnonymous = false;
     notifyListeners();
 
   }
-void filterReports() {
+  void filterReports() {
   if (_issueList == null) return;
 
   if (selectedCategory.isEmpty || selectedCategory == "All") {
@@ -305,7 +354,6 @@ notifyListeners();
 
   notifyListeners();
 }
-
   Future<ResponseHelper?> fetchIssueList() async {
     setLoading(true);
   final response  = await issueRepo.fetchIssueList();
@@ -350,6 +398,7 @@ notifyListeners();
     setLoading(true);
     Map<String , dynamic> data = {
       "title": titleController.text,
+      "category_id" : categoryId,
       "description": descriptionController.text,
       "location": venueController.text,
       "is_anonymous": isAnonymous,
@@ -365,14 +414,15 @@ final id = response?.body["data"]["title_id"];
 log("Issue Id in create Issue $id");
 // issueList = response?.body['data'];
 Utils.greenToastMessage("SuccessFully Reported Issue");
-    Navigator.pushReplacementNamed(NavigatorService.navigatorKey.currentContext!,AppRoutes.submissionConfirmationScreen,
+    Navigator.popAndPushNamed(NavigatorService.navigatorKey.currentContext!,AppRoutes.submissionConfirmationScreen,
     arguments: {
       "issueTitleId" : id
         }
     ).then((value) {
-      clearUploadedImage();
       clearController();
+      clearUploadedImage();
       clearVenueData();
+      fetchIssueList();
       notifyListeners();
     },);
     // issueDetail = IssueDetail.fromJson(response?.body['data']);

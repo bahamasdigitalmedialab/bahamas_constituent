@@ -1,13 +1,26 @@
+import 'dart:developer';
+
 import 'package:intl/intl.dart';
 
 changeDateFormat(String strDate) {
-  var dateValue = DateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(strDate);
-  String formattedDate = DateFormat("HH:mm a dd/MM/yyyy").format(dateValue);
+  var dateValue = DateTime.tryParse(strDate)!.toLocal();
+
+  // var dateValue = DateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(strDate);
+  String formattedDate = DateFormat("hh:mm a dd/MM/yyyy").format(dateValue);
   return formattedDate;
 }
 changeDateFormatHr(String strDate) {
   var dateValue = DateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(strDate);
   String formattedDate = DateFormat("HH:mm a").format(dateValue);
+  return formattedDate;
+}
+changeDateFormatLocalHr(String strDate) {
+
+  var dateValue = DateTime.tryParse(strDate)!.toLocal();
+
+  String formattedDate = DateFormat("hh:mm:ss a").format(dateValue.toLocal());
+  // log("this is last Check time :- ${formattedDate} and date is : $strDate");
+
   return formattedDate;
 }
 changeDateYMD(String strDate) {
@@ -18,7 +31,6 @@ changeDateYMD(String strDate) {
 changeDateDMY(String strDate) {
   // var dateValue = DateFormat("yyyy-MM-dd").parse(strDate);
   var dateValue = DateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(strDate);
-
   String formattedDate = DateFormat("d MMM yyyy").format(dateValue);
   return formattedDate;
 }
@@ -61,9 +73,21 @@ String changeDateFormatDHA(String? strDate) {
     return "Invalid Date";
   }
 }
+String timeAgoSinceDate(String dateString) {
+  DateTime dateTime = DateTime.parse(dateString).toLocal();
+  final Duration diff = DateTime.now().difference(dateTime);
+
+  if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
+  if (diff.inMinutes < 60) return '${diff.inMinutes}min ago';
+  if (diff.inHours < 24) return '${diff.inHours}hr ago';
+  if (diff.inDays < 7) return '${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago';
+  if (diff.inDays < 30) return '${(diff.inDays / 7).floor()} week ago';
+  if (diff.inDays < 365) return '${(diff.inDays / 30).floor()} month ago';
+
+  return '${(diff.inDays / 365).floor()} year ago';
+}
 String changeDateFormatUDHA(String? strDate) {
   if (strDate == null || strDate.isEmpty) return "N/A";
-
   try {
     DateTime parsed = DateTime.parse(strDate);
     String formattedDate = DateFormat('d MMM, yyyy hh:mm a').format(parsed.toLocal());

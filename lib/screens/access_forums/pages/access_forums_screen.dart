@@ -1,5 +1,8 @@
 
+import 'dart:developer';
+
 import 'package:bahamas_constituent/screens/access_forums/provider/access_forums_provider.dart';
+import 'package:intl/intl.dart';
 
 import '../../../utils/app_imports.dart';
 import '../widgets/access_forums_widget.dart';
@@ -80,14 +83,15 @@ provider.fetchForum(context);
                   return   AccessForumsWidget(
                     image: forumData?.image ?? "",
                     title: forumData?.name ?? "",
-                 time: changeDateFormatHr(forumData!.updatedAt),
-                 newThreadsNumber: forumData.newThreadCount.toString(),
-                 membersNumber: forumData.totalMembers.toString(),
-                 threadsNumber: forumData.totalThreads.toString(),
-                 commentsNumber: forumData.totalComments.toString(),
+
+                 time: forumData?.lastCheckedAt == null ? "" :changeDateFormatLocalHr(forumData?.lastCheckedAt),
+                 newThreadsNumber: forumData?.newThreadCount.toString(),
+                 membersNumber: forumData?.totalMembers.toString(),
+                 threadsNumber: forumData?.totalThreads.toString(),
+                 commentsNumber: forumData?.totalComments.toString(),
                  onTap: () => Navigator.pushNamed(context,AppRoutes.threadList, arguments: {
-                   "title" : forumData.name,
-                   "forumID" : forumData.id,
+                   "title" : forumData?.name,
+                   "forumID" : forumData?.id,
                  }),
                   );
                 },);

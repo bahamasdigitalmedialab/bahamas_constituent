@@ -1,14 +1,11 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../screens/polls_and_surveys/models/poll_average_model.dart';
 import '../../../screens/polls_and_surveys/models/pollsSurveyQuestion_model.dart';
 import '../../../screens/polls_and_surveys/models/polls_and_surveys_model.dart';
 import '../../../utils/app_imports.dart';
-import '../../../utils/utils.dart';
-import '../api/api_constants.dart';
-import '../storage/local_config.dart';
+
 class PollsRepository {
 
   //fetch list
@@ -31,7 +28,16 @@ class PollsRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return PollsAndSurveysModel.fromJson(jsonResponse);
       } else {
@@ -39,8 +45,8 @@ class PollsRepository {
         return null;
       }
     } catch (e, stack) {
-      print("Error fetching polls & surveys: $e");
-      print("Error fetching polls & surveys: $stack");
+      log("Error fetching polls & surveys: $e");
+      log("Error fetching polls & surveys: $stack");
       Utils.toastMessage("An error occurred while loading polls & surveys");
       return null;
     }
@@ -83,8 +89,8 @@ class PollsRepository {
         return null;
       }
     } catch (e, stack) {
-      print("Error fetching polls & surveys: $e");
-      print("Error fetching polls & surveys: $stack");
+      log("Error fetching polls & surveys: $e");
+      log("Error fetching polls & surveys: $stack");
       Utils.toastMessage("An error occurred while loading polls & surveys");
       return null;
     }
@@ -96,7 +102,6 @@ class PollsRepository {
 
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
-
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
       return null;
@@ -130,7 +135,7 @@ class PollsRepository {
         return null;
       }
     } catch (e) {
-      print("Error creating poll: $e");
+      log("Error creating poll: $e");
       Utils.toastMessage("An error occurred while creating poll");
       return null;
     }
@@ -155,7 +160,16 @@ class PollsRepository {
       log("this is final url for create poll ==> $url");
       final response = await http.post(url, headers: headers, body:jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return PollsResponse.fromJson(jsonResponse);
       } else {
@@ -163,7 +177,7 @@ class PollsRepository {
         return null;
       }
     } catch (e) {
-      print("Error creating poll: $e");
+      log("Error creating poll: $e");
       Utils.toastMessage("An error occurred while creating poll");
       return null;
     }
@@ -178,25 +192,32 @@ class PollsRepository {
       Utils.toastMessage("Authentication token not found");
       return null;
     }
-
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
     };
-
     try {
       log("this is final url for delete poll ==? $url");
-      final response = await http.post(url, headers: headers);
+      final response = await http.put(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
-      if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
+final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      }
+      else if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return PollsResponse.fromJson(jsonResponse);
       } else {
         Utils.toastMessage(jsonResponse['message'] ?? "Failed to Delete polls & surveys");
         return null;
       }
     } catch (e) {
-      print("Error fetching polls & surveys: $e");
+      log("Error fetching polls & surveys: $e");
       Utils.toastMessage("An error occurred while deleting polls & surveys");
       return null;
     }
@@ -220,9 +241,18 @@ class PollsRepository {
     };
 
     try {
-      final response = await http.post(url, headers: headers);
+      final response = await http.put(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 || jsonResponse['statusText'] == "SUCCESS") {
         return PollsResponse.fromJson(jsonResponse);
       } else {
@@ -230,8 +260,8 @@ class PollsRepository {
         return null;
       }
     } catch (e, stacked) {
-      print("Error fetching polls & surveys: $e");
-      print("Error fetching polls & surveys: $stacked");
+      log("Error fetching polls & surveys: $e");
+      log("Error fetching polls & surveys: $stacked");
       Utils.toastMessage("An error occurred while Change Status Of polls/surveys");
       return null;
     }
@@ -257,7 +287,16 @@ class PollsRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return PollResultModel.fromJson(jsonResponse);
       } else {
@@ -265,7 +304,7 @@ class PollsRepository {
         return null;
       }
     } catch (e) {
-      print("Error fetching poll/survey Result: $e");
+      log("Error fetching poll/survey Result: $e");
       Utils.toastMessage("An error occurred while loading poll/survey's Result");
       return null;
     }
@@ -289,7 +328,16 @@ class PollsRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return PollQuestionListModel.fromJson(jsonResponse);
       } else {
@@ -297,7 +345,7 @@ class PollsRepository {
         return null;
       }
     } catch (e) {
-      print("Error fetching poll/survey Questions: $e");
+      log("Error fetching poll/survey Questions: $e");
       Utils.toastMessage("An error occurred while loading poll/survey's Questions");
       return null;
     }
@@ -328,15 +376,26 @@ class PollsRepository {
       log("this is response code ==> ${response.statusCode}");
 
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return PollsResponse.fromJson(jsonResponse);
       } else {
         Utils.toastMessage(jsonResponse['message'] ?? "Failed to Submit Response");
-        return null;
+        // return null;
+        return PollsResponse(status: 100, statusText: "failed", message: "failed", exeTime: 1);
       }
     } catch (e, stack) {
-      print("Error Submitting Response Error: $e");
-      print("Error Submitting Response Error: $stack");
+      log("Error Submitting Response Error: $e");
+      log("Error Submitting Response Error: $stack");
       Utils.toastMessage("An error occurred while Submitting Response");
       return null;
     }

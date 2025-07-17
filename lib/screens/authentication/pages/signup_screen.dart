@@ -25,12 +25,13 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
       constituency.fetchCountries(context);
       constituency.fetchStatesByCountry();
       sp?.putString(LocalConfig.selectCountry, "17");
-      sp?.putString(LocalConfig.selectState, "3593");
+      sp?.putString(LocalConfig.selectState, "");
 // country.fetchCountries(context);
 // context.read<ConstituencyProvider>().fetchConstituencies(context);
 // context.read<CountryProvider>().fetchCountries(context);
     },);
   }
+
 @override
   void didChangeDependencies() {
     // TODO: implement didChangeDependencies
@@ -40,6 +41,52 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
   provider2.fetchStatesByCountry();
 
     super.didChangeDependencies();
+  }
+
+
+
+  final Map<String, RegExp> postalCodeRegex = {
+    '233': RegExp(r'^\d{5}(-\d{4})?$'), // 12345 or 12345-6789
+    'US': RegExp(r'^\d{5}(-\d{4})?$'), // 12345 or 12345-6789
+    'IN': RegExp(r'^\d{6}$'), // 6-digit Indian PIN code
+    '101': RegExp(r'^\d{6}$'), // 6-digit Indian PIN code
+    'CA': RegExp(r'^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$'), // Canadian postal code
+    '39': RegExp(r'^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$'), // Canadian postal code
+    'UK': RegExp(r'^[A-Za-z]{1,2}\d[A-Za-z\d]?\s?\d[A-Za-z]{2}$'), // UK postcode
+    '232': RegExp(r'^[A-Za-z]{1,2}\d[A-Za-z\d]?\s?\d[A-Za-z]{2}$'), // UK postcode
+    'DE': RegExp(r'^\d{5}$'), // Germany
+    '82': RegExp(r'^\d{5}$'), // Germany
+    'FR': RegExp(r'^\d{5}$'), // France
+    '75': RegExp(r'^\d{5}$'), // France
+    'AU': RegExp(r'^\d{4}$'), // Australia
+    '14': RegExp(r'^\d{4}$'), // Australia
+    'JP': RegExp(r'^\d{3}-\d{4}$'), // Japan
+    '109': RegExp(r'^\d{3}-\d{4}$'), // Japan
+    'BR': RegExp(r'^\d{5}-\d{3}$'), // Brazil
+    '31': RegExp(r'^\d{5}-\d{3}$'), // Brazil
+    'ZA': RegExp(r'^\d{4}$'), // South Africa
+    '204': RegExp(r'^\d{4}$'), // South Africa
+    // Add more countries as needed
+  };
+  String? validatePostalCode(String value, String countryCode) {
+    final trimmedValue = value.trim();
+    if (trimmedValue.length < 3) {
+      return 'Postal code must be at least 3 characters';
+    }
+    // ❌ Disallow multiple zeros like "000000", "0000", etc.
+    if (RegExp(r'^0+$').hasMatch(trimmedValue)) {
+      return 'Invalid Postal Code';
+      // return 'Invalid Postal code cannot be all zeros';
+    }
+    final pattern = postalCodeRegex[countryCode.toUpperCase()];
+    if (pattern == null) {
+      return null ;
+      // 'No validation available for this country';
+    }
+    if (!pattern.hasMatch(value.trim())) {
+      return 'Invalid postal Code';
+    }
+    return null;
   }
   @override
   Widget build(BuildContext context) {
@@ -154,12 +201,12 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                         fontWeight: FontWeight.w600,
                         color: AppColors.blackBlue,),),
                       onChanged: (value) {
-                        print("Selected Constituency: $value");
+                        log("Selected Constituency: $value");
                         final selected = consituency.constituencies
                             .firstWhere((c) => c.name == value);
                         // authProvider.setConstituencyId(selected.id);
                         sp?.putString(LocalConfig.selectConstituency, selected.id);
-                        print("Selected ID: ${selected.id}");
+                        log("Selected ID: ${selected.id}");
                       },
                     ),
                       if(consituency.countriesNames.isNotEmpty)
@@ -172,11 +219,11 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                         fontWeight: FontWeight.w600,
                         color: AppColors.blackBlue,),),
                           onChanged: (value) async {
-                            print("Dropdown changed: $value");
+                            log("Dropdown changed: $value");
                             final selected = consituency.countries.firstWhere((c) => c.name == value);
                             sp?.putString(LocalConfig.selectCountry, selected.id.toString());
                             consituency.setCountryId(selected.id);
-                            print("Calling fetchStatesByCountry with ID: ${selected.id}");
+                            log("Calling fetchStatesByCountry with ID: ${selected.id}");
                            await consituency.fetchStatesByCountry();
 
                             // setState(() {
@@ -204,19 +251,19 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                           return BahamasDropDown(
                           items: consituency.statesName ?? [],
                           hintText: "Select States",
-                            initialItem: consituency.statesName[0],
+                            initialItem: null,
+                            // initialItem: consituency.statesName[0],
                             isSearch: true,
                           label: Text("Select State",style: TextStyle(    fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: AppColors.blackBlue,),),
-
                           onChanged: (value) {
-                            print("Selected Country: $value");
+                            log("Selected Country: $value");
                             final selected = consituency.states
                                 .firstWhere((c) => c.name == value);
                             sp?.putString(LocalConfig.selectState, selected.id.toString());
                             consituency.setStateId(selected.id);
-                            print("Selected ID: ${selected.id}");
+                            log("Selected ID: ${selected.id}");
                           },
                           );
                         }
@@ -238,18 +285,17 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                     //     print("Selected Pin Code: ${selected.id}");
                     //   },
                     // ),
-
-
-
+                      sp?.getString(LocalConfig.selectCountry) == "17" ? SizedBox.shrink():
                       BahamasTextFormField(
                         controller: authProvider.pinCodeController,
+                        autoValidateMode: AutovalidateMode.disabled,
+                        validator: (value) => validatePostalCode(value ?? '', sp?.getString(LocalConfig.selectCountry)), // dynamic country code
                         label: "Pin Code ",
                         hintText: "Enter Pin code ",
                         inputFormatters: [LengthLimitingTextInputFormatter(25), FilteringTextInputFormatter.digitsOnly],
                         // inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         // suffixIcon: Icon(Icons.keyboard_arrow_down),
                         keyboardType: TextInputType.number,
-
                       ),
                       BahamasTextFormField(
                         label: "Enter Password",
@@ -268,12 +314,14 @@ final constituency = Provider.of<ConstituencyProvider>(context,listen: false);
                         validator: (value) {
                           // RegExp regex =
                           // RegExp(r'^(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[a-z]).{8,}$');
-                          RegExp regex =RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$');
+                          // RegExp regex =RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$');
+                          final regex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%\^&\*])[A-Za-z\d!@#\$%\^&\*]{8,}$');
+
                           if (value!.isEmpty) {
                             return 'Please enter password';
                           } else {
                             if (!regex.hasMatch(value)) {
-                              return 'Enter valid password [password Must Contain AtLeast 1 UpperCase, 1 Lower Case, 1 Special Case And Minimum 8 Character]';
+                              return 'Enter valid password [password Must Contain AtLeast 1 UpperCase, 1 Lower Case,1 Number, 1 Special Case And Minimum 8 Character]';
                             } else {
                               return null;
                             }

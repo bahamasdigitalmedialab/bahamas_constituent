@@ -230,10 +230,16 @@ class _RsvpSubmitScreenState extends State<RsvpSubmitScreen> {
                               ),
                             ),
                             SizedBox(width: 10),
-                            Image.asset(
-                              AppAssets.gpsIcon,
-                              height: 55,
-                              width: 55,
+                            GestureDetector(
+                              onTap: () => eventProvider.openMapLocation(
+                                eventData.latitude ?? 12.33,
+                                eventData.longitude ?? 12.33,
+                              ),
+                              child: Image.asset(
+                                AppAssets.gpsIcon,
+                                height: 55,
+                                width: 55,
+                              ),
                             ),
                           ],
                         ),

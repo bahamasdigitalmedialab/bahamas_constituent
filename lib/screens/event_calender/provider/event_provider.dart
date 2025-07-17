@@ -38,6 +38,8 @@ class EventProvider extends ChangeNotifier {
 
   EventListDocs? _eventListModel;
   EventListDocs? get eventListModel => _eventListModel;
+  EventListDocs? _upEventListModel;
+  EventListDocs? get upEventListModel => _upEventListModel;
   EventDetails? _eventDetailModel;
   EventDetails? get eventDetailModel => _eventDetailModel;
   AttendeeListModel? _attendeeList;
@@ -511,15 +513,51 @@ notifyListeners();
   notifyListeners();
 
 }
+  Future<void> fetchUpEventByDate(String date) async {
+
+  // final eventRepo = EventRepository();
+    final prefs = await SharedPreferences.getInstance();
+// final date = changeDateYMD(DateTime.now().toString());
+    setLoading(true);
+notifyListeners();
+    final todayDate = changeDateYMD(DateTime.now().toString());
+    if(date == todayDate) {
+      final response = await eventRepo.fetchEventList("filter=Upcoming");
+      if (response?.status && response?.statusText == "List") {
+        setLoading(false);
+        _upEventListModel = EventListDocs.fromJson(response?.body["data"]["list"]);
+        notifyListeners();
+      }
+    }else {
+      final response = await eventRepo.fetchEventList("date=$date");
+
+      log("response in provider ==> ${response?.status}");
+      if (response?.status && response?.statusText == "List") {
+        setLoading(false);
+        _upEventListModel =  _upEventListModel = EventListDocs.fromJson(response?.body["data"]["list"]);
+        notifyListeners();
+      }
+    }
+  // final response = await eventRepo.fetchEventList("date=$date");
+  // log("response in provider ==> ${response?.status} and response ${response?.statusText}");
+  // if(response?.status && response?.statusText == "List" ){
+  //   _upEventListModel = EventListDocs.fromJson(response?.body["data"]["list"]);
+  //   setLoading(false);
+  //   notifyListeners();
+  // }
+  setLoading(false);
+  notifyListeners();
+
+}
   Future<void> fetchUpcomingEvent() async {
   // final eventRepo = EventRepository();
     setLoading(true);
 notifyListeners();
 
-  final response = await eventRepo.fetchEventList("filter=upcoming");
+  final response = await eventRepo.fetchEventList("filter=Upcoming");
   log("response in provider ==> ${response?.status}");
   if(response?.status && response?.statusText == "List"){
-    _upcomingEventList =     EventListDocs.fromJson(response?.body["data"]["list"]);
+    _upcomingEventList = EventListDocs.fromJson(response?.body["data"]["list"]);
 
     setLoading(false);
     notifyListeners();
@@ -533,7 +571,7 @@ notifyListeners();
     setLoading(true);
 notifyListeners();
 
-  final response = await eventRepo.fetchEventList("filter=completed");
+  final response = await eventRepo.fetchEventList("filter=Completed");
   log("response in completed event provider ==> ${response?.status}");
   if(response?.status && response?.statusText == "List"){
     _completedEventList = EventListDocs.fromJson(response?.body["data"]["list"]);

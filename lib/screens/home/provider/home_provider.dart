@@ -25,10 +25,7 @@ class HomeProvider extends ChangeNotifier {
   }
   Future<void> fetchHome(BuildContext context) async {
     setLoading(true);
-
     final result = await HomeRepo().fetchHomeData(dateSelected);
-
-
     log("fetch home data called && response is ${result?.statusText}");
     if (result != null && result.statusText == "SUCCESS") {
       homeData = HomeData.fromJson(result.body['data']);
@@ -36,12 +33,9 @@ class HomeProvider extends ChangeNotifier {
       setLoading(false);
       notifyListeners();
     } else {
-      // setLoading(false);
-      setLoading(false);
       Utils.toastMessage("Failed to load home data");
+      setLoading(false);
     }
-
-
     notifyListeners();
     // notifyListeners();
   }

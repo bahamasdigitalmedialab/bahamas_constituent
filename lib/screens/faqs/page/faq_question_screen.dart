@@ -43,9 +43,13 @@ class _FaqQuestionsScreenState extends State<FaqQuestionsScreen> {
                   itemCount: question?.length ?? 0,
                   itemBuilder: (context, index) {
                     final questionData = question?[index];
-                    return FaqExpansionTile(
-                      question: questionData?.question ?? "",
-                      answer: questionData?.answer ?? "",
+                    return Container(
+
+                      margin: const EdgeInsets.symmetric(horizontal: 5.0),
+                      child: FaqExpansionTile(
+                        question: questionData?.question ?? "",
+                        answer: questionData?.answer ?? "",
+                      ),
                     );
                   },
                 ),
@@ -72,8 +76,7 @@ class FaqExpansionTile extends StatelessWidget {
     return ExpansionTile(
       dense: true,
  initiallyExpanded: false,
-
- childrenPadding: EdgeInsets.symmetric(horizontal: 15),
+ // childrenPadding: EdgeInsets.symmetric(horizontal: 15),
       title: BahamasTextWidget(
       text:   question,
           textAlign: TextAlign.start,
@@ -89,7 +92,7 @@ enabled: true,
         BahamasTextWidget(
           text:  answer,
           textAlign: TextAlign.start,
-            fontSize: 12.sp,
+            fontSize: 13.sp,
             fontWeight: FontWeight.w600,
             color: AppColors.blackBlue,
 

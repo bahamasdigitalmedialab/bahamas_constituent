@@ -28,7 +28,7 @@ class ConstituencyProvider with ChangeNotifier {
 
   dynamic countryId = "17";
   Future<void> setCountryId(dynamic value) async {
-    print("Selected City ID: $value");
+    log("Selected City ID: $value");
     countryId = value;
     _states = [];
     await fetchStatesByCountry();
@@ -36,7 +36,7 @@ class ConstituencyProvider with ChangeNotifier {
   }
   dynamic stateId = "3870";
   setStateId(dynamic value){
-    print("Selected State ID: $value");
+    log("Selected State ID: $value");
     // fetchStatesByCountry(NavigatorService.navigatorKey.currentContext!);
 
     stateId = value;
@@ -131,8 +131,8 @@ class ConstituencyProvider with ChangeNotifier {
       try {
         response = await commanRepo.fetchStatesByCountry(headers, countryId.toString());
       } catch (e,stac) {
-        print("Error during API call: $e");
-        print("Error during API call: $stac");
+        log("Error during API call: $e");
+        log("Error during API call: $stac");
         return;
       }
 
@@ -150,8 +150,8 @@ class ConstituencyProvider with ChangeNotifier {
         log("API returned false status");
       }
     } catch (e, stacktrace) {
-      print("Exception in fetchStatesByCountry: $e");
-      print("Stacktrace: $stacktrace");
+      log("Exception in fetchStatesByCountry: $e");
+      log("Stacktrace: $stacktrace");
     }
   }
 

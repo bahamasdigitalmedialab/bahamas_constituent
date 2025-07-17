@@ -19,7 +19,7 @@ class AuthRepository{
   Future<ResponseHelper?>VerifySignupOtpApi(dynamic data, dynamic headers) async {
     try {
 
-      print(data.toString());
+      log(data.toString());
       ResponseHelper? response = await _apiServices.getPostApiResponse(BhamasaApiConstant.verifyotpApiUrl, data, headers);
 
       return response;
@@ -37,8 +37,10 @@ class AuthRepository{
       return response;
     } catch (e) {
 
+      return ResponseHelper(null, "failed", null, "failed", "failed");
 
-      rethrow;
+
+      // rethrow;
     }
   }
 

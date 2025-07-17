@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:bahamas_constituent/screens/access_bill_proposed/provider/bill_proposal_provider.dart';
 import 'package:bahamas_constituent/screens/issues/provider/issue_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
@@ -69,7 +70,7 @@ final googleMapKey = "AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs";
       final location_plugin.LocationData currentLocation = await location.getLocation();
       return LatLng(currentLocation.latitude!, currentLocation.longitude!);
     } catch (e) {
-      print("Error fetching location: $e");
+      log("Error fetching location: $e");
       return null;
     }
   }
@@ -104,6 +105,7 @@ final googleMapKey = "AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs";
     });
     final eventProvider = Provider.of<EventProvider>(context, listen: false);
     final issueProvider = Provider.of<IssueProvider>(context, listen: false);
+    final billProvider = Provider.of<BillProposalProvider>(context, listen: false);
     List<Placemark> placemarks = await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
 
     if (placemarks.isNotEmpty) {
@@ -112,6 +114,8 @@ final googleMapKey = "AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs";
           "${place.locality}, ${place.administrativeArea}, ${place.postalCode}, ${place.country}";
       issueProvider.setLocation(latLng.latitude.toString(), latLng.longitude.toString(), fullAddress);
       issueProvider.setVenueController(fullAddress);
+      billProvider.setLocation(latLng.latitude.toString(), latLng.longitude.toString(), fullAddress);
+      billProvider.setVenueController(fullAddress);
       eventProvider.setLocation(latLng.latitude.toString(), latLng.longitude.toString(), fullAddress);
       eventProvider.setVenueController(fullAddress);
     }
@@ -144,8 +148,9 @@ final googleMapKey = "AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs";
         });
       }
     } catch (e) {
-      print("Error fetching places: $e");
+      log("Error fetching places: $e");
     } finally {
+
       setState(() {
         isLoading = false;
       });
@@ -185,15 +190,19 @@ final googleMapKey = "AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs";
         mapController.animateCamera(CameraUpdate.newLatLngZoom(latLng, 15));
         final eventProvider = Provider.of<EventProvider>(context, listen: false);
         final issueProvider = Provider.of<IssueProvider>(context, listen: false);
+        final billProvider = Provider.of<BillProposalProvider>(context, listen: false);
+
         eventProvider.setLocation(lat.toString(), lng.toString(), prediction.description);
         issueProvider.setLocation(latLng.latitude.toString(), latLng.longitude.toString(), prediction.description);
+        billProvider.setLocation(latLng.latitude.toString(), latLng.longitude.toString(), prediction.description);
+        billProvider.setVenueController(prediction.description);
         issueProvider.setVenueController(prediction.description);
         eventProvider.setVenueController(prediction.description);
       }
     } catch (e, stacked) {
       Utils.toastMessage("Failed to fetch place details");
       log("Failed to fetch place details e :$e");
-      print("Failed to fetch place details stacked :$stacked");
+      log("Failed to fetch place details stacked :$stacked");
     }
   }
 
@@ -307,7 +316,7 @@ final googleMapKey = "AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs";
 
               // Submit Button
               Positioned(
-                bottom: 20,
+                bottom: MediaQuery.of(context).padding.bottom + 10,
                 left: 75,
                 right: 75,
                 child: BahamasButton(

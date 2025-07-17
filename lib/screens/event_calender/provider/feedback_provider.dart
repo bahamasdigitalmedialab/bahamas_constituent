@@ -148,7 +148,7 @@ log("this is response provider ==> ${response?.statusText}");
           setButtonLoading(false);
           Utils.greenToastMessage("SuccessFully Submitted FeedBack");
           // Navigator.popAndPushNamed(NavigatorService.navigatorKey.currentContext!, AppRoutes.eventCalender);
-          print("Feedback submitted successfully");
+          log("Feedback submitted successfully");
         } else if(response?.message== "You have already submit feedback for this event."){
           setButtonLoading(false);
           Utils.toastMessage("You have already submit feedback for this event.");
@@ -158,7 +158,7 @@ log("this is response provider ==> ${response?.statusText}");
           // Utils.toastMessage(response!.statusText);
           // setLoading(false);
           setButtonLoading(false);
-          print("Failed to submit feedback: ${response?.statusText}");
+          log("Failed to submit feedback: ${response?.statusText}");
         }
 notifyListeners();
     }

@@ -12,6 +12,7 @@ import 'package:bahamas_constituent/screens/terms_and_policies/provider/term_pro
 import 'package:nested/nested.dart';
 import 'package:provider/provider.dart';
 
+import '../screens/access_bill_proposed/provider/bill_proposal_provider.dart';
 import '../screens/access_forums/provider/access_forums_provider.dart';
 import '../screens/access_forums/provider/thread_provider.dart';
 import '../screens/authentication/provider/authentication_provider.dart';
@@ -40,6 +41,10 @@ class AppProvider {
     ChangeNotifierProvider(create: (context) => SignUpProvider()),
     ChangeNotifierProvider(create: (context) => OtpProvider()),
     ChangeNotifierProvider(create: (context) => LoginProvider()),
+
+
+    //Bill Proposed Provider
+    ChangeNotifierProvider(create: (context) => BillProposalProvider()),
 
     ChangeNotifierProvider(create: (context) => ConstituencyProvider()),
     ChangeNotifierProvider(create: (context) => CountryProvider()),

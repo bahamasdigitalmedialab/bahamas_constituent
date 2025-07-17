@@ -25,8 +25,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
     );
   }
 @override
-  void initState() {
-    // TODO: implement initState
+  void initState() {    // TODO: implement initState
   WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
 final provider = Provider.of<ThreadProvider>(context, listen : false);
 provider.fetchThreadComments(widget.threadID);
@@ -96,7 +95,7 @@ provider.fetchThreadDetail(widget.threadID);
     final threadProvider =
     Provider.of<ThreadProvider>(context, listen: false);
     return Scaffold(
-      appBar: CommonAppbar(title: widget.pageTitle),
+      appBar: CommonAppbar(title: widget.pageTitle,),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -163,6 +162,8 @@ provider.fetchThreadDetail(widget.threadID);
             return threadProvider.isLoading? Center(child: CircularProgressIndicator(),):
             RefreshIndicator(
               onRefresh: () {
+                threadProvider.fetchThreadDetail(widget.threadID);
+
                 return threadProvider.fetchThreadComments(widget.threadID);
               },
               child: SingleChildScrollView(
@@ -235,13 +236,13 @@ provider.fetchThreadDetail(widget.threadID);
                                   width: 14.w, height: 14.w),
                               Spacer(),
                               BahamasTextWidget(
-                                  text: changeDateFormatDHA(threadDetails.createdAt),
+                                  text: timeAgoSinceDate(threadDetails.createdAt),
                                   color: AppColors.grey,
                                   fontSize: 13.sp,
                                   overflow: TextOverflow.ellipsis,
                                   fontWeight: FontWeight.w400),
                               SizedBox(width: 5.w),
-                             threadProvider.isYou(threadDetails.id)? GestureDetector(
+                             threadProvider.isYou(threadDetails.createdBy.id)? GestureDetector(
                                   onTap: () {
                                     showModalBottomSheet(
                                       context: context,
@@ -269,10 +270,14 @@ provider.fetchThreadDetail(widget.threadID);
                                                   onTap: () {
                                                     controller.changeEdit(true, );
                                                     Navigator.of(context).pop();
-                                                    // Navigator.pushNamed(
-                                                    //   context,
-                                                    //   AppRoutes
-                                                    //       .editThreadScreen,);
+                                                    Navigator.pushNamed(
+                                                      context,
+                                                      AppRoutes
+                                                          .editThread,
+                                                    arguments: {
+                                                        "threadId" : threadDetails.id
+                                                    }
+                                                    );
                                                   },
                                                   child: Container(
                                                     height: 45.h,
@@ -618,7 +623,7 @@ provider.fetchThreadDetail(widget.threadID);
                                   width: 14.w, height: 14.w),
                               SizedBox(width: 5.w),
                               BahamasTextWidget(
-                                  text: changeDateFormatDHA(replies?.createdAt),
+                                  text: timeAgoSinceDate(replies!.createdAt),
                                   color: AppColors.grey,
                                   fontSize: 11.sp,
                                   overflow: TextOverflow.ellipsis,
@@ -626,7 +631,7 @@ provider.fetchThreadDetail(widget.threadID);
                             ],
                           ),
                           subtitle: BahamasTextWidget(
-                              text: replies?.content ?? "",
+                              text: replies.content ?? "",
                               textAlign: TextAlign.start,
                               color: AppColors.blackBlue,
                               fontSize: 12.sp,

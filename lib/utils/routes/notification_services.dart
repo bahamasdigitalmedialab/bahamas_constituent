@@ -36,10 +36,10 @@ class NotificationService {
     );
     try {
       String? token = await messaging.getToken();
-      print("FCM Token => $token");
+      log("FCM Token => $token");
       await sp?.putString(LocalConfig.fcmToken, token ?? "");
     } catch (e) {
-      print("Error getting FCM token => $e");
+      log("Error getting FCM token => $e");
     }
     Future.delayed(const Duration(seconds: 1), () {
       log("Stored FCM Token: ${sp?.getString(LocalConfig.fcmToken)}");

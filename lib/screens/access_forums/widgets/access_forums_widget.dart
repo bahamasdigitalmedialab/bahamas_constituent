@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bahamas_constituent/utils/app_imports.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -26,6 +28,7 @@ class AccessForumsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     final screenWidth = MediaQuery.of(context).size.width;
     double responsiveSize(double size) {
       return size * (screenWidth / 375);
@@ -108,7 +111,7 @@ class AccessForumsWidget extends StatelessWidget {
               ],
             ),
             hSizedBox1,
-            Row(
+            time!.isEmpty ? SizedBox.shrink():Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 BahamasTextWidget(

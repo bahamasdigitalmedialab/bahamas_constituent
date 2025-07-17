@@ -297,9 +297,9 @@ class EventRepo {
       ResponseHelper? response = await _apiServices.getGetApiResponse(url, headers, showMessage: false);
       return response;
     } catch (e) {
+return ResponseHelper(null, "failed", "token", "failed", "failed");
 
-
-      rethrow;
+      // rethrow;
     }
   }
 

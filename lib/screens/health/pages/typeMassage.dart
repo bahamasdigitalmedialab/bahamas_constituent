@@ -27,10 +27,10 @@ class TypeMassage extends StatelessWidget {
               children: <Widget>[
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => Editthread()),
-                    );
+                    // Navigator.push(
+                    //   context,
+                    //   MaterialPageRoute(builder: (context) => EditThreadScreen()),
+                    // );
                   },
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,

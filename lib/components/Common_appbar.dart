@@ -51,6 +51,8 @@ class CommonAppbar extends StatelessWidget implements PreferredSizeWidget {
           text: title,
           fontSize: 16,
           fontWeight: FontWeight.w700,
+          maxLines: 2,
+
         ),
         actions: [actions ?? const SizedBox.shrink()],
       ),

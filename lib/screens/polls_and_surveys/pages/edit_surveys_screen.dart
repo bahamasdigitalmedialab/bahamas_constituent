@@ -457,7 +457,7 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
                     },
                   ),
                   SizedBox(height: 30.h),
-                  BahamasButton(
+                 provider.buttonLoading ? Center(child : CircularProgressIndicator()):  BahamasButton(
                       textStyle: GoogleFonts.montserrat(
                         color: AppColors.white,
                         fontWeight: FontWeight.w700,

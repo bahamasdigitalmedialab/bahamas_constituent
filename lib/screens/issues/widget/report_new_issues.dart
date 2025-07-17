@@ -1,4 +1,6 @@
 
+import 'dart:developer';
+
 import '../../../utils/app_imports.dart';
 import '../provider/issue_provider.dart';
 
@@ -6,10 +8,10 @@ class ReportNewIssues extends StatefulWidget {
   const ReportNewIssues({super.key});
 
   @override
-  State<ReportNewIssues> createState() => _SignupScreenState();
+  State<ReportNewIssues> createState() => _ReportNewIssuesState();
 }
 
-class _SignupScreenState extends State<ReportNewIssues> {
+class _ReportNewIssuesState extends State<ReportNewIssues> {
   final _issueKey = GlobalKey<FormState>();
 @override
   void initState() {
@@ -17,6 +19,8 @@ class _SignupScreenState extends State<ReportNewIssues> {
   WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
     final provider = Provider.of<IssueProvider>(context, listen: false);
     provider.clearController();
+    provider.fetchCategoryList();
+    provider.category == "";
     // provider.clearVenueData();
 
     // provider.clearVenueData();
@@ -38,6 +42,7 @@ class _SignupScreenState extends State<ReportNewIssues> {
       onPopInvokedWithResult: (didPop, result) {
           final provider = Provider.of<IssueProvider>(context, listen: false);
           provider.clearVenueData();
+          provider.fetchCategoryList();
       },
       child: Scaffold(
 
@@ -45,6 +50,7 @@ class _SignupScreenState extends State<ReportNewIssues> {
         body: Consumer<IssueProvider>(
             builder: (context, issueProvider, child) {
               return Form(
+                autovalidateMode: AutovalidateMode.disabled,
                 key: _issueKey,
                 child: ListView(
                   children: [
@@ -54,6 +60,8 @@ class _SignupScreenState extends State<ReportNewIssues> {
                         children: [
                           hSizedBox1,
                           BahamasTextFormField(
+                            autoValidateMode: AutovalidateMode.disabled,
+
                             controller:issueProvider.titleController ,
                             label: "Issue Title",
                             hintText: "Enter Issue Title",
@@ -67,6 +75,8 @@ class _SignupScreenState extends State<ReportNewIssues> {
                             inputFormatters: [LengthLimitingTextInputFormatter(50)],
                           ),
                           BahamasTextFormField(
+                            autoValidateMode: AutovalidateMode.disabled,
+
                             controller:issueProvider.descriptionController ,
                             // isValidator: true,
 
@@ -157,6 +167,71 @@ class _SignupScreenState extends State<ReportNewIssues> {
                             // hintText: "Enter Location",
                             inputFormatters: [LengthLimitingTextInputFormatter(25)],
                           ),
+                          SizedBox(height: 20.h),
+
+                          issueProvider.categoryNames.isEmpty  ? SizedBox.shrink() : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              BahamasTextWidget(
+                                  text: "Select Category",
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.blackBlue,
+                              ),
+                              SizedBox(height: 10.h),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: AppColors.white,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.4),
+                                      blurRadius: 4,
+                                      offset: Offset(0, 0),
+                                    ),
+                                  ],
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 15.w),
+                                  child: DropdownButton(
+                                    hint: issueProvider.category.isEmpty
+                                        ? Text('Select category')
+                                        : Text(issueProvider.category),
+                                    isExpanded: true,
+
+                                    underline: SizedBox(),
+
+                                    // value: eventProvider.category.isEmpty ? "Select Category": eventProvider.category,
+                                    // value: eventProvider.category,
+                                    icon: Icon(Icons.keyboard_arrow_down_outlined,
+                                        color: AppColors.blackBlue, size: 27.r),
+                                    items: issueProvider.categoryNames.map((item) {
+                                      return DropdownMenuItem(
+                                          value: item,
+                                          child: Text(
+                                            item.toString(),
+                                            style: GoogleFonts.montserrat(
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.blackBlue),
+                                          ));
+                                    }).toList(),
+                                    onChanged: (value) {
+                                      // final selected = eventProvider.categories
+                                      //     .firstWhere((c) => c.name == value);
+                                      issueProvider.changeCategory(
+                                          (value ?? "").toString(),
+                                          issueProvider.categoryIds[issueProvider
+                                              .categoryNames
+                                              .indexOf((value ?? "").toString())]);
+                                      log("this is selected CategoryId ==> ${issueProvider.categoryId}");
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 10.h),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -246,7 +321,7 @@ class _SignupScreenState extends State<ReportNewIssues> {
                                   );
                                   // issueProvider.pickImage(ImageSource.gallery);
                                 },
-                                child: Container(
+                                child: issueProvider.isImageLoading ? Center(child: CircularProgressIndicator(),):Container(
                                   width: w,
                                   padding: EdgeInsets.all(20),
                                   decoration: BoxDecoration(
@@ -344,6 +419,9 @@ class _SignupScreenState extends State<ReportNewIssues> {
                                     issueProvider.venueController.text.trim() ==""
                                     ){
                                       Utils.toastMessage("Please Select Place or Venue");
+                                    }else if (issueProvider.category.isEmpty) {
+                                      Utils.toastMessage(
+                                          "Please Select Issue Cateogry Category");
                                     }
                                     else {
                                       issueProvider.createIssue();

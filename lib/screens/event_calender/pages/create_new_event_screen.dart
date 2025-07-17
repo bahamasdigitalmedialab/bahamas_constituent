@@ -147,7 +147,7 @@
 //                           ? eventProvider.startEndDateTime: "Enter date & time",
 //                       suffixIcon: InkWell(
 //                         onTap: () async {
-//                           print("clicked");
+//                           log("clicked");
 //
 //                           final List<DateTime>? dateTime =
 //                               await showOmniDateTimeRangePicker(context: context);

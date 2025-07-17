@@ -210,7 +210,21 @@ class ChatProvider with ChangeNotifier {
     _totalUnreadMessages = value;
     notifyListeners();
   }
-
+  Stream<int> getUserUnreadCountStream(String currentUser) {
+    return FirebaseFirestore.instance
+        .collection('chats')
+        .where('participants', arrayContains: currentUser)
+        .snapshots()
+        .map((snapshot) {
+      int total = 0;
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final count = (data['perUserUnreadCount'] ?? {})[currentUser];
+        total += int.tryParse(count?.toString() ?? '0') ?? 0;
+      }
+      return total;
+    });
+  }
   String formatLastActive(DateTime? lastActive) {
     if (lastActive == null) return 'Offline';
 
@@ -276,6 +290,9 @@ class ChatProvider with ChangeNotifier {
 
   Future<void> markMessagesAsRead(String chatId, String currentUserId) async {
     await _service.markMessagesAsRead(chatId, currentUserId);
+  }
+  Future<void> updateUserStatus(bool isLogin) async {
+    await _service.updateUserStatus(isLogin);
   }
 
   List<ChatListItem> userChats = [];
@@ -356,7 +373,6 @@ class ChatProvider with ChangeNotifier {
           return items;
         });
   }
-
   Future<String> uploadImageToFirebase(XFile image) async {
     return await _service.uploadImage(image);
   }

@@ -1,9 +1,13 @@
 import 'package:bahamas_constituent/screens/calender/pages/rate_screen.dart';
+import 'package:bahamas_constituent/screens/health/pages/editThread.dart';
 import 'package:bahamas_constituent/screens/health/pages/health.dart';
 import 'package:bahamas_constituent/screens/manage_policy/pages/manage_policy_screen.dart';
 import 'package:bahamas_constituent/screens/terms_and_policies/widgets/about_us_screen.dart';
 import 'package:bahamas_constituent/utils/routes/routes.dart';
 import 'package:flutter/cupertino.dart';
+import '../../screens/access_bill_proposed/pages/bill_proposal_detail.dart';
+import '../../screens/access_bill_proposed/pages/bill_proposed.dart';
+import '../../screens/access_bill_proposed/widget/bill_propose_Screen.dart';
 import '../../screens/access_forums/pages/access_forums_screen.dart';
 import '../../screens/authentication/pages/account_created_successfully_screen.dart';
 import '../../screens/authentication/pages/forgot_password_screen.dart';
@@ -18,6 +22,7 @@ import '../../screens/event_calender/pages/completed_event_details_screen.dart';
 import '../../screens/event_calender/pages/event_calender_screen.dart';
 import '../../screens/event_calender/pages/location_picker_screen.dart';
 import '../../screens/faqs/page/faq_question_screen.dart';
+import '../../screens/health/pages/create_thread.dart';
 import '../../screens/health/pages/reply_screen.dart';
 import '../../screens/home/pages/dashboard_screen.dart';
 import '../../screens/issues/pages/issue_detailed.dart';
@@ -72,9 +77,20 @@ return {
      AppRoutes.dashboard: (context) => const DashboardScreen(),
      AppRoutes.addMember: (context) => const AddMemberScreen(),
     AppRoutes.accessForums: (context) => const AccessForumsScreen(),
+    AppRoutes.createThread: (context) {
+      Map arguments = args as Map;
+      return CreateNewThread(
+        forumId : arguments["forumId"],
+      );
+    },
+
+     AppRoutes.editThread: (context){
+      Map arguments = args as Map;
+      return   EditThreadScreen(
+        threadId : arguments['threadId']
+      );
+     },
     AppRoutes.threadList: (context) {Map arguments = args as Map;return  Health(title : arguments["title"],forumID : arguments["forumID"],);
-
-
     },
      AppRoutes.threadReply: (context) {
       Map arguments = args as Map;
@@ -83,6 +99,17 @@ pageTitle: arguments['pageTitle'],
 threadID: arguments['threadID'],
       );
      },
+  /// Bill Proposed
+     AppRoutes.billProposedScreen: (context) => const BillProposedScreen(),
+     AppRoutes.proposeBillScreen: (context) => const ProposeBillScreen(),
+  AppRoutes.billDetailScreen: (context) {
+    Map arguments =  args as Map;
+    return BillDetailScreen(
+      issueId: arguments["issueId"],
+    );
+  },
+
+
      AppRoutes.issuesReported: (context) => const IssuesReportedScreen(),
      AppRoutes.issueDetailed: (context) {
       Map arguments =  args as Map;

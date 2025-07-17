@@ -27,7 +27,8 @@ class _AddNewPollScreenState extends State<AddNewPollScreen> {
   Widget build(BuildContext context) {
     // final provider = context.watch<PollsAndSurveysProvider>();
 // final provider = context.read<PollsAndSurveysProvider>();
-
+DateTime? launchDate;
+DateTime closingDate = DateTime.now();
     return Scaffold(
       appBar: CommonAppbar(title: 'Add new poll'),
       body: SingleChildScrollView(
@@ -394,13 +395,13 @@ class _AddNewPollScreenState extends State<AddNewPollScreen> {
                             ontap: () async {
                               final selectedDate = await showDatePicker(
                                 context: context,
-                                initialDate: DateTime.now(),
-                                firstDate: DateTime(2024),
+                                initialDate:provider.launchDate.isNotEmpty ?launchDate : DateTime.now(),
+                                firstDate: DateTime.now(),
                                 lastDate: DateTime(2030),
                               );
-
                               if (selectedDate != null) {
                                 provider.setLaunchDate(changeDateYMD(selectedDate.toString()));
+                                launchDate = selectedDate;
                               }
                             },
                             suffixIcon: Padding(
@@ -416,17 +417,35 @@ class _AddNewPollScreenState extends State<AddNewPollScreen> {
                             label: "Closing Date",
                             readOnly: true,
                             isValidator: false,
-                            hintText:provider.closingDate.isNotEmpty ?provider.closingDate :  "End" ,
+                            hintText: provider.closingDate.isNotEmpty ? provider.closingDate : "End",
                             ontap: () async {
+                              DateTime? minDate;
+
+                              // ✅ Parse launch date if available
+                              if (provider.launchDate.isNotEmpty) {
+                                try {
+                                  minDate = DateTime.parse(provider.launchDate);
+                                } catch (e) {
+                                  minDate = DateTime.now(); // fallback if parsing fails
+                                }
+                              } else {
+
+
+                                minDate = DateTime.now();
+                                // minDate =  provider.closingDate.isNotEmpty ?closingDate : DateTime.now();
+                              //
+                              }
+
                               final selectedDate = await showDatePicker(
                                 context: context,
-                                initialDate: DateTime.now(),
-                                firstDate: DateTime.now(),
+                                initialDate: minDate,
+                                firstDate: minDate,
                                 lastDate: DateTime(2030),
                               );
 
                               if (selectedDate != null) {
                                 provider.setClosingDate(changeDateYMD(selectedDate.toString()));
+                                // closingDate = selectedDate;
                               }
                             },
                             suffixIcon: Padding(
@@ -435,6 +454,32 @@ class _AddNewPollScreenState extends State<AddNewPollScreen> {
                             ),
                           ),
                         ),
+
+                        // Expanded(
+                        //   flex: 1,
+                        //   child: BahamasTextFormField(
+                        //     label: "Closing Date",
+                        //     readOnly: true,
+                        //     isValidator: false,
+                        //     hintText:provider.closingDate.isNotEmpty ?provider.closingDate :  "End" ,
+                        //     ontap: () async {
+                        //       final selectedDate = await showDatePicker(
+                        //         context: context,
+                        //         initialDate: DateTime.now(),
+                        //         firstDate: DateTime.now(),
+                        //         lastDate: DateTime(2030),
+                        //       );
+                        //
+                        //       if (selectedDate != null) {
+                        //         provider.setClosingDate(changeDateYMD(selectedDate.toString()));
+                        //       }
+                        //     },
+                        //     suffixIcon: Padding(
+                        //       padding: EdgeInsets.all(12.r),
+                        //       child: Image.asset(AppAssets.iconClock, height: 20.h, width: 20.w),
+                        //     ),
+                        //   ),
+                        // ),
                       ],
                     ),
                     SizedBox(height: 20.h),

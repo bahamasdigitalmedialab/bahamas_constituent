@@ -90,7 +90,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                           hSizedBox2,
                           BahamasTextWidget(
                             text:
-                            "Your password must be unique and include at least 1 special characters , 1 Upper Case And Minimum 8 Character",
+                            "Your password must be unique and include at least 1 Upper Case, 1 Lower Case, 1 Number, 1 special characters And Minimum 8 Character",
                             fontSize: 14,
                             fontWeight: FontWeight.w400,
                             color: AppColors.grey,
@@ -102,12 +102,14 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                             validator: (value) {
                               // RegExp regex =
                               // RegExp(r'^(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[a-z]).{8,}$');
-                              RegExp regex =RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$');
+                              // RegExp regex =RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$');
+                              final regex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%\^&\*])[A-Za-z\d!@#\$%\^&\*]{8,}$');
+
                               if (value!.isEmpty) {
                                 return 'Please enter password';
                               } else {
                                 if (!regex.hasMatch(value)) {
-                                  return 'Enter valid password [password Must Contain AtLeast 1 UpperCase 1 Lower Case And Minimum 8 Character]';
+                                  return 'Enter valid password [password Must Contain AtLeast 1 UpperCase, 1 Number, 1 Lower Case And Minimum 8 Character]';
                                 } else {
                                   return null;
                                 }

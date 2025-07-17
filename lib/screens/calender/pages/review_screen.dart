@@ -232,24 +232,33 @@ controller: textQuestion,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
+
                               mainAxisSize: MainAxisSize.max,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  eventDetail?.title ?? "N/a ",
-                                  maxLines: null,
-                                  style: GoogleFonts.poppins(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.blackBlue),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.green,
-                                    borderRadius: BorderRadius.circular(4.0),
-                                  ),
+                                Expanded(
+                                  flex : 2,
                                   child: Text(
-                                   eventDetail?.category?.name ?? "General Event",
-                                    style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12.sp),
+                                    eventDetail?.title ?? "N/a ",
+                                    maxLines: null,
+                                    style: GoogleFonts.poppins(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.blackBlue),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 1,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.green,
+                                      borderRadius: BorderRadius.circular(4.0),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                       eventDetail?.category?.name ?? "General Event",
+                                        style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12.sp),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],

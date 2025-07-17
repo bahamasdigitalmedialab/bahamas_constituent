@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:bahamas_constituent/screens/file_upload/provider/file_upload_provider.dart';
@@ -31,7 +32,7 @@ class ChatScreen extends StatefulWidget {
   @override
   _ChatScreenState createState() => _ChatScreenState();
 }
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends State<ChatScreen>  with WidgetsBindingObserver{
   final _recorder = AudioRecorder();
   bool _isRecording = false;
   bool _isLockedRecording = false;
@@ -86,10 +87,13 @@ class _ChatScreenState extends State<ChatScreen> {
   }
   @override
   void initState() {
+    final provider = Provider.of<ChatProvider>(context, listen: false);
+    provider.updateUserStatus(true);
     super.initState();
     Permission.microphone.request();
     _messageController = TextEditingController();
     _recorderController = RecorderController();
+    WidgetsBinding.instance.addObserver(this);
     // ..updateFrequency = const Duration(milliseconds: 100);
   }
   String _formatDuration(Duration duration) {
@@ -241,6 +245,8 @@ class _ChatScreenState extends State<ChatScreen> {
     super.didChangeDependencies();
 final provider = Provider.of<ChatProvider>(context, listen: false);
 provider.clearSearchQuery();
+    // final provider2 = Provider.of<ChatProvider>(context, listen: false);
+    provider.updateUserStatus(false);// Mark as offline when screen closes
     // FocusManager.instance.primaryFocus?.unfocus();
     SharedPreferences.getInstance().then((prefs) async {
       final blockedByMe =
@@ -267,7 +273,9 @@ provider.clearSearchQuery();
   }
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _messageController.dispose();
+
     super.dispose();
   }
   bool iBlockedUser = false;
@@ -528,8 +536,7 @@ provider.clearSearchQuery();
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             StreamBuilder(
-                              stream:
-                                  FirebaseFirestore.instance
+                              stream:FirebaseFirestore.instance
                                       .collection('chats')
                                       .doc(widget.chatId)
                                       .collection('messages')
@@ -537,7 +544,7 @@ provider.clearSearchQuery();
                                       .snapshots(),
                               builder:
                                   (context, snapshot) =>
-                                      snapshot.hasData
+                                      snapshot.hasData && snapshot.data!.data() != null
                                           ? snapshot.data!.data()!['type'] ==
                                                   'image'
                                               ? ClipRRect(
@@ -603,7 +610,8 @@ provider.clearSearchQuery();
                                                 child: Text(
                                                   snapshot.data!
                                                       .data()!['message'],
-                                                  maxLines: null,
+                                                  maxLines: 2,
+                                                  overflow: TextOverflow.ellipsis,
                                                 ),
                                               )
                                           : SizedBox(),
@@ -645,7 +653,7 @@ provider.clearSearchQuery();
                           style: TextStyle(fontSize: 12, color: Colors.black54),
                         ),
                         SizedBox(width: 4.0),
-                        Image.asset(AppAssets.checkIcon, height: 16, ),
+                        message.isRead ? Image.asset(AppAssets.checkIcon, height: 16, ) :Icon(Icons.check, size: 14, )  ,
                         // Icon(Icons.double, size: 16.0, color: Colors.black54),
                       ],
                     ),
@@ -708,7 +716,7 @@ provider.clearSearchQuery();
   @override
   Widget build(BuildContext context) {
     final chatProvider = Provider.of<ChatProvider>(context);
-
+log("Receiver Id in chat screen :- ${widget.receiverId} and name ${widget.receiverName}");
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -772,7 +780,31 @@ provider.clearSearchQuery();
                   widget.receiverName,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-                Text('Online', style: TextStyle(fontSize: 14)),
+                StreamBuilder<DocumentSnapshot>(
+                  stream: FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(widget.receiverId)
+                      .snapshots(),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData || !snapshot.data!.exists) {
+                      return Text("Offline", style: TextStyle(fontSize: 14));
+                    }
+                    final data = snapshot.data!.data() as Map<String, dynamic>;
+                    final isOnline = data['isOnline'] ?? false;
+                    final lastActive = (data['lastActive'] as Timestamp?)?.toDate();
+
+                    String status = isOnline ? 'Online' : 'Offline';
+                    if (!isOnline && lastActive != null) {
+                      status += ' • ${formatLastActive(lastActive)}';
+                    }
+
+                    return Text(
+                      status,
+                      style: TextStyle(fontSize: 14, color: isOnline ? Colors.green : Colors.grey),
+                    );
+                  },
+                ),
+                // Text('Online', style: TextStyle(fontSize: 14)),
               ],
             ),
           ],
@@ -1082,7 +1114,7 @@ provider.clearSearchQuery();
                                                               .snapshots(),
                                                       builder:
                                                           (context, snapshot) =>
-                                                              snapshot.hasData
+                                                              snapshot.hasData && snapshot.data!.exists
                                                                   ? snapshot.data!
                                                                               .data()!['type'] ==
                                                                           'image'

@@ -112,7 +112,7 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
         }
         final dirc = await getOrCreateDownloadSubdirectory();
         final filePath = '${dirc!.path}/${imageUrl.split('/').last}';
-        print(filePath);
+        log(filePath);
         final file = File(filePath);
         await file.writeAsBytes(response.bodyBytes);
 
@@ -154,7 +154,11 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
       body: Consumer<IssueProvider>(
         builder: (context, value, child) {
           final issueDetail = provider.issueDetail;
-
+          // String getFileNameFromUrl(String url) {
+          //   return Uri.parse(url).path.split('/').last;
+          // }
+          //
+          // final filename = getFileNameFromUrl(issueDetail.attachments.toString());
        return value.isLoading ? Center(child: CircularProgressIndicator(),) : Column(
          children: [
            ListView(
@@ -266,7 +270,7 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
                                children: [
                                  DotsProgress(
                                      title: "Received",
-                                     time:  issueDetail.logs?.open !=null ?changeDateFormatDHA(issueDetail.logs?.open??DateTime.now().toString()) : changeDateFormatDHA(issueDetail.dateReported),
+                                     time:  issueDetail.logs?.open !=null ?changeDateFormatUDHA(issueDetail.logs?.open??DateTime.now().toString()) : changeDateFormatUDHA(issueDetail.dateReported),
                                      status: "Received",
                                      dotColor: issueDetail.logs?.open !=null ? AppColors.primary :AppColors.greenLight),
                                  DotsProgress(
@@ -466,6 +470,12 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
   }
 
   Widget ImageWidget(String e) {
+    log("this is image url $e");
+    String getFileNameFromUrl(String url) {
+      return Uri.parse(url).path.split('.').last;
+    }
+
+    final filename = getFileNameFromUrl(e);
     return   Container(
       margin: EdgeInsets.symmetric(vertical: 5),
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -501,9 +511,10 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   BahamasTextWidget(
-                    text: "image_png",
+                    text: "image.${filename}",
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
+
                   ),
                   BahamasTextWidget(
                     text: "1mb",

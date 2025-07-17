@@ -181,7 +181,7 @@ class SignUpProvider with ChangeNotifier {
       }).onError((error, stackTrace) {
         setLoading(false);
         if (kDebugMode) {
-          print(error.toString());
+          log(error.toString());
         }
       });
     } on Exception catch (e) {
@@ -211,7 +211,7 @@ class SignUpProvider with ChangeNotifier {
       }).onError((error, stackTrace) {
         isLoading = false;
         if (kDebugMode) {
-          print(error.toString());
+          log(error.toString());
         }
       });
     } on Exception catch (e) {
@@ -241,7 +241,7 @@ class SignUpProvider with ChangeNotifier {
       }).onError((error, stackTrace) {
         setLoading(false);
         if (kDebugMode) {
-          print(error.toString());
+          log(error.toString());
         }
       });
     } on Exception catch (e) {

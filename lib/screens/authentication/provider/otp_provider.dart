@@ -141,6 +141,7 @@ setLoading(false);
         );
       } else if (useFor == "SignUp") {
         setLoading(false);
+
 authprovider.signUp();
         // ✅ Call signup function here
         // final authProvider = Provider.of<AuthenticationProvider>(navKey.currentContext!, listen: false);
@@ -155,13 +156,13 @@ authprovider.signUp();
       }
       else {
         // Default case, e.g., login
-        setLoading(false);
 
         Navigator.pushNamedAndRemoveUntil(
           NavigatorService.navigatorKey.currentContext!,
           AppRoutes.dashboard,
               (route) => false,
         );
+        setLoading(false);
       }
     } else {
       setLoading(false);

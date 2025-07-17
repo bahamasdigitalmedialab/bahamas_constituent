@@ -13,20 +13,20 @@ class ChangePasswordScreen extends StatefulWidget {
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  @override
-  void didChangeDependencies() {
-    // TODO: implement didChangeDependencies
-    final provider= Provider.of<ChangePasswordProvider>(context, listen: false);
-    provider.clearControllers();
-    super.didChangeDependencies();
-  }
   // @override
-  // void dispose() {
+  // void didChangeDependencies() {
+  //   // TODO: implement didChangeDependencies
   //   final provider= Provider.of<ChangePasswordProvider>(context, listen: false);
   //   provider.clearControllers();
-  //   // TODO: implement dispose
-  //   super.dispose();
+  //   super.didChangeDependencies();
   // }
+  @override
+  void dispose() {
+    final provider= Provider.of<ChangePasswordProvider>(context, listen: false);
+    provider.clearControllers();
+    // TODO: implement dispose
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -72,14 +72,15 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       validator: (value) {
                         // RegExp regex =
                         // RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z]).{8,}$');
-                        RegExp regex =
-                            RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$');
+                        // RegExp regex =
+                        //     RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$');
+                        RegExp regex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%\^&\*])[A-Za-z\d!@#\$%\^&\*]{8,}$');
 
                         if (value!.isEmpty) {
                           return 'Please enter password';
                         } else {
                           if (!regex.hasMatch(value)) {
-                            return 'Enter valid password [password Must Contain 1 UpperCase 1 Lower Case And Minimm 8 Character]';
+                            return 'Enter valid password [ password Must Contain 1 UpperCase, 1 Lower Case,1 Number, 1 Special Character And Minimum 8 Character ]';
                           } else {
                             return null;
                           }
@@ -135,8 +136,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             }else{
                               controller.changePassword();}
                           }
-
-
                         },
                         buttonText: 'Update Password')
                   ],

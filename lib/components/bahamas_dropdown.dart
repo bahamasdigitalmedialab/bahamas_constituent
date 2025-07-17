@@ -116,7 +116,8 @@ class BahamasDropDown extends StatelessWidget {
                               color: AppColors.red),
                     ),
 
-                    initialItem: initialItem ?? items?[0],
+                    initialItem: initialItem,
+                    // initialItem: initialItem ?? items?[0],
                     excludeSelected: false,
 
                     hintText: hintText ?? 'hint text',

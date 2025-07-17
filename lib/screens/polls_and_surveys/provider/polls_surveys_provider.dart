@@ -25,6 +25,7 @@ TextEditingController closeTimePoll = TextEditingController();
   String get launchDate => _launchDate;
   String get closingDate => _closingDate;
 
+
   void setLaunchDate(String value) {
     _launchDate = value;
     notifyListeners();
@@ -470,10 +471,9 @@ optionsClear(){
         ]);
       });
     });
-
     // Save Excel file
     final dir = await getApplicationDocumentsDirectory();
-    final filePath = '${dir.path}/survey_report.xlsx';
+    final filePath = '${dir.path}/survey_report${DateTime.now().microsecond}.xlsx';
 
     final fileBytes = excel.encode();
 
@@ -481,7 +481,7 @@ optionsClear(){
       final file = File(filePath)
         ..createSync(recursive: true)
         ..writeAsBytesSync(fileBytes);
-      print("Excel saved at: $filePath");
+      log("Excel saved at: $filePath");
 
       // Show snackbar with action
       ScaffoldMessenger.of(NavigatorService.navigatorKey.currentContext!).showSnackBar(
@@ -497,7 +497,7 @@ optionsClear(){
         ),
       );
     } else {
-      print("Failed to encode Excel file.");
+      log("Failed to encode Excel file.");
       ScaffoldMessenger.of(NavigatorService.navigatorKey.currentContext!).showSnackBar(
         SnackBar(content: Text("Failed to generate Excel file")),
       );
@@ -595,7 +595,7 @@ Future<void> fetchPolls() async {
     final result = await PollsRepository().fetchPollsAndSurveysList("Polls");
 
     if (result != null && result.status == 200) {
-      log('this is Fetch polls response ==> ${result.data?.toJson().toString()}');
+      // log('this is Fetch polls response ==> ${result.data?.toJson().toString()}');
       _pollsModel = result.data;
       // _filteredPolls = _pollsModel;
       _filteredPolls = result.data;
@@ -629,6 +629,8 @@ Future<void> fetchOwnList() async {
     notifyListeners();
     final result = await PollsRepository().fetchOwnListApi();
     if (result != null && result.status == 200) {
+      log('this is Fetch polls response ==> ${result.data?.toJson().toString()}');
+
       _ownListModel = result.data;
       _filteredSurveys = _surveysModel?.data;
       notifyListeners();
@@ -712,14 +714,9 @@ Future<void> deletePollSurvey(String pollSurveyId) async {
       setButtonLoading(false);
 
     }
-
     notifyListeners();
   }
 Future<void> createPoll(String type) async {
-
-
-
-
     // if (pollNameController.text.isEmpty) {
     //   Utils.toastMessage("Please enter poll title");
     //   return;
@@ -793,7 +790,6 @@ if(questionType?.isEmpty ?? true){
 
 
 Future<void> editPollSurvey(String id) async {
-    setButtonLoading(true);
 
     if (pollNameController.text.isEmpty) {
       Utils.toastMessage("Please enter poll title");
@@ -815,6 +811,7 @@ Future<void> editPollSurvey(String id) async {
     //   return;
     // }
     else {
+      setButtonLoading(true);
       final Map<String, dynamic>data =  {
         "title": pollNameController.text,
         "description": descriptionController.text,
@@ -822,15 +819,15 @@ Future<void> editPollSurvey(String id) async {
         "start_date": _launchDate,
         "end_date": _closingDate,
         "show_results": selectResult,
-        "questions": _questions.map((q) => q.toJson()).toList(),
+        // "questions": _questions.map((q) => q.toJson()).toList(),
 
       };
 
       final result = await PollsRepository().editPollSurvey(data , id);
       if (result != null && result.status == 200) {
+        setButtonLoading(false);
         fetchSurveys();
         fetchPolls();
-        setButtonLoading(false);
         Utils.greenToastMessage("Successfully Edited Poll-Survey");
       } else {
         setButtonLoading(false);
@@ -853,9 +850,10 @@ Future<void> editPollSurvey(String id) async {
 Future<void> changeStatusPollSurvey(String pollSurveyId) async {
     setButtonLoading(true);
     final result = await PollsRepository().changeStatusPollAndSurvey(pollSurveyId);
-    if (result?.status ==200 || result?.message == "Content list get successfully") {
+    if (result?.status ==200 || result?.message == "Own Poll status Changed!") {
        fetchPolls();
        fetchSurveys();
+       fetchOwnList();
       setButtonLoading(false);
       Utils.greenToastMessage("Successfully Changed Status of Poll/Survey");
 

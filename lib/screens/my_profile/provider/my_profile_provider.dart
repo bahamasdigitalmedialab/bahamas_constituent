@@ -53,7 +53,7 @@ class MyProfileProvider with ChangeNotifier{
             AppRoutes.signin,
                 (route) => false,
               );
-          return false;
+          return true;
         } else {
           Navigator.pushNamedAndRemoveUntil(
             NavigatorService.navigatorKey.currentContext!,
@@ -62,14 +62,17 @@ class MyProfileProvider with ChangeNotifier{
           );
         }
       }
+      else {
+        log('Navigating to dashboard');
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.dashboard,
+              (route) => false,
+        );
+      }
 
       // Auth passed or biometric disabled
-      log('Navigating to dashboard');
-      Navigator.pushNamedAndRemoveUntil(
-        NavigatorService.navigatorKey.currentContext!,
-        AppRoutes.dashboard,
-            (route) => false,
-      );
+
     }
     else if (result?.message == "failed") {
       log('JWT validation failed');

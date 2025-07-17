@@ -72,7 +72,7 @@ class NetworkApiService {
       Utils.toastMessage("No Internet connection");
       throw FetchDataException('No Internet connection');
     } catch (e,stacktrace) {
-      print("Error getPostApiResponse >>>>>>>> ${e.toString()} ${stacktrace.toString()}");
+      log("Error getPostApiResponse >>>>>>>> ${e.toString()} ${stacktrace.toString()}");
     }
 
     return responseJson;
@@ -96,9 +96,9 @@ class NetworkApiService {
       Utils.toastMessage("No Internet connection");
       throw FetchDataException('No Internet connection');
     } catch (e) {
-      print("Error in putApiResponse >>>>>>>> ${e.toString()}");
+      log("Error in putApiResponse >>>>>>>> ${e.toString()}");
     }
-    print("PUT RESPONSE >>>>>>>> ${responseJson?.body?.toString() ?? ""}");
+    log("PUT RESPONSE >>>>>>>> ${responseJson?.body?.toString() ?? ""}");
     return responseJson;
   }
 
@@ -108,6 +108,18 @@ class NetworkApiService {
       final jsonBody = jsonResponse(response.body);
 
       switch (response.statusCode) {
+      // if (message == "ACCOUNT_INACTIVE") {
+          //
+          //   Navigator.pushNamedAndRemoveUntil(
+          //     NavigatorService.navigatorKey.currentContext!,
+          //     AppRoutes.signin,
+          //         (route) => false,
+          //   );
+          //
+          //   // Return early if needed
+          //   return ResponseHelper(jsonBody, message, jsonBody['token'], false, jsonBody['statusText']);
+          // }
+
         case 200:
         case 201:
              if (jsonBody.containsKey("token")) {}
@@ -119,15 +131,12 @@ class NetworkApiService {
             }
           } else {
             log("redMessage3 =====> $redMessage");
-
             if (redMessage) {
               log("redMessage4 =====> $redMessage");
               Utils.toastMessage("$redMessage");
-
               // CustomSnackbar.redShowSnackBar("", checkMessage(jsonBody) ?? "", redMessage: redMessage);
             }
           }
-
           return ResponseHelper(jsonBody, jsonBody['message'], jsonBody['token'], checkStatus(jsonBody['status']),jsonBody['statusText'] );
 
         default:log("redMessage2 =====> $redMessage");
@@ -143,13 +152,24 @@ class NetworkApiService {
       return ResponseHelper(null, "response is empty", "", false, "");
     }
   }
-
   bool checkStatus(dynamic status) {
     if (status == true || status == 200 || status == 201) {
       return true;
     }
+    if(status == 400){
+    // final message = checkMessage(jsonBody);
+    // log("this is message response $message");
+    // ✅ Check for inactive account
+    Utils.toastMessage("Your account is inactive. Please login again.");
+    // showAlert();
+    sp?.putString(LocalConfig.token, "SignIn");
+    Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.signin, (route) => false,);
+return true;
+    }
     if(status == 500){
       Utils.toastMessage("Token Expired ! login Again");
+      Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.signin, (route) => false,);
+
       return false;
     }
     return false;
@@ -167,7 +187,6 @@ class NetworkApiService {
     if (body.containsKey('errors') && body['errors'] is List && body['errors'].isNotEmpty) {
       return body['errors'][0]['message'];
     }
-
     if (!checkStatus(body['status'])) {
       if (body["data"] != null && body['data'].isNotEmpty) {
         if (body['data'].containsKey("error")) {
@@ -188,7 +207,93 @@ class NetworkApiService {
     return encoder.convert(jsonObject);
   }
 }
-
+showAlert() async {
+  return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+    // sp?.putString(LocalConfig.token, "SignIn");
+    // Navigator.of(NavigatorService.navigatorKey.currentContext!).pop();
+    log("back button tapped");
+    // Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!,AppRoutes.signin,(route) => false);
+      },
+      child:await showDialog(
+    barrierDismissible: false,
+    context:
+    NavigatorService.navigatorKey.currentContext!,
+    builder:
+        (BuildContext
+    context) {
+      return AlertDialog(
+        contentPadding: EdgeInsets.symmetric(
+            vertical: 10.h,
+            horizontal: 10.w),
+        backgroundColor:
+        AppColors.white,
+        content:
+        SizedBox(
+          height:
+          250.h,
+          child:
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SizedBox(height: 30.h, width: 30.w),
+                  Image.asset(AppAssets.lockIcon, height: 100.w, width: 100.w),
+                  InkWell(
+                      onTap: () {
+                        // sp?.putString(LocalConfig.token, "SignIn");
+                        // Navigator.of(context).pop();
+                        // Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+                        Navigator.of(context).pop();
+                      },
+                      child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
+                ],
+              ),
+              SizedBox(height: 10.h),
+              // BahamasTextWidget(
+              //   text: "Are you sure?",
+              //   fontSize: 20.sp,
+              //   fontWeight: FontWeight.w600,
+              //   color: AppColors.blackBlue,
+              // ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                child: BahamasTextWidget(
+                  text: "You Account Has Been InActive or Deleted Please Login Again.",
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.grey,
+                ),
+              ),
+              SizedBox(height: 15.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 45.w),
+                child: BahamasButton(
+                  height: 40.h,
+                  textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                  radius: BorderRadius.circular(50.r),
+                  onTap: () {
+                    // final loginProvider = Provider.of<LoginProvider>(context, listen: false);
+                    // loginProvider.clearRememberCred();
+                    sp?.putString(LocalConfig.token, "SignIn");
+                    Navigator.of(context).pop();
+                    Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+                    // log("confirm Delete thread");
+                  },
+                  buttonText: 'Login Again',
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  ));
+}
 class ResponseHelper {
   dynamic body;
   dynamic status;

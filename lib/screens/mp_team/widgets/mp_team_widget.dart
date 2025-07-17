@@ -26,6 +26,7 @@ class MpTeamWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasOfficeFour = workIn != null && workOut != null ;
     return Container(
       width: w,
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 15),
@@ -94,7 +95,7 @@ class MpTeamWidget extends StatelessWidget {
             ),
           ),
           hSizedBox1,
-          RichText(
+          hasOfficeFour ?  RichText(
             text: TextSpan(
               children: [
                 TextSpan(
@@ -114,7 +115,7 @@ class MpTeamWidget extends StatelessWidget {
                         height: 1.5)),
               ],
             ),
-          ),
+          ): SizedBox.shrink(),
         ],
       ),
     );

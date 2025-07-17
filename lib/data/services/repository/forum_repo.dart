@@ -6,6 +6,63 @@ import 'package:bahamas_constituent/utils/app_imports.dart';
 class ForumRepo {
   final NetworkApiService _apiServices = NetworkApiService();
 
+  Future<ResponseHelper?> createThread(dynamic data) async {
+    final url = BhamasaApiConstant.addThread;
+
+    // final Map<String, dynamic>data = {
+    //   "content": commentId
+    // };
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+    try {
+      ResponseHelper? response = await _apiServices.getPostApiResponse(url,
+          data,headers, showMessage: false);
+      return response;
+    } catch (e) {
+      print("error ocrurred while creating Thread $e");
+      return ResponseHelper(null, "failed", token, "100", "failed");
+      // rethrow;
+    }
+  }
+
+
+  Future<ResponseHelper?> deleteThread(String threadId) async {
+    final url = BhamasaApiConstant.deleteThread + threadId;
+
+    // final Map<String, dynamic>data = {
+    //   "title": title, "content": content
+    // };
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+      ResponseHelper? response = await _apiServices.getPostApiResponse(url,
+          {} ,headers, showMessage: false);
+      return response;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+
+
   Future<ResponseHelper?> fetchForumList() async {
     final url = BhamasaApiConstant.getForumListApi;
 
@@ -149,12 +206,12 @@ class ForumRepo {
     }
   }
   //thread Section
-  Future<ResponseHelper?> editThread(String threadId, String title , String content) async {
+  Future<ResponseHelper?> editThread(String threadId, dynamic data) async {
     final url = BhamasaApiConstant.editThread + threadId;
 
-    final Map<String, dynamic>data = {
-      "title": title, "content": content
-    };
+    // final Map<String, dynamic>data = {
+    //   "title": title, "content": content
+    // };
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
     //
@@ -170,7 +227,7 @@ class ForumRepo {
     };
 
     try {
-      ResponseHelper? response = await _apiServices.getPostApiResponse(url,jsonEncode(data), headers, showMessage: false);
+      ResponseHelper? response = await _apiServices.getPostApiResponse(url,data, headers, showMessage: false);
       return response;
     } catch (e) {
 
