@@ -29,7 +29,7 @@ class _CompletedEventDetailsScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final eventProvider = Provider.of<EventProvider>(context, listen: false);
-      // eventProvider.fetchEventDetail(widget.eventId);
+      eventProvider.fetchEventDetail(widget.eventId);
       // eventProvider.fetchAttendeeList(widget.eventId);
     });
   }
@@ -212,17 +212,17 @@ class _CompletedEventDetailsScreenState
                       color: AppColors.grey,
                     ),
                     hSizedBox1,
-                    Divider(
-                      color: AppColors.blackBlue,
-                    ),
-                    hSizedBox1,
-                    BahamasTextWidget(
-                      textAlign: TextAlign.left,
-                      text: "Attendees ",
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                    hSizedBox1,
+                    // Divider(
+                    //   color: AppColors.blackBlue,
+                    // ),
+                    // hSizedBox1,
+                    // BahamasTextWidget(
+                    //   textAlign: TextAlign.left,
+                    //   text: "Attendees ",
+                    //   fontWeight: FontWeight.bold,
+                    //   fontSize: 16,
+                    // ),
+                    // hSizedBox1,
                     // Container(
                     //   padding: EdgeInsets.symmetric(horizontal: 10),
                     //   decoration: BoxDecoration(
@@ -239,134 +239,134 @@ class _CompletedEventDetailsScreenState
                     //       return attendeesWidget(attendeeData?.name , attendeeData?.profile, attendeeData?.email);
                     //     },),
                     // ),
-                    hSizedBox2,
-                    BahamasButton(
-                      height: 55,
-                      buttonColor: AppColors.transparent,
-                      radius: BorderRadius.circular(10),
-                      fontWeight: FontWeight.w700,
-                      textSize: 16,
-                      borderColor: AppColors.blackBlue,
-                      width: MediaQuery.of(context).size.width,
-                      onTap: () {
-                        // eventProvider.fetchAndExportRSVP(widget.eventId);
-                      },
-                      prefixIcon: eventProvider.buttonLoading ? Center(child: CircularProgressIndicator(),):Icon(
-                        Icons.file_download_outlined,
-                        color: AppColors.blackBlue,
-                      ),
-                      textColor: AppColors.blackBlue,
-                      buttonText: "Download RSVP List",
-                    ),
-                    hSizedBox1,
-                    Divider(
-                      color: AppColors.blackBlue
-                    ),
-                    hSizedBox1,
-                    BahamasTextWidget(
-                      textAlign: TextAlign.left,
-                      text: "Feedbacks ",
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                    hSizedBox1,
-                    // Container(
-                    //   padding: const EdgeInsets.all(16),
-                    //   decoration: BoxDecoration(
-                    //     color: AppColors.white,
-                    //     borderRadius: BorderRadius.circular(12),
-                    //     boxShadow: [
-                    //       BoxShadow(
-                    //         color: AppColors.shadow,
-                    //         blurRadius: 5,
-                    //         offset: Offset(0, 2),
-                    //       ),
-                    //     ],
+                    // hSizedBox2,
+                    // BahamasButton(
+                    //   height: 55,
+                    //   buttonColor: AppColors.transparent,
+                    //   radius: BorderRadius.circular(10),
+                    //   fontWeight: FontWeight.w700,
+                    //   textSize: 16,
+                    //   borderColor: AppColors.blackBlue,
+                    //   width: MediaQuery.of(context).size.width,
+                    //   onTap: () {
+                    //     // eventProvider.fetchAndExportRSVP(widget.eventId);
+                    //   },
+                    //   prefixIcon: eventProvider.buttonLoading ? Center(child: CircularProgressIndicator(),):Icon(
+                    //     Icons.file_download_outlined,
+                    //     color: AppColors.blackBlue,
                     //   ),
-                    //   child: Column(
-                    //     children: feedbackDetail!.map((e) =>   e.type != "text" ?  questionBlock(
-                    //       e.question ?? '',[
-                    //         ListView.builder(shrinkWrap: true,
-                    //           physics: NeverScrollableScrollPhysics(),
-                    //
-                    //           itemCount: e.percentages?.keys.length??0,
-                    //           itemBuilder: (context, index) {
-                    //           final percentage = double.parse(e.percentages!.values.toList()[index].toString())/100;
-                    //           return progressRow(e.percentages!.keys.toList()[index], percentage);
-                    //         },)
-                    //     ]
-                    //
-                    //     ) : SizedBox.shrink(),).toList(),
-                    //   ),
+                    //   textColor: AppColors.blackBlue,
+                    //   buttonText: "Download RSVP List",
                     // ),
-                    // Container(
-                    //   padding: const EdgeInsets.all(16),
-                    //   decoration: BoxDecoration(
-                    //     color: AppColors.white,
-                    //     borderRadius: BorderRadius.circular(12),
-                    //     boxShadow: [
-                    //       BoxShadow(
-                    //         color: AppColors.shadow,
-                    //         blurRadius: 5,
-                    //         offset: Offset(0, 2),
-                    //       ),
-                    //     ],
-                    //   ),
-                    //   child: Column(
-                    //     children: [
-                    //       questionBlock(
-                    //         "1. How Would You Rate The Event Overall?",
-                    //         [
-                    //           progressRow("Excellent", 0.5),
-                    //           progressRow("Good", 0.3),
-                    //           progressRow("Average", 0.15),
-                    //           progressRow("Poor", 0.05),
-                    //         ],
-                    //       ),
-                    //       SizedBox(height: 20),
-                    //       questionBlock(
-                    //         "2. What aspects of event did you find the most",
-                    //         [
-                    //           progressRow("Speaker Presentations", 0.5),
-                    //           progressRow("Networking Opportunities", 0.3),
-                    //           progressRow("Venue & Attangements", 0.15),
-                    //           progressRow("Other (Text Box)", 0.05),
-                    //         ],
-                    //       ),
-                    //       SizedBox(height: 20),
-                    //       questionBlock(
-                    //         "3. What aspects of event did you find the most",
-                    //         [
-                    //           progressRow("Speaker Presentations", 0.5),
-                    //           progressRow("Networking Opportunities", 0.5),
-                    //           progressRow("Venue & Attangements", 0.15),
-                    //           progressRow("Other (Text Box)", 0.05),
-                    //         ],
-                    //       ),
-                    //     ],
-                    //   ),
+                    // hSizedBox1,
+                    // Divider(
+                    //   color: AppColors.blackBlue
                     // ),
-                    hSizedBox2,
-                    BahamasButton(
-                      height: 55,
-                      buttonColor: AppColors.transparent,
-                      radius: BorderRadius.circular(10),
-                      fontWeight: FontWeight.w700,
-                      textSize: 16,
-                      borderColor: AppColors.blackBlue,
-                      width: MediaQuery.of(context).size.width,
-                      onTap: () {
-                        // eventProvider.getFeedbackListAndExportToExcel(
-                        //   widget.eventId
-                        // );
-                      },
-                      prefixIcon: Icon(
-                        Icons.file_download_outlined,
-                        color: AppColors.blackBlue,
-                      ),
-                      textColor: AppColors.blackBlue,
-                      buttonText: "Download Feedback",
-                    ),
+                    // hSizedBox1,
+                    // BahamasTextWidget(
+                    //   textAlign: TextAlign.left,
+                    //   text: "Feedbacks ",
+                    //   fontWeight: FontWeight.bold,
+                    //   fontSize: 16,
+                    // ),
+                    // hSizedBox1,
+                    // // Container(
+                    // //   padding: const EdgeInsets.all(16),
+                    // //   decoration: BoxDecoration(
+                    // //     color: AppColors.white,
+                    // //     borderRadius: BorderRadius.circular(12),
+                    // //     boxShadow: [
+                    // //       BoxShadow(
+                    // //         color: AppColors.shadow,
+                    // //         blurRadius: 5,
+                    // //         offset: Offset(0, 2),
+                    // //       ),
+                    // //     ],
+                    // //   ),
+                    // //   child: Column(
+                    // //     children: feedbackDetail!.map((e) =>   e.type != "text" ?  questionBlock(
+                    // //       e.question ?? '',[
+                    // //         ListView.builder(shrinkWrap: true,
+                    // //           physics: NeverScrollableScrollPhysics(),
+                    // //
+                    // //           itemCount: e.percentages?.keys.length??0,
+                    // //           itemBuilder: (context, index) {
+                    // //           final percentage = double.parse(e.percentages!.values.toList()[index].toString())/100;
+                    // //           return progressRow(e.percentages!.keys.toList()[index], percentage);
+                    // //         },)
+                    // //     ]
+                    // //
+                    // //     ) : SizedBox.shrink(),).toList(),
+                    // //   ),
+                    // // ),
+                    // // Container(
+                    // //   padding: const EdgeInsets.all(16),
+                    // //   decoration: BoxDecoration(
+                    // //     color: AppColors.white,
+                    // //     borderRadius: BorderRadius.circular(12),
+                    // //     boxShadow: [
+                    // //       BoxShadow(
+                    // //         color: AppColors.shadow,
+                    // //         blurRadius: 5,
+                    // //         offset: Offset(0, 2),
+                    // //       ),
+                    // //     ],
+                    // //   ),
+                    // //   child: Column(
+                    // //     children: [
+                    // //       questionBlock(
+                    // //         "1. How Would You Rate The Event Overall?",
+                    // //         [
+                    // //           progressRow("Excellent", 0.5),
+                    // //           progressRow("Good", 0.3),
+                    // //           progressRow("Average", 0.15),
+                    // //           progressRow("Poor", 0.05),
+                    // //         ],
+                    // //       ),
+                    // //       SizedBox(height: 20),
+                    // //       questionBlock(
+                    // //         "2. What aspects of event did you find the most",
+                    // //         [
+                    // //           progressRow("Speaker Presentations", 0.5),
+                    // //           progressRow("Networking Opportunities", 0.3),
+                    // //           progressRow("Venue & Attangements", 0.15),
+                    // //           progressRow("Other (Text Box)", 0.05),
+                    // //         ],
+                    // //       ),
+                    // //       SizedBox(height: 20),
+                    // //       questionBlock(
+                    // //         "3. What aspects of event did you find the most",
+                    // //         [
+                    // //           progressRow("Speaker Presentations", 0.5),
+                    // //           progressRow("Networking Opportunities", 0.5),
+                    // //           progressRow("Venue & Attangements", 0.15),
+                    // //           progressRow("Other (Text Box)", 0.05),
+                    // //         ],
+                    // //       ),
+                    // //     ],
+                    // //   ),
+                    // // ),
+                    // hSizedBox2,
+                    // BahamasButton(
+                    //   height: 55,
+                    //   buttonColor: AppColors.transparent,
+                    //   radius: BorderRadius.circular(10),
+                    //   fontWeight: FontWeight.w700,
+                    //   textSize: 16,
+                    //   borderColor: AppColors.blackBlue,
+                    //   width: MediaQuery.of(context).size.width,
+                    //   onTap: () {
+                    //     // eventProvider.getFeedbackListAndExportToExcel(
+                    //     //   widget.eventId
+                    //     // );
+                    //   },
+                    //   prefixIcon: Icon(
+                    //     Icons.file_download_outlined,
+                    //     color: AppColors.blackBlue,
+                    //   ),
+                    //   textColor: AppColors.blackBlue,
+                    //   buttonText: "Download Feedback",
+                    // ),
                   ],
                 ),
               ),

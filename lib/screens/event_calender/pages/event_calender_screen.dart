@@ -182,7 +182,6 @@ DateTime selected = DateTime.now();
                   upcomingEventList.isEmpty ?  Center(child: Text("No Upcoming Event Found"),):
                   ListView.builder(itemCount: upcomingEventList.length,
                     itemBuilder: (context, index) {
-
                       final eventData = upcomingEventList[index];
                       // log('${eventData.id} <== data log');
                       return  eventCard(
@@ -195,6 +194,7 @@ DateTime selected = DateTime.now();
                         imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "N/a",
                           eventType: eventData.category?.name ?? "General Event",
                           isRsvp: eventData.isRsvp,
+
                           // isRsvp: eventData.isRsvp ? true:false,
                         isLive: eventData.isLive
                         // isLive: eventData.isLive
@@ -263,14 +263,28 @@ DateTime selected = DateTime.now();
         children: [
           InkWell(
             onTap: () {
-              isLive ? Navigator.pushNamed(context, AppRoutes.liveEventDetailScreen, arguments: {"eventId": id}) : isRsvp ?  Navigator.pushNamed(
-                       context,
-                       AppRoutes.rsvpSubmitScreen,
-                       arguments: {
-                         "eventId": id,
-                       }
-                   ) :
-              Navigator.pushNamed(context, AppRoutes.liveEventDetailScreen, arguments: {"eventId": id});
+              if(isCompleted){
+                Navigator.pushNamed(context, AppRoutes.completedEventDetails, arguments: {"eventId": id});
+
+              }else if(isRsvp){
+                Navigator.pushNamed(
+                    context,
+                    AppRoutes.rsvpSubmitScreen,
+                    arguments: {
+                      "eventId": id,
+                    }
+                );
+              }
+              else if(isLive){Navigator.pushNamed(context, AppRoutes.liveEventDetailScreen, arguments: {"eventId": id}) ;} else
+               { Navigator.pushNamed(context, AppRoutes.completedEventDetails, arguments: {"eventId": id});}
+              // isLive  ? Navigator.pushNamed(context, AppRoutes.liveEventDetailScreen, arguments: {"eventId": id}) : isRsvp ?  Navigator.pushNamed(
+              //          context,
+              //          AppRoutes.rsvpSubmitScreen,
+              //          arguments: {
+              //            "eventId": id,
+              //          }
+              //      ) :
+              // Navigator.pushNamed(context, AppRoutes.completedEventDetails, arguments: {"eventId": id});
               // Navigator.pushNamed(
               //         context,
               //         AppRoutes.reviewScreen,
@@ -442,7 +456,7 @@ DateTime selected = DateTime.now();
                             textSize: 16,
                             width: MediaQuery.of(context).size.width,
                             onTap: () {
-// eventProvider.joinLiveEvent(id);
+eventProvider.joinLiveEvent(id);
                             },
                             buttonText: "Live Stream",
                           ),
@@ -457,7 +471,7 @@ DateTime selected = DateTime.now();
                         ],
                       ),
                     ),
-                  if (isLive ?? false) SizedBox(width: 12),
+                  if (isRsvp ?? false) SizedBox(width: 12),
                   if(isRsvp ?? false )
                   Expanded(
                     child: BahamasButton(

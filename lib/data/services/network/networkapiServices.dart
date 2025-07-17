@@ -164,12 +164,11 @@ class NetworkApiService {
     // showAlert();
     sp?.putString(LocalConfig.token, "SignIn");
     Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.signin, (route) => false,);
-return true;
+return false;
     }
     if(status == 500){
       Utils.toastMessage("Token Expired ! login Again");
       Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.signin, (route) => false,);
-
       return false;
     }
     return false;
