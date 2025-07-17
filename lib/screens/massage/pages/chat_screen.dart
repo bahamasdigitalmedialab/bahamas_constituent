@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:developer';
-
 import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:bahamas_constituent/screens/file_upload/provider/file_upload_provider.dart';
 import 'package:bahamas_constituent/utils/app_imports.dart';
@@ -792,7 +791,6 @@ log("Receiver Id in chat screen :- ${widget.receiverId} and name ${widget.receiv
                     final data = snapshot.data!.data() as Map<String, dynamic>;
                     final isOnline = data['isOnline'] ?? false;
                     final lastActive = (data['lastActive'] as Timestamp?)?.toDate();
-
                     String status = isOnline ? 'Online' : 'Offline';
                     if (!isOnline && lastActive != null) {
                       status += ' • ${formatLastActive(lastActive)}';
