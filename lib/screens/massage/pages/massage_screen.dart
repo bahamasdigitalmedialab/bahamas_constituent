@@ -116,15 +116,25 @@ class MessageScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(100),
                                 child: CachedNetworkImage(
                                   imageUrl: profile?.image ?? '',
-                                  height: 100,
-                                  width: 100,
+                                  height: 100.sp,
+                                  width: 100.sp,
                                   fit: BoxFit.cover,
-                                  placeholder:(context, url) => Center(
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      ),
+                                  placeholder: (context, url) => Container(
+                                    height: 100.sp,
+                                    width: 100.sp,
+                                    color: Color(0xffEAF7FB),
+                                    child: Icon(
+                                      Icons.person,
+                                      size: 80.sp,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                  // placeholder:(context, url) => Center(
+                                  //       child: Padding(
+                                  //         padding: const EdgeInsets.all(8.0),
+                                  //         child: CircularProgressIndicator(),
+                                  //       ),
+                                  //     ),
                                   errorWidget:
                                       (context, url, error) => Container(
                                         height: 100,
@@ -1138,12 +1148,23 @@ class MessageScreen extends StatelessWidget {
                       ),
                     ),
                 placeholder:
-                    (context, url) => Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(8),
-                        child: CircularProgressIndicator(),
-                      ),
-                    ),
+                    (context, url) => Container(
+                  height: 60,
+                  width: 60,
+                  color: Color(0xffEAF7FB),
+                  child: Icon(
+                    Icons.person,
+                    size: 30,
+                    color: AppColors.primary,
+                  ),
+                ),
+                // placeholder:
+                //     (context, url) => Center(
+                //       child: Padding(
+                //         padding: EdgeInsets.all(8),
+                //         child: CircularProgressIndicator(),
+                //       ),
+                //     ),
               ),
             ),
             SizedBox(width: responsiveSize(16.0)),

@@ -6,10 +6,12 @@ class SplashProvider extends ChangeNotifier {
   Future<void> navigateToMainScreen(BuildContext context) async {
     // Navigator.pushReplacementNamed(context, RoutesList.onboadingScreen);
     final myProfileProvider = Provider.of<MyProfileProvider>(context, listen: false);
+    final isRemember =  sp?.getBool(LocalConfig.isRememberMeChecked);
+
+      String? token = sp?.getString(LocalConfig.token);
     final prefs = await SharedPreferences.getInstance();
 
     Future.delayed(const Duration(seconds: 2), () async {
-      String? token = sp?.getString(LocalConfig.token);
       // await profileProvider.validateJWT();
       if (token != null ) {
         if(token == "SignIn"){
@@ -18,9 +20,17 @@ class SplashProvider extends ChangeNotifier {
             // navKey.currentContext!,
             AppRoutes.signin,
                 (route) => false,
-          );}else {
-          myProfileProvider.validateJWT();
-          
+          );
+        }else {
+          if(isRemember ?? false){
+          myProfileProvider.validateJWT();}else {
+            Navigator.pushNamedAndRemoveUntil(
+              NavigatorService.navigatorKey.currentContext!,
+              // navKey.currentContext!,
+              AppRoutes.signin,
+                  (route) => false,
+            );
+          }
         }
 //         final bool isValidated =  await profileProvider.validateJWT();
 //         log("splash provider token avaiable ==> $token");

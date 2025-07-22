@@ -175,7 +175,7 @@ DateTime selected = DateTime.now();
                         isRsvp: eventData.isRsvp,
                         // isRsvp: eventData.isRsvp ? true:false,
                         isLive: eventData.isLive,
-                        isCompleted:eventData.isFeedback
+                        isCompleted: eventData.status =="Completed" ? true : false,
                       );
                     },              ),
 
@@ -194,7 +194,7 @@ DateTime selected = DateTime.now();
                         imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "N/a",
                           eventType: eventData.category?.name ?? "General Event",
                           isRsvp: eventData.isRsvp,
-
+isCompleted: eventData.status =="Completed" ? true : false,
                           // isRsvp: eventData.isRsvp ? true:false,
                         isLive: eventData.isLive
                         // isLive: eventData.isLive
@@ -211,13 +211,15 @@ DateTime selected = DateTime.now();
                         title: eventData.title ?? "N/a",
                         address: eventData.venue ?? "N/a",
                         description: eventData.description,
-                        isCompleted: true,
+                        isCompleted: eventData.status =="Completed" ? true : false,
+
                         lat: eventData.lat,
                         lang: eventData.lang,
                         imageUrl: eventData.image?.isEmpty ?? true ? "N/a":eventData.image?.firstOrNull,
                         eventType: eventData.category?.name ?? "General Event",
                         isRsvp: eventData.isRsvp,
                         isLive: eventData.isLive,
+
                       );
                     },
                   ),

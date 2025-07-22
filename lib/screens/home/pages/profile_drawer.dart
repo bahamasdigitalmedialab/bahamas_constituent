@@ -213,7 +213,11 @@ errorWidget: (context, url, error) {
                     title: "Polls & Surveys",
                     image: AppAssets.pollProfileIcon,
                     onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen);
+                      Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen,
+                      arguments: {
+                        "initialIndex" : 0
+                      }
+                      );
                     },
                   ),
                   profile(
@@ -305,6 +309,7 @@ errorWidget: (context, url, error) {
                                         // final loginProvider = Provider.of<LoginProvider>(context, listen: false);
                                         // loginProvider.clearRememberCred();
                                         sp?.putString(LocalConfig.token, "SignIn");
+                                        sp?.putBool(LocalConfig.isRememberMeChecked, false);
                                         Navigator.of(context).pop();
                                         Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
                                         // log("confirm Delete thread");
@@ -341,7 +346,7 @@ errorWidget: (context, url, error) {
     return InkWell(
       onTap:onTap,
       child: Container(
-        height: 50,
+        height: 50.sp,
         margin: EdgeInsets.symmetric(horizontal: 2, vertical: 6),
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
         decoration: BoxDecoration(
@@ -370,7 +375,7 @@ errorWidget: (context, url, error) {
             ),
             if (title == "Notifications")
               SizedBox(
-                height: 30.h,
+                height: 40.h,
                 width: 40.w,
                 child: FittedBox(
                     fit: BoxFit.fill,
@@ -383,6 +388,7 @@ errorWidget: (context, url, error) {
                             trackOutlineColor: WidgetStateProperty.all(AppColors.primary),
                             inactiveThumbColor: AppColors.primary,
                             value: notiValue ?? true,
+
                             onChanged: (value) {
                               notificationProvider.turnOnOff();
                               notificationProvider.updateNotification(value);

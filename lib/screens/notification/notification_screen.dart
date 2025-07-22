@@ -55,7 +55,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
     }
     else{
     provider.unReadNotification();}
-
               // Handle Unread All
             } else if (value == 2) {
     if(groups?.docs.isEmpty ?? true){
@@ -63,7 +62,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
     }
     else{
     provider.deleteNotification();}
-
               // Handle Delete All
             }
           },
@@ -148,16 +146,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
           if (provider.isLoading) {
             return Center(child: CircularProgressIndicator());
           }
-
-
-
           return  RefreshIndicator(
             onRefresh: () {
               return provider.fetchNotifications();
             },
             child: ListView(
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
+              physics: AlwaysScrollableScrollPhysics(),
               children: [
                 if (groups?.docs.isEmpty ?? true)
                        SizedBox(
@@ -166,23 +161,27 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 if (groups?.docs.isNotEmpty ?? false)
                   ListView.builder(
                     shrinkWrap: true,
-                      physics: AlwaysScrollableScrollPhysics(),
+                      physics: NeverScrollableScrollPhysics(),
                       itemCount: groups?.docs.length,
-                      padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),
+                      padding: EdgeInsets.symmetric( vertical: 10.h),
                       itemBuilder: (context, index) {
                     var daysName = daysList[index];
                     final group = groups?.docs[index];
                     final items = group?.notifications;
                     return Padding(
-                      padding: EdgeInsets.only(bottom: 20.h),
+                      padding: EdgeInsets.only(bottom: 15.h, ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          BahamasTextWidget(
-                            text: group?.id ?? "",
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.black,
+                          Container(
+                            margin : EdgeInsets.only(left : 15.sp, bottom : 10.sp
+                            ),
+                            child: BahamasTextWidget(
+                              text: group?.id ?? "",
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.black,
+                            ),
                           ),
                           Column(children: items!.map((noti) {
                       return Slidable(
@@ -204,6 +203,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         child: InkWell(
                           onTap: () => provider.readNotification(notificationId: noti.id),
                           child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 15.w,),
+                            // margin: EdgeInsets.only(bottom: 4),
                             color:  noti.isRead ?  AppColors.white:AppColors.lightBlue ,
                             child: ListTile(
                                         selected: true,
@@ -222,16 +223,25 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                               crossAxisAlignment: CrossAxisAlignment.start,
 
                                               children: [
-                                      BahamasTextWidget(
+                                     noti.isRead ? BahamasTextWidget(
                                         text: noti.message,
                                         fontSize: 11.sp,
                                         textAlign: TextAlign.start,
-                                        maxLines: 5,
-                                        overflow: TextOverflow.ellipsis,
-
+                                        // maxLines: 5,
+                                        overflow: TextOverflow.visible,
                                         fontWeight: FontWeight.w400,
                                         color: AppColors.black2424,
-                            ),
+                            ):  BahamasTextWidget(
+                                       text: noti.message,
+                                       fontSize: 11.sp,
+                                       textAlign: TextAlign.start,
+                                       // maxLines: 5,
+                                       maxLines: 2,
+                                       overflow: TextOverflow.ellipsis,
+
+                                       fontWeight: FontWeight.w400,
+                                       color: AppColors.black2424,
+                                     ),
                             SizedBox(height: 5.h),
                             Align(
                                         alignment: Alignment.centerRight,

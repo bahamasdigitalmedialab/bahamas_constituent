@@ -4,16 +4,16 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../utils/app_imports.dart';
 import '../../access_forums/provider/access_forums_provider.dart';
 
-class Health extends StatefulWidget {
+class ThreadListScreen extends StatefulWidget {
   final String title;
   final String forumID;
-  const Health({super.key, required this.title, required this.forumID});
+  const ThreadListScreen({super.key, required this.title, required this.forumID});
 
   @override
-  State<Health> createState() => _HealthState();
+  State<ThreadListScreen> createState() => _ThreadListScreenState();
 }
 
-class _HealthState extends State<Health> {
+class _ThreadListScreenState extends State<ThreadListScreen> {
   @override
   void initState() {
     // TODO: implement initState
@@ -157,24 +157,44 @@ class _HealthState extends State<Health> {
                                                         35.r,
                                                       ),
                                                   child: CachedNetworkImage(
-                                                    placeholder:
-                                                        (
-                                                          context,
-                                                          url,
-                                                        ) => Center(
-                                                          child:
-                                                              CircularProgressIndicator(),
-                                                        ),
-                                                    errorWidget:
-                                                        (
-                                                          context,
-                                                          url,
-                                                          error,
-                                                        ) => Image.asset(
-                                                          "assets/images/men4.png",
-                                                          width: 35.w,
-                                                          height: 35.w,
-                                                        ),
+                                                    placeholder: (context, url) => Container(
+                                                      width: 35.w,
+                                                      height: 35.w,
+                                                      color: Color(0xffEAF7FB),
+                                                      child: Icon(
+                                                        Icons.person,
+                                                        size: 35.sp,
+                                                        color: AppColors.primary,
+                                                      ),
+                                                    ),
+                                                    errorWidget: (context, url, error) =>  Container(
+                                                      width: 35.w,
+                                                      height: 35.w,
+                                                      color: Color(0xffEAF7FB),
+                                                      child: Icon(
+                                                        Icons.person,
+                                                        size: 35.sp,
+                                                        color: AppColors.primary,
+                                                      ),
+                                                    ),
+                                                    // placeholder:
+                                                    //     (
+                                                    //       context,
+                                                    //       url,
+                                                    //     ) => Center(
+                                                    //       child:
+                                                    //           CircularProgressIndicator(),
+                                                    //     ),
+                                                    // errorWidget:
+                                                    //     (
+                                                    //       context,
+                                                    //       url,
+                                                    //       error,
+                                                    //     ) => Image.asset(
+                                                    //       "assets/images/men4.png",
+                                                    //       width: 35.w,
+                                                    //       height: 35.w,
+                                                    //     ),
                                                     imageUrl:
                                                         threadData
                                                             .createdBy
@@ -616,7 +636,7 @@ class _HealthState extends State<Health> {
                   // ),
                   // Card(
                   //   elevation: 1,
-                  //   child: Health_widget(),
+                  //   child: ThreadList_widget(),
                   // ),
                   // const SizedBox(height: 16),
                   // Row(
@@ -640,7 +660,7 @@ class _HealthState extends State<Health> {
                   // ),
                   // Card(
                   //   elevation: 1,
-                  //   child: Health_widget(),
+                  //   child: ThreadList_widget(),
                   // ),
                 ],
               ),

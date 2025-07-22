@@ -393,10 +393,12 @@ PopScope(
                                               textAlign: TextAlign.start,
                                               fontWeight: FontWeight.w700),
                                         ),
-                                        BahamasTextWidget(text: changeDateFormatUDHA(detail.createdAt),color: Color(0XFF555555),fontSize: 9,)
+                                        BahamasTextWidget(text: changeDateFormatUDHA(detail.createdAt),color: Color(0XFF555555),fontSize: 9,
+                                        textAlign: TextAlign.end,
+                                        )
                                       ],
                                     ),
-                                    SizedBox(height: screenHeight * 0.0097),
+                                    SizedBox(height: screenHeight * 0.0096),
                                     BahamasTextWidget(
                                         text:
                                         detail.description ?? "No Description",

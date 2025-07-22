@@ -1,6 +1,6 @@
 import 'package:bahamas_constituent/screens/calender/pages/rate_screen.dart';
 import 'package:bahamas_constituent/screens/health/pages/editThread.dart';
-import 'package:bahamas_constituent/screens/health/pages/health.dart';
+import 'package:bahamas_constituent/screens/health/pages/thread_list_screen.dart';
 import 'package:bahamas_constituent/screens/manage_policy/pages/manage_policy_screen.dart';
 import 'package:bahamas_constituent/screens/terms_and_policies/widgets/about_us_screen.dart';
 import 'package:bahamas_constituent/utils/routes/routes.dart';
@@ -90,7 +90,7 @@ return {
         threadId : arguments['threadId']
       );
      },
-    AppRoutes.threadList: (context) {Map arguments = args as Map;return  Health(title : arguments["title"],forumID : arguments["forumID"],);
+    AppRoutes.threadList: (context) {Map arguments = args as Map;return  ThreadListScreen(title : arguments["title"],forumID : arguments["forumID"],);
     },
      AppRoutes.threadReply: (context) {
       Map arguments = args as Map;
@@ -210,9 +210,21 @@ eventId: arguments["eventId"],
   AppRoutes.addNewPollScreen: (context) => AddNewPollScreen(),
   AppRoutes.ownPollsScreen: (context) => OwnPollsScreen(),
   AppRoutes.addNewSurveyScreen: (context) => const AddNewSurveyScreen(),
-  AppRoutes.editSurveysScreen: (context) =>  const EditSurveysScreen(),
+  AppRoutes.editSurveysScreen: (context){
+    Map argument = args as Map;
+
+      return  EditSurveysScreen(
+        dataModel : argument['dataModel']
+      );
+  } ,
   AppRoutes.pollsAndSurveysScreen: (
-      context) => const PollsAndSurveysScreen(),
+      context) {
+    Map argument = args as Map;
+
+      return PollsAndSurveysScreen(
+        initialIndex: argument['initialIndex'],
+      );
+  },
   // AppRoutes.createSurveyScreen: (context) => const CreateSurveyScreen(),
   // AppRoutes.createFeedbackScreen: (context) => CreateFeedbackScreen(),
 

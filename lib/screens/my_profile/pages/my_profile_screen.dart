@@ -8,7 +8,6 @@ import '../widget/name_controller.dart';
 
 class MyProfileScreen extends StatelessWidget {
   const MyProfileScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -18,7 +17,6 @@ class MyProfileScreen extends StatelessWidget {
     double responsiveSize(double size) {
       return size * (screenWidth / 375);
     }
-
     return Scaffold(
       appBar: const CommonAppbar(title: 'My Profile Screen'),
       body: SingleChildScrollView(

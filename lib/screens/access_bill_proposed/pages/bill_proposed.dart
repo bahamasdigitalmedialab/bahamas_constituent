@@ -157,28 +157,120 @@ class _BillProposedScreenState extends State<BillProposedScreen> {
                             //     ),
                             //   ),
                             // ),
-                            BahamasTextWidget(
-                              text: "",
-                              fontWeight: FontWeight.w600,
-                              fontSize: 20,
-                            ),
-                            const SizedBox(height: 8),
-                            BahamasTextWidget(
-                              text: "",
-                              fontSize: 16,
-                              color: AppColors.grey,
-                              fontWeight: FontWeight.w400,
+                            // BahamasTextWidget(
+                            //   text: "",
+                            //   fontWeight: FontWeight.w600,
+                            //   fontSize: 20,
+                            // ),
+                            // const SizedBox(height: 8),
+                            // BahamasTextWidget(
+                            //   text: "",
+                            //   fontSize: 16,
+                            //   color: AppColors.grey,
+                            //   fontWeight: FontWeight.w400,
+                            // ),
+                            const SizedBox(height: 16),
+                            // Category Chips
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                const BahamasTextWidget(
+                                  text: "Select Date :",
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15,
+                                ),
+                                SizedBox(
+                                  width: 20.w,
+                                ),
+                                GestureDetector(
+                                    onTap: () async {
+                                      // DateTime? selectedDate = await showDatePicker(context: context, firstDate: DateTime(2005), lastDate: DateTime.now(),);
+                                      DateTimeRange? selectedDate2 =
+                                      await showDateRangePicker(
+                                        context: context,
+                                        firstDate: DateTime(2005),
+                                        lastDate: DateTime.now(),
+                                      );
+                                      if (selectedDate2?.start != null &&
+                                          selectedDate2?.end != null) {
+                                        issueReportProvider
+                                            .setFilterStartEndDate(
+                                            changeDateYMD(selectedDate2!
+                                                .start
+                                                .toString()),
+                                            changeDateYMD(selectedDate2
+                                                .end
+                                                .toString()));
+                                      }
+                                      // final formatedDate = selectedDate?.toLocal().toString() ?? "";
+                                      // final YMD = changeDateYMD(formatedDate);
+                                      // log(" $YMD");
+                                      // issueReportProvider.setSelectedDate(
+                                      //     YMD,
+                                      //     selectedDate!
+                                      // );
+                                    },
+                                    // child: BahamasTextWidget(text: "Selected Date",
+                                    child: BahamasTextWidget(
+
+                                      text:
+                                      issueReportProvider.startDate ==
+                                          "" &&
+                                          issueReportProvider.endDate ==
+                                              ""
+                                          ? "Select Range"
+                                          : "${issueReportProvider.startDate} - ${issueReportProvider.endDate}",
+
+
+
+                                      decoration: TextDecoration.underline,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.blackBlue,
+
+                                    )),
+                              ],
                             ),
                             const SizedBox(height: 24),
-                            BahamasButton(
-
-                              radius: BorderRadius.circular(98),
-                              onTap:() {
-                                issueReportProvider.filterReports();
-                                Navigator.pop(context);
-                              },
-                              buttonText: "Apply Filter",
-                            ),
+                            // BahamasButton(
+                            //
+                            //   radius: BorderRadius.circular(98),
+                            //   onTap:() {
+                            //     issueReportProvider.filterReports();
+                            //     Navigator.pop(context);
+                            //   },
+                            //   buttonText: "Apply Filter",
+                            // ),
+                            Row(children: [
+                              Expanded(
+                                flex: 1,
+                                child: BahamasButton(
+                                  height: 35.h,
+                                  radius: BorderRadius.circular(98),
+                                  onTap: () {
+                                    issueReportProvider.clearFilterQuery();
+                                    Navigator.pop(context);
+                                  },
+                                  buttonText: "Clear Filter",
+                                  textSize: 17.sp,
+                                  buttonColor: AppColors.grey,
+                                  // textColor: AppColors.black,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                flex: 1,
+                                child: BahamasButton(
+                                  height: 35.h,
+                                  radius: BorderRadius.circular(98),
+                                  onTap: () {
+                                    issueReportProvider.filterReports();
+                                    Navigator.pop(context);
+                                  },
+                                  textSize: 17.sp,
+                                  buttonText: "Apply Filter",
+                                ),
+                              ),
+                            ],),
                             hSizedBox2,
                           ],
                         ),
@@ -188,14 +280,11 @@ class _BillProposedScreenState extends State<BillProposedScreen> {
                 ),
               );
             },
-
           ),
         ),
       ),
-
     );
   }
-
   @override
   Widget build(BuildContext context) {
     // final provider = Provider.of<IssueProvider>(context, listen : false);
@@ -209,17 +298,16 @@ class _BillProposedScreenState extends State<BillProposedScreen> {
           padding: const EdgeInsets.all(15.0),
           child: Column(
             children: [
-              Row(
-                children: [
+              Row(children: [
                   Expanded(
                     child: BahamasTextFormField(
                       onChanged: (value) {
                         billProposalProvider.filterIssues(value);
-                      },
-                      controller: billProposalProvider.queryController,
-                      isValidator: false,
-                      prefixIcon: Icon(Icons.search),
-                      suffixIcon: billProposalProvider.queryController.text != '' ? InkWell(
+                            },
+                            controller: billProposalProvider.queryController,
+                            isValidator: false,
+                            prefixIcon: Icon(Icons.search),
+                            suffixIcon: billProposalProvider.queryController.text != '' ? InkWell(
                           onTap: () {
                             billProposalProvider.queryController.clear();
                             billProposalProvider.filterIssues("");

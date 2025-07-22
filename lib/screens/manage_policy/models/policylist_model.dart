@@ -185,11 +185,9 @@ class UserDetail {
       constituencyName: json['constituency_name'],
     );
   }
-
   static UserDetail empty() {
     return UserDetail(id: "", name: "");
   }
-
   Map<String, dynamic> toJson() {
     return {
       '_id': id,

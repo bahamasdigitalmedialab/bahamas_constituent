@@ -118,6 +118,8 @@ class AppAssets {
   static const String longestTime = 'assets/images/longestTime.png';
   static const String doneReset = 'assets/images/done_reset.png';
   static const String polls = 'assets/images/polls.png';
+  static const String groupArrowLeft = 'assets/icons/group_arrow_left.png';
+  static const String groupArrowRight = 'assets/icons/group_arrow_right.png';
   static const String massage = 'assets/images/massage.png';
   static const String crossAlert = 'assets/images/crossalert.png';
   static const String doneButton = 'assets/images/donebutton.png';

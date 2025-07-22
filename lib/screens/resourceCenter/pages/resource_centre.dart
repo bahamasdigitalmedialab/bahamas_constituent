@@ -136,11 +136,10 @@ log("category length : ${provider.resourceCategoryList?.resourceCategoryDetail?.
                       shape: BoxShape.circle,
                       color: Color(0XFFFCF1E8),
                     ),
-                    child:
                     // Image.asset(image),
-                    CachedNetworkImage(imageUrl: image, fit: BoxFit.cover,
+                    child:CachedNetworkImage(imageUrl: image, fit: BoxFit.cover,
                     errorWidget: (context, url, error) => Image.asset(AppAssets.legal2),
-                    
+                    placeholder: (context, url) => Image.asset(AppAssets.legal2),
                     ),
                   ),
                   if (showNotificationDot)

@@ -15,7 +15,8 @@ import 'Surveys_screen.dart';
 
 
 class PollsAndSurveysScreen extends StatefulWidget {
-  const PollsAndSurveysScreen({super.key});
+  final int initialIndex;
+ const PollsAndSurveysScreen({super.key, required this.initialIndex});
 
   @override
   State<PollsAndSurveysScreen> createState() => _PollsAndSurveysScreenState();
@@ -36,7 +37,7 @@ class _PollsAndSurveysScreenState extends State<PollsAndSurveysScreen> with Tick
   }
   @override
   Widget build(BuildContext context) {
-    TabController tabController = TabController(length: 3, vsync: this);
+    TabController tabController = TabController(length: 3, vsync: this ,initialIndex: widget.initialIndex);
     return Scaffold(
       appBar: CommonAppbar(
           title: "Polls & Surveys",

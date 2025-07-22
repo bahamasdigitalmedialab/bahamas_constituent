@@ -50,12 +50,51 @@ class AccessForumsWidget extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  backgroundImage: CachedNetworkImageProvider(
-                    image,
-                    errorListener: (p0) {},
+                ClipRRect(
+                  // backgroundImage: CachedNetworkImageProvider(
+                  //   image,
+                  //   errorListener: (p0) {},
+                  // ),
+
+                  borderRadius: BorderRadius.circular(
+                    35.r,
                   ),
-                  radius: responsiveSize(20),
+                  // radius: responsiveSize(20),
+                  child: CachedNetworkImage(
+                    imageUrl:
+                    image ?? "",
+                    placeholder:
+                        (context, url) => Container(
+                          width: 38.h,
+                          height: 38.w,
+                          padding: EdgeInsets.all(4),
+                      color: Color(0xffEAF7FB),
+                      child: Icon(
+                        Icons.category,
+                        size: 32.w,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    errorWidget:
+                        (context, url, error) =>
+                        Container(
+                          width: 38.h,
+                          height: 38.w,
+                          padding: EdgeInsets.all(4),
+                          color: Color(0xffEAF7FB),
+                          child: Icon(
+                            Icons.category,
+                            size: 32.w,
+                            color: AppColors.primary,
+                          ),
+                        ),
+
+                    // errorBuilder: (context, error, stackTrace) => Icon(Icons.error_outline_outlined),
+                    fit: BoxFit.cover,
+                    width: 38.h,
+                    height: 38.w,
+                  ),
+
                 ),
                 SizedBox(
                   width: 7.w,

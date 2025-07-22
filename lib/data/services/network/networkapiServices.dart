@@ -163,11 +163,14 @@ class NetworkApiService {
     Utils.toastMessage("Your account is inactive. Please login again.");
     // showAlert();
     sp?.putString(LocalConfig.token, "SignIn");
+    sp?.putBool(LocalConfig.isRememberMeChecked, false);
     Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.signin, (route) => false,);
 return false;
     }
     if(status == 500){
       Utils.toastMessage("Token Expired ! login Again");
+      sp?.putString(LocalConfig.token, "SignIn");
+      sp?.putBool(LocalConfig.isRememberMeChecked, false);
       Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.signin, (route) => false,);
       return false;
     }

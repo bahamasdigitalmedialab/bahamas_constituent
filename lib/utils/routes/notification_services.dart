@@ -36,13 +36,13 @@ class NotificationService {
     );
     try {
       String? token = await messaging.getToken();
-      log("FCM Token => $token");
+      // log("FCM Token => $token");
       await sp?.putString(LocalConfig.fcmToken, token ?? "");
     } catch (e) {
       log("Error getting FCM token => $e");
     }
     Future.delayed(const Duration(seconds: 1), () {
-      log("Stored FCM Token: ${sp?.getString(LocalConfig.fcmToken)}");
+      // log("Stored FCM Token: ${sp?.getString(LocalConfig.fcmToken)}");
     });
     await _setupLocalNotifications();
     _listenToMessages();
@@ -117,13 +117,11 @@ class NotificationService {
 
     _localNotifications.show(0, title, body, platformDetails, payload: "payload_data");
   }
-
   void notificationRoute(PushNotification notification) {
     // TODO: Implement your navigation logic here
     log("Routing notification: ${notification.title} - ${notification.body}");
   }
 }
-
 class PushNotification {
   PushNotification({
     this.title,

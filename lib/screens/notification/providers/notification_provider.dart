@@ -52,6 +52,7 @@ log("Successfully Read Notifications => Response Result => ${response?.status} &
     if (response?.status && response?.statusText == "SUCCESS") {
       setLoading(false);
       Utils.greenToastMessage(response?.message ?? "All Notification Read Successfully");
+      fetchNotifications();
     } else {
        setLoading(false);
       Utils.toastMessage(response?.message ?? "Failed to Read Notification");

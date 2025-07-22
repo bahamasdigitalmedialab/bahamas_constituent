@@ -31,7 +31,22 @@ void changeCategory(String categoryS, catId) {
   categoryId = catId;
   notifyListeners();
 }
-
+String startDate = "";
+String endDate = "";
+setFilterStartEndDate(String start , String end){
+  startDate = start;
+  endDate= end;
+  log("this is filtered start and end date $startDate $endDate");
+  notifyListeners();
+}
+void clearFilterQuery() {
+  startDate = "";
+  endDate = "";
+  _selectedCategory = "";
+  // filterSelectedDate == null; // If you're using this
+  filterReports(); // Re-run filtering logic to reset
+  notifyListeners();
+}
 Future<void> fetchCategoryList() async {
   final issueRepo = IssueRepo();
   setLoading(true);
@@ -315,45 +330,117 @@ final IssueRepo issueRepo = IssueRepo();
     notifyListeners();
 
   }
+//   void filterReports() {
+//   if (_issueList == null) return;
+//
+//   if (selectedCategory.isEmpty || selectedCategory == "All") {
+//     _filteredIssueList = _issueList; // Reset to all issues
+//
+//   } else {
+//     log("filter issues");
+//     final docs = _issueList!.docs;
+//
+//     final filteredList = docs?.where((issue) {
+//
+//       if(selectedCategory ==  "Received"){
+//         log("this is selected issue $selectedCategory");
+//
+//         final idMatch = issue.status.toLowerCase().contains("open");
+//         return idMatch;
+//       }
+//       else{
+//       final idMatch = issue.status.toLowerCase().contains(selectedCategory.toLowerCase());
+//       return idMatch;}
+//     }).toList();
+//     _filteredIssueList = IssueReportData(
+//         docs: filteredList,
+//         totalDocs: filteredList!.length,
+//         limit: issueList!.limit,
+//         page: issueList!.page,
+//         totalPages: issueList!.totalPages,
+//         pagingCounter: issueList!.pagingCounter,
+//         hasPrevPage: issueList!.hasPrevPage,
+//         hasNextPage: issueList!.hasNextPage,
+//         prevPage: issueList!.prevPage,
+//         nextPage: issueList!.nextPage,
+//       );
+// notifyListeners();
+//   }
+//
+//   notifyListeners();
+// }
   void filterReports() {
-  if (_issueList == null) return;
+    if (_issueList == null) return;
 
-  if (selectedCategory.isEmpty || selectedCategory == "All") {
-    _filteredIssueList = _issueList; // Reset to all issues
+    // If no filters, reset to all issues
+    if ((selectedCategory.isEmpty || selectedCategory == "All") &&
+        (startDate == null || startDate == "") &&
+        (endDate == null || endDate == "")) {
+      _filteredIssueList = _issueList;
+      notifyListeners();
+      return;
+    }
 
-  } else {
-    log("filter issues");
     final docs = _issueList!.docs;
 
     final filteredList = docs?.where((issue) {
+      // Parse issue date
+      final issueDateStr = changeDateYMD(issue.dateReported); // Format: "YYYY-MM-DD"
+      final issueDate = DateTime.tryParse(issueDateStr);
+      if (issueDate == null) return false;
 
-      if(selectedCategory ==  "Received"){
-        log("this is selected issue $selectedCategory");
+      // Date range filtering
+      bool dateMatch = true;
 
-        final idMatch = issue.status.toLowerCase().contains("open");
-        return idMatch;
+      final selectedStartDate = startDate != "" && startDate.isNotEmpty
+          ? DateTime.tryParse(startDate)
+          : null;
+      final selectedEndDate = endDate != "" && endDate.isNotEmpty
+          ? DateTime.tryParse(endDate)
+          : null;
+      if (selectedStartDate != null || selectedEndDate != null) {
+        if (selectedStartDate != null && issueDate.isBefore(selectedStartDate)) {
+          dateMatch = false;
+        }
+
+        if (selectedEndDate != null && issueDate.isAfter(selectedEndDate)) {
+          dateMatch = false;
+        }
       }
-      else{
-      final idMatch = issue.status.toLowerCase().contains(selectedCategory.toLowerCase());
-      return idMatch;}
-    }).toList();
-    _filteredIssueList = IssueReportData(
-        docs: filteredList,
-        totalDocs: filteredList!.length,
-        limit: issueList!.limit,
-        page: issueList!.page,
-        totalPages: issueList!.totalPages,
-        pagingCounter: issueList!.pagingCounter,
-        hasPrevPage: issueList!.hasPrevPage,
-        hasNextPage: issueList!.hasNextPage,
-        prevPage: issueList!.prevPage,
-        nextPage: issueList!.nextPage,
-      );
-notifyListeners();
-  }
 
-  notifyListeners();
-}
+      // Category filtering
+      bool categoryMatch = true;
+      if (selectedCategory.isNotEmpty && selectedCategory != "All") {
+        final statusToCheck = selectedCategory.toLowerCase() == 'received'
+            ? "open"
+            : selectedCategory.toLowerCase();
+        categoryMatch = issue.status.toLowerCase().contains(statusToCheck);
+      }
+
+      // If category is "All", only check date
+      if (selectedCategory == "All") {
+        return dateMatch;
+      }
+
+      // Otherwise, check both category and date
+      return categoryMatch && dateMatch;
+    }).toList();
+
+    _filteredIssueList = IssueReportData(
+      docs: filteredList,
+      totalDocs: filteredList?.length ?? 0,
+      limit: _issueList!.limit,
+      page: _issueList!.page,
+      totalPages: _issueList!.totalPages,
+      pagingCounter: _issueList!.pagingCounter,
+      hasPrevPage: _issueList!.hasPrevPage,
+      hasNextPage: _issueList!.hasNextPage,
+      prevPage: _issueList!.prevPage,
+      nextPage: _issueList!.nextPage,
+    );
+
+    notifyListeners();
+  }
   Future<ResponseHelper?> fetchIssueList() async {
     setLoading(true);
   final response  = await issueRepo.fetchIssueList();

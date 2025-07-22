@@ -333,6 +333,12 @@ setButtonLoading(bool value){
 
   String get selectedQuestionType => _questionType;
   List<String> get options => _options;
+  String _questionType1 = "SingleChoice"; // Default
+  List<String> _options1 = [];
+
+
+  String get selectedQuestionType1 => _questionType1;
+  List<String> get options1 => _options1;
 optionsClear(){
   _options = [];
   notifyListeners();
@@ -341,9 +347,16 @@ optionsClear(){
     _questionType = value;
     notifyListeners();
   }
+  void setQuestionType1(String value) {
+    _questionType1 = value;
+    notifyListeners();
+  }
 
 
   final List<CreatedPollQuestion> _questions = [];
+  final List<Question> _questions1 = [];
+  List<Question> get questions1 => _questions1;
+
 
   List<CreatedPollQuestion> get questions => _questions;
 
@@ -358,10 +371,37 @@ optionsClear(){
     log("remove question removed");
     _questions.removeWhere((element) => element.id == questionId,);
 
-     notifyListeners();
+    notifyListeners();
 
 
 
+  }
+
+  void addQuestion1(Question question) {
+    _questions1.add(question);
+    log("questions ==> $questions");
+    notifyListeners();
+
+  }
+  void removeQuestion1(String questionId) {
+    log("remove question removed");
+    _questions1.removeWhere((element) => element.id == questionId,);
+
+    notifyListeners();
+
+
+
+  }
+  void addOption1(String option) {
+    if (option.isNotEmpty && !_options1.contains(option)) {
+      _options1.add(option);
+      notifyListeners();
+    }
+  }
+
+  void removeOption1(int index) {
+    _options1.removeAt(index);
+    notifyListeners();
   }
   // void addOption(String questionId, String option) {
   //   final index = _questions.indexWhere((q) => q.id == questionId);
@@ -593,7 +633,7 @@ Future<void> fetchPolls() async {
     isSingleQue == "All";
     notifyListeners();
     final result = await PollsRepository().fetchPollsAndSurveysList("Polls");
-
+    // log("this is status text and message ${result?.statusText} & ${result?.message}");
     if (result != null && result.status == 200) {
       // log('this is Fetch polls response ==> ${result.data?.toJson().toString()}');
       _pollsModel = result.data;
@@ -602,6 +642,7 @@ Future<void> fetchPolls() async {
       setLoading(false);
       notifyListeners();
     } else {
+      // if(result.statusText == )
       Utils.toastMessage("Failed to load polls & surveys");
       setLoading(false);
     }
@@ -668,7 +709,6 @@ log("this is answer Response ==> $answers");
     notifyListeners();
 
   }
-
 Future<void> fetchPollResult(String pollSurveyId) async {
     setLoading(true);
     final result = await PollsRepository().fetchPollResult(pollSurveyId);
@@ -700,7 +740,6 @@ Future<void> fetchPollSurveyQuestion(String pollSurveyId) async {
     notifyListeners();
 
   }
-
 Future<void> deletePollSurvey(String pollSurveyId) async {
     setButtonLoading(true);
     final result = await PollsRepository().deletePollAndSurvey(pollSurveyId);
@@ -787,8 +826,6 @@ if(questionType?.isEmpty ?? true){
 }
 
   }
-
-
 Future<void> editPollSurvey(String id) async {
 
     if (pollNameController.text.isEmpty) {
@@ -819,10 +856,8 @@ Future<void> editPollSurvey(String id) async {
         "start_date": _launchDate,
         "end_date": _closingDate,
         "show_results": selectResult,
-        // "questions": _questions.map((q) => q.toJson()).toList(),
-
+        "questions": _questions1.map((q) => q.toJson()).toList(),
       };
-
       final result = await PollsRepository().editPollSurvey(data , id);
       if (result != null && result.status == 200) {
         setButtonLoading(false);
@@ -831,22 +866,13 @@ Future<void> editPollSurvey(String id) async {
         Utils.greenToastMessage("Successfully Edited Poll-Survey");
       } else {
         setButtonLoading(false);
-
-
         Utils.toastMessage("Failed to Edited Poll-Survey");
       }
-
       notifyListeners();
     }
 
 
   }
-
-
-
-
-
-
 Future<void> changeStatusPollSurvey(String pollSurveyId) async {
     setButtonLoading(true);
     final result = await PollsRepository().changeStatusPollAndSurvey(pollSurveyId);

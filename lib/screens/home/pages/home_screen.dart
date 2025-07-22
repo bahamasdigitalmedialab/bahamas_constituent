@@ -345,7 +345,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fontWeight: FontWeight.w700,
                               ),
                               GestureDetector(
-                                onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
+                                onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen,
+                                    arguments: {
+                                      "initialIndex" : 0
+                                    }),
                                 child: Text('View All', style: TextStyle(
                                     fontWeight: FontWeight.w500,
                                     color: Color(
@@ -358,7 +361,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Expanded(
                                 child: GestureDetector(
-                                  onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
+                                  onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen,
+                                      arguments: {
+                                        "initialIndex" : 0
+                                      }
+                                  ),
                                   child: ForumsNotifications(
                                       title: "Total Polls",
                                       numbers: "${homedata.totalPolls}" ,
@@ -370,7 +377,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               Expanded(
                                 child: GestureDetector(
-                                  onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen),
+                                  onTap:()=> Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen,
+                                      arguments: {
+                                        "initialIndex" : 1
+                                      }),
 
                                   child: ForumsNotifications(
 

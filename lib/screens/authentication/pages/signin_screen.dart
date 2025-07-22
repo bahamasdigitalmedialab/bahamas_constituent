@@ -2,6 +2,8 @@
 import 'dart:developer';
 
 import 'package:bahamas_constituent/screens/authentication/provider/sigin_provider.dart';
+import 'package:bahamas_constituent/screens/my_profile/provider/my_profile_provider.dart';
+import 'package:bahamas_constituent/utils/app_imports.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,24 +43,26 @@ class _SigninScreenState extends State<SigninScreen> {
     // TODO: implement initState
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final loginProvider = context.read<LoginProvider>();
-      final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
-      if (isremember ?? false) {
-        final email = sp?.getString(LocalConfig.rememberEmail);
-        final password = sp?.getString(LocalConfig.rememberPassword);
-        log("is remember me check in sign in screen init $isremember $email $password");
-        loginProvider.emailController.text = email;
-        loginProvider.passwordController.text = password ?? "";
+      // final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
+      // if (isremember ?? false) {
+        // final email = sp?.getString(LocalConfig.rememberEmail);
+        // final password = sp?.getString(LocalConfig.rememberPassword);
+        // log("is remember me check in sign in screen init $isremember $email $password");
+        // loginProvider.emailController.text = email;
+        // loginProvider.passwordController.text = password ?? "";
         // if (email != null && email.isNotEmpty) {
         //   WidgetsBinding.instance.addPostFrameCallback((_) {
-        //
         //   });
         // }
-      }
+      // }
     },);
     super.initState();
   }
   @override
   Widget build(BuildContext context) {
+    final isRemember = sp?.getBool(LocalConfig.isRememberMeChecked);
+    final token = sp?.getString(LocalConfig.token);
+
     final loginProvider = context.watch<LoginProvider>();
     return Scaffold(
       body: Consumer<AuthenticationProvider>(
@@ -141,7 +145,12 @@ class _SigninScreenState extends State<SigninScreen> {
                       isPassword: true,
                       obscureText: authProvider.isPasswordObscured,
                       controller: loginProvider.passwordController,
-
+validator:  (value) {
+  if ((value ?? "").isEmpty) {
+    return "Please enter your Password";
+  }
+  return null;
+},
                       onVisibilityIconTap: () {
                         authProvider.togglePasswordVisibility();
                       },
@@ -184,16 +193,11 @@ class _SigninScreenState extends State<SigninScreen> {
                                 materialTapTargetSize:
                                     MaterialTapTargetSize.shrinkWrap,
                               ),
-                              InkWell(
-                                  onTap: () {
-                                    // Navigator.pushNamed(
-                                    //     context, AppRoutes.termcondition);
-                                  },
-                                  child: BahamasTextWidget(
-                                    text: "Remember me",
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  )),
+                              BahamasTextWidget(
+                                text: "Remember me",
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ],
                           ),
                         ),
@@ -243,6 +247,20 @@ class _SigninScreenState extends State<SigninScreen> {
                         //   ),
                         // ),
                         hSizedBox2,
+                        if(isRemember != false && token != "SignIn")
+                        Center(
+                          child: TextButton.icon(onPressed: () {
+                          final myProviderProvider = Provider.of<MyProfileProvider>(context, listen: false);
+                          final isRemember = sp?.getBool(LocalConfig.isRememberMeChecked);
+                            myProviderProvider.validateJWT();
+                          },
+
+                            icon:Icon(Icons.fingerprint_outlined, size: 30.sp,
+                            color: Colors.lightBlue,
+                            ), label: BahamasTextWidget(text: "Login With BioMetric"),
+
+                          ),
+                        ),
                         Center(
                           child: RichText(
                               text: TextSpan(children: [

@@ -146,6 +146,7 @@ class Event {
   final String updatedAt;
   final int v;
   final String createdBy;
+  // final String isComplete;
   // final EventCreatedBy createdBy;
 
   Event({
@@ -171,6 +172,7 @@ class Event {
     required this.updatedAt,
     required this.v,
     required this.createdBy,
+    // required this.isComplete,
   });
 
   factory Event.fromJson(Map<String, dynamic> json) {
@@ -199,6 +201,7 @@ class Event {
       updatedAt: json['updated_at'],
       v: json['__v'],
       createdBy: json['created_by'] ?? '',
+      // isComplete: json['status'] ?? '',
       // createdBy: json['created_by'] != null
       //     ? EventCreatedBy.fromJson(json['created_by'])
       //     : EventCreatedBy.empty(),
@@ -229,6 +232,7 @@ class Event {
       'updated_at': updatedAt,
       '__v': v,
       'created_by': createdBy,
+
       // 'created_by': createdBy.toJson(),
     };
   }

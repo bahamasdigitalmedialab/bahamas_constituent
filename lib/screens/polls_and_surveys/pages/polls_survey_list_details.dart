@@ -36,7 +36,7 @@ statusValue(){
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("$text ${isOwn ?   "" : index}", style: GoogleFonts.poppins(color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w700)),
+            Text("$text ${isOwn ?   index : index}", style: GoogleFonts.poppins(color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w700)),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(5.r), color: AppColors.green),
@@ -94,9 +94,14 @@ statusValue(){
                                 pollsAndSurveysProvider.pollSurveyId = data?.id ?? "";
                                 pollsAndSurveysProvider.setLaunchDate(data?.startDate ?? '');
                                 pollsAndSurveysProvider.setClosingDate(data?.endDate ?? '');
+
                               // } : null;
                               Navigator.pushNamed(context,
-                                   AppRoutes.editSurveysScreen ,);
+                                   AppRoutes.editSurveysScreen ,
+                              arguments: {
+                                "dataModel" : data
+                              }
+                              );
                             } else if (value == 1) {
                               showDialog(
                                  barrierDismissible: false,
@@ -418,7 +423,8 @@ statusValue(){
               ),
             ],
           ),
-        )
+        ),
+
       ],
     );
   }

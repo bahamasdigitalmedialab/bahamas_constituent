@@ -94,6 +94,7 @@ class _PollsQuestionScreenState extends State<PollsQuestionScreen> {
             final qna = qnaData?.data[index];
           return Container(
             padding: EdgeInsets.all(10.w),
+            margin: EdgeInsets.only(bottom: 20.sp),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(10.r), color: AppColors.white, boxShadow: [
               BoxShadow(
                 color: AppColors.black.withOpacity(.3),
@@ -177,8 +178,8 @@ class _PollsQuestionScreenState extends State<PollsQuestionScreen> {
               ],
             ),
           );
-        },)
-        
+        },),
+              SizedBox(height: MediaQuery.of(context).padding.bottom * 3,)
             ],
           ),
         );

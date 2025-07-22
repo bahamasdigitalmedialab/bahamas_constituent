@@ -13,20 +13,56 @@ import '../../../small-widgets/app_colors.dart';
 import '../../../small-widgets/app_date_time_formatter.dart';
 import '../../../utils/routes/routes.dart';
 import '../../../utils/utils.dart';
+import '../models/polls_and_surveys_model.dart';
 import '../provider/polls_surveys_provider.dart';
 
 class EditSurveysScreen extends StatefulWidget {
-  const EditSurveysScreen({super.key});
+  final PollOrSurvey dataModel;
+  const EditSurveysScreen({super.key, required this.dataModel});
 
   @override
   State<EditSurveysScreen> createState() => _AddNewPollScreenState();
 }
 
 class _AddNewPollScreenState extends State<EditSurveysScreen> {
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+  @override
+  void initState() {
+    nameController.text = widget.dataModel.title;
+    descriptionController.text = widget.dataModel.description;
+
+    final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
+
+    // Set launch and closing dates if available
+    if (widget.dataModel.startDate != "" && widget.dataModel.startDate.isNotEmpty) {
+      provider.setLaunchDate(widget.dataModel.startDate);
+    }
+
+    if (widget.dataModel.endDate != "" && widget.dataModel.endDate.isNotEmpty) {
+      provider.setClosingDate(widget.dataModel.endDate);
+    }
+
+    // Set show result dropdown
+    // && widget.dataModel.show_results.isNotEmpty
+    if (widget.dataModel.show_results != null) {
+      provider.checkResult(widget.dataModel.show_results);
+    }
+
+    // Load existing questions
+    if (widget.dataModel.questions != [] && widget.dataModel.questions.isNotEmpty) {
+      for (var question in widget.dataModel.questions) {
+        provider.addQuestion1(question); // Add each question to provider
+      }
+    }
+
+    super.initState();
+  }
   @override
   Widget build(BuildContext context) {
     // final provider = context.watch<PollsAndSurveysProvider>();
-
+final nameController = widget.dataModel.title;
+final descriptionController = widget.dataModel.title;
 
     return Scaffold(
       appBar: CommonAppbar(title: 'Edit Poll-Survey'),
@@ -38,6 +74,7 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   BahamasTextFormField(
+                    // controller: provider.pollNameController,
                     controller: provider.pollNameController,
                     isValidator: false,
                     label: "Poll-Survey Name",
@@ -47,7 +84,6 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
                   BahamasTextFormField(
                     label: "Small Description",
                     hintText: "Enter small Description",
-
                     controller: provider.descriptionController,
                     maxLines: 5,
                     inputFormatters: [LengthLimitingTextInputFormatter(250)],
@@ -141,14 +177,14 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
 
                                     final questionId = DateTime.now().millisecondsSinceEpoch.toString();
 
-                                    final newQuestion = CreatedPollQuestion(
+                                    final newQuestion = Question(
                                         id: questionId,
                                         text: provider.questionController.text,
                                         type: provider.questionType ?? "SingleChoice",
                                         options: provider.options
                                     );
                                     log("this is new question ==> $newQuestion");
-                                    pollsAndSurveysProvider.addQuestion(newQuestion);
+                                    pollsAndSurveysProvider.addQuestion1(newQuestion);
 
                                     pollsAndSurveysProvider.questionController.clear();
                                     // pollsAndSurveysProvider.clearOptions();
@@ -294,7 +330,7 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
                     builder: (context, provider, _) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
-                        children: provider.questions.map((question) {
+                        children: provider.questions1.map((question) {
                           return Container(
                             padding: EdgeInsets.all(10.r),
                             margin: EdgeInsets.only(bottom: 20.h),
@@ -319,7 +355,7 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
                                   Align(alignment: Alignment.topRight,
                                     child:InkWell(
                                         onTap: () {
-                                          provider.removeQuestion(question.id);
+                                          provider.removeQuestion1(question.id);
 
                                         },
                                         child: Icon(Icons.cancel_outlined)),),
@@ -466,7 +502,11 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
                       radius: BorderRadius.circular(100.r),
                       onTap: () {
                         provider.editPollSurvey(provider.pollSurveyId).then((value) {
-                          Navigator.popAndPushNamed(context, AppRoutes.pollsAndSurveysScreen);
+                          Navigator.popAndPushNamed(context, AppRoutes.pollsAndSurveysScreen,
+                              arguments: {
+                                "initialIndex" : 2
+                              }
+                          );
                         },);
 // provider.valiator() ?Utils.greentoastMessage("Validate") : ("Not Validate");
                       },
@@ -476,7 +516,6 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
               ),
             );
           },)
-
       ),
     );
   }

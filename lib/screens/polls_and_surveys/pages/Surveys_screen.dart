@@ -45,11 +45,10 @@ class _SurveysScreenState extends State<SurveysScreen> {
                     ListView.builder(
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
-
                       itemCount: survey.length,
                       itemBuilder: (context, index) {
                         var data = survey[index];
-                        return PollsAndSurveyListDetails(index : index,data: data, isPoll: false, text: 'Surveys',);
+                        return PollsAndSurveyListDetails(index : index + 1,data: data, isPoll: false, text: 'Surveys',);
                       },
                     ),
                   ],
