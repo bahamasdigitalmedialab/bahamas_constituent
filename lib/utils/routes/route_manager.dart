@@ -29,6 +29,7 @@ import '../../screens/issues/pages/issue_detailed.dart';
 import '../../screens/issues/pages/issues_reported.dart';
 import '../../screens/issues/widget/submission.dart';
 import '../../screens/manage_policy/pages/policy_details_screen.dart';
+import '../../screens/massage/pages/blocked_user_screen.dart';
 import '../../screens/mp_team/pages/add_member_screen.dart';
 import '../../screens/my_profile/pages/edit_profile_screen.dart';
 import '../../screens/my_profile/pages/my_profile_screen.dart';
@@ -247,6 +248,8 @@ eventId: arguments["eventId"],
     );
   },
   AppRoutes.surveyDownloadScreen: (context) => const SurveyDownloadScreen(),
+    ///chat- message Screen
+    AppRoutes.blockedUserScreen: (context) => const BlockedUserScreen(),
     ///Term and Policy
     AppRoutes.termsAndPoliciesScreen: (context) => const TermsAndPoliciesScreen(),
     AppRoutes.aboutUsScreen: (context) => const AboutUsScreen(),

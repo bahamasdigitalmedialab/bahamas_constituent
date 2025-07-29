@@ -16,7 +16,6 @@ class HomeScreen extends StatefulWidget {
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
-
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _key = GlobalKey();
   // String userLocation = '';
@@ -37,7 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     super.initState();
   }
-
   @override
   Widget build(BuildContext context) {
     final userId = sp?.getString(LocalConfig.userId) ?? "";
@@ -70,7 +68,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 contentPadding: EdgeInsets.zero,
                 leading: GestureDetector(
                   onTap: () => Navigator.pushNamed(context, AppRoutes.myProfile),
-
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(100),
                     child: CachedNetworkImage(imageUrl: profileData?.image ?? "",
@@ -100,11 +97,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       },
                     ),
-
-
                   ),
                 ),
-
                 title:  Text(
                   profileData?.name ?? "",
                   style: TextStyle(
@@ -154,8 +148,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   height: 7.sp,width: 7.sp,
                                 ))
                           ],
-                        ) :    Image.asset(
-
+                        ) :
+                        Image.asset(
                           AppAssets.bellIcon,
                         ),
                       ),

@@ -74,6 +74,7 @@ class NotificationService {
       PushNotification notification = PushNotification(
         title: initialMessage.notification?.title,
         body: initialMessage.notification?.body,
+
       );
       showLocalNotification(notification.title ?? "", notification.body ?? "");
     }
@@ -128,7 +129,6 @@ class PushNotification {
     this.body,
     this.type,
   });
-
   final String? title;
   final String? body;
   final String? type;

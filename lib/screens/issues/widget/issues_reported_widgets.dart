@@ -80,7 +80,7 @@ class IssuesReportedWidget extends StatelessWidget {
                           borderRadius: BorderRadius.circular(28),
                         ),
                         child: BahamasTextWidget(
-                          text: status ?? "N/a",
+                          text: status == "Open" ? "Recieved" : status ?? "N/a",
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           color: status == "Resolved"

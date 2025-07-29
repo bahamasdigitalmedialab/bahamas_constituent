@@ -18,7 +18,6 @@ void lockOrientation() {
     // DeviceOrientation.portraitDown,
   ]);
 }
-
 void systemUI() {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -30,7 +29,6 @@ void systemUI() {
     ),
   );
 }
-
 Future<void> initStartUpServices() async {
   lockOrientation();
 }
@@ -50,17 +48,12 @@ Future<void> main() async {
   sp?.putString(LocalConfig.fcmToken, token ?? '');
   runApp(BahamasConstituent());
 }
-
 class BahamasConstituent extends StatefulWidget {
   const BahamasConstituent({super.key});
-
   @override
   State<BahamasConstituent> createState() => _BahamasConstituentState();
 }
-
 class _BahamasConstituentState extends State<BahamasConstituent>{
-
-
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -85,7 +78,7 @@ class _BahamasConstituentState extends State<BahamasConstituent>{
             scaffoldBackgroundColor: AppColors.white,
             useMaterial3: true,
           ),
-        ),
+           ),
       ),
     );
   }

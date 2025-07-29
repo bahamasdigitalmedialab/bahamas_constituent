@@ -15,7 +15,7 @@ class _ResourceCentreState extends State<ResourceCentre> {
 WidgetsBinding.instance.addPostFrameCallback((_) {
   final provider = Provider.of<ResourceProvider>(context, listen: false);
   provider.fetchCategoryList();
-log("category length : ${provider.resourceCategoryList?.resourceCategoryDetail?.length}");
+// log("category length : ${provider.resourceCategoryList?.resourceCategoryDetail?.length}");
 },);
     super.initState();
   }
@@ -55,44 +55,63 @@ log("category length : ${provider.resourceCategoryList?.resourceCategoryDetail?.
     ];
     return Scaffold(
       appBar: CommonAppbar(title: 'Resource Centre'),
-      body: Padding(
-        padding: const EdgeInsets.all(14.0),
-        child: Consumer<ResourceProvider>(
-          builder: (context, resourceProvider, child) {
-            final category = resourceProvider.resourceCategoryList?.resourceCategoryDetail;
-            return resourceProvider.isLoading ? Center(child: CircularProgressIndicator(),):category == null  ?
-            SizedBox.expand(child: Center(child: BahamasTextWidget(text: "No Data Found"),),):
-            GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 15.0,
-                mainAxisSpacing: 15.0,
-                childAspectRatio: 0.9,
-              ),
-              itemCount: category.length,
-              itemBuilder: (context, index) {
-                final item = resourceItems[index];
-                final categoryDetail = category[index];
-                return GestureDetector(
-                  onTap:() {
-                    log("clicked");
-                    Navigator.pushNamed(context, AppRoutes.resourcesList,arguments: {
-                      "category" : categoryDetail.category,
-
-                    });
-                  },
-                  child: ForumsNotifications(
-                    title: categoryDetail.category ?? "",
-                    image: categoryDetail.image ?? "",
-                    // image: item['image'],
-                    showNotificationDot: item['showNotificationDot'],
-                    isVisible: true,
-                    // isVisible: item['visible'],
-                  ),
-                );
-              },
-            );
-          },
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(14.0),
+          child: Consumer<ResourceProvider>(
+            builder: (context, resourceProvider, child) {
+              final category = resourceProvider.resourceCategoryList?.resourceCategoryDetail;
+              // return resourceProvider.isLoading ? Center(child: CircularProgressIndicator(),):category == null  ?
+              // SizedBox.expand(child: Center(child: BahamasTextWidget(text: "No Data Found"),),):
+             return RefreshIndicator(
+                onRefresh: () {
+                return  resourceProvider.fetchCategoryList();
+                },
+                child: ListView(
+                 shrinkWrap: true,
+                  physics: AlwaysScrollableScrollPhysics(),
+                  children: [
+                    if(resourceProvider.isLoading)
+                      SizedBox.expand(child: Center(child: CircularProgressIndicator(),)),
+                    if(category == [])
+                      SizedBox.expand(child: Center(child: BahamasTextWidget(text: "No Data Found"),),),
+                    if(!resourceProvider.isLoading && category !=[])
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 15.0,
+                        mainAxisSpacing: 15.0,
+                        childAspectRatio: 0.9,
+                      ),
+                      itemCount: category?.length,
+                      itemBuilder: (context, index) {
+                        final item = resourceItems[index];
+                        final categoryDetail = category?[index];
+                        return GestureDetector(
+                          onTap:() {
+                            log("clicked");
+                            Navigator.pushNamed(context, AppRoutes.resourcesList,arguments: {
+                              "category" : categoryDetail?.category,
+                            });
+                          },
+                          child: ForumsNotifications(
+                            title: categoryDetail?.category ?? "",
+                            image: categoryDetail?.image ?? "",
+                            // image: item['image'],
+                            showNotificationDot: item['showNotificationDot'],
+                            isVisible: true,
+                            // isVisible: item['visible'],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

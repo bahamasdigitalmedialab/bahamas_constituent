@@ -210,8 +210,16 @@ errorWidget: (context, url, error) {
                     },
                   ),
                   profile(
+                    title: "Blocked Accounts",
+                    image: AppAssets.lockIcon,
+                    onTap: () {
+                      Navigator.pushNamed(context, AppRoutes.blockedUserScreen,
+                      );
+                    },
+                  ),
+                  profile(
                     title: "Polls & Surveys",
-                    image: AppAssets.pollProfileIcon,
+                    image: AppAssets.polls,
                     onTap: () {
                       Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen,
                       arguments: {

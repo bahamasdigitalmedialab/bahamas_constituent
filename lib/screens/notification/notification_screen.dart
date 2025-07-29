@@ -165,11 +165,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       itemCount: groups?.docs.length,
                       padding: EdgeInsets.symmetric( vertical: 10.h),
                       itemBuilder: (context, index) {
-                    var daysName = daysList[index];
+                    // var daysName = daysList[index];
                     final group = groups?.docs[index];
                     final items = group?.notifications;
                     return Padding(
-                      padding: EdgeInsets.only(bottom: 15.h, ),
+                      padding: EdgeInsets.only(bottom: 15.h),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

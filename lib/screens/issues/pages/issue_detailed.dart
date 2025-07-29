@@ -107,50 +107,50 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
     }
   }
 
-  Future<void> _downloadImage(BuildContext context, String imageUrl) async {
-    final status = await Utils.requestStoragePermission();
-    if (status.isGranted) {
-      try {
-        final response = await http.get(Uri.parse(imageUrl));
-        if (response.statusCode != 200) {
-          throw Exception("Failed to load image");
+    Future<void> _downloadImage(BuildContext context, String imageUrl) async {
+      final status = await Utils.requestStoragePermission();
+      if (status.isGranted) {
+        try {
+          final response = await http.get(Uri.parse(imageUrl));
+          if (response.statusCode != 200) {
+            throw Exception("Failed to load image");
+          }
+          final dirc = await getOrCreateDownloadSubdirectory();
+          final filePath = '${dirc!.path}/${imageUrl.split('/').last}';
+          log(filePath);
+          final file = File(filePath);
+          await file.writeAsBytes(response.bodyBytes);
+
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   SnackBar(content: Text("Download started",)),
+          // );
+          Utils.actionSnackBar("file Downloaded", SnackBarAction(
+            label: "Open",
+
+            onPressed: () {
+              OpenFile.open(filePath); // Opens file using open_file package
+            },
+          )  ,
+              NavigatorService.navigatorKey.currentContext!
+              // context
+
+          );
+        } catch (e) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Failed to start download")),
+          );
         }
-        final dirc = await getOrCreateDownloadSubdirectory();
-        final filePath = '${dirc!.path}/${imageUrl.split('/').last}';
-        log(filePath);
-        final file = File(filePath);
-        await file.writeAsBytes(response.bodyBytes);
-
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   SnackBar(content: Text("Download started",)),
-        // );
-        Utils.actionSnackBar("file Downloaded", SnackBarAction(
-          label: "Open",
-
-          onPressed: () {
-            OpenFile.open(filePath); // Opens file using open_file package
-          },
-        )  ,
-            NavigatorService.navigatorKey.currentContext!
-            // context
-
-        );
-      } catch (e) {
+      } else if (status.isDenied) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Failed to start download")),
+          SnackBar(content: Text("Storage permission denied")),
+        );
+      } else if (status.isPermanentlyDenied) {
+        openAppSettings();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Please grant storage permission from settings")),
         );
       }
-    } else if (status.isDenied) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Storage permission denied")),
-      );
-    } else if (status.isPermanentlyDenied) {
-      openAppSettings();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Please grant storage permission from settings")),
-      );
     }
-  }
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<IssueProvider>(context, listen : false);
@@ -376,6 +376,21 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> with WidgetsB
                              BahamasTextWidget(
                                textAlign: TextAlign.left,
                                text: issueDetail.location ?? "Not Found",
+                               fontSize: 13,
+                               color: AppColors.grey,
+                               fontWeight: FontWeight.w500,
+                             ),
+                             hSizedBox1,
+                             BahamasTextWidget(
+                               text: "Title",
+                               fontSize: 14,
+                               fontWeight: FontWeight.w700,
+                             ),
+                             hSizedBox,
+                             BahamasTextWidget(
+                               textAlign: TextAlign.left,
+                               text:
+                               issueDetail.title ?? "No Title Found",
                                fontSize: 13,
                                color: AppColors.grey,
                                fontWeight: FontWeight.w500,

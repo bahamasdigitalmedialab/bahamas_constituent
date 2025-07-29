@@ -21,10 +21,9 @@ class LoginProvider extends ChangeNotifier{
 // handles password visibility
   bool isPasswordVisible = false;
   bool isPasswordObscured = true;
-
   Future<void> saveUserToFirestore(UserModel user, String fcmToken) async {
-    log("save to firestore called");
-    log("this is instance ${FirebaseFirestore.instance.collection('users')}");
+    // log("save to firestore called");
+    // log("this is instance ${FirebaseFirestore.instance.collection('users')}");
     FirebaseFirestore.instance.collection('users').doc(user.id).set({
       'uid': user.id,
       'name': user.name,
@@ -32,12 +31,10 @@ class LoginProvider extends ChangeNotifier{
       'image': user.image,
       'type': user.type,
       'fcmToken': fcmToken,
-      'isOnline': true,
+      'isOnline': false,
       'lastActive': FieldValue.serverTimestamp(),
     });
   }
-
-
   cleanLoginCred(){
     emailController.clear();
     passwordController.clear();

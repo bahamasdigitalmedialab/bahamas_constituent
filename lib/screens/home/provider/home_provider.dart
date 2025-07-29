@@ -9,12 +9,6 @@ class HomeProvider extends ChangeNotifier {
   String dateSelected = "2025-05-20";
   bool isLoading = false;
   HomeData? homeData;
-
-
-
-
-
-
   setLoading(bool value){
     isLoading = value;
     notifyListeners();
@@ -39,5 +33,4 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
     // notifyListeners();
   }
-
 }
