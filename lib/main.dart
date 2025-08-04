@@ -43,8 +43,9 @@ Future<void> main() async {
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   await messaging.requestPermission(alert: true, badge: true, sound: true);
   await NotificationService.instance.registerNotification();
+  // String? token = "hhjh";
   String? token = await messaging.getToken();
-  // log("fcmToken ==> $token");
+  log("fcmToken ==> $token");
   sp?.putString(LocalConfig.fcmToken, token ?? '');
   runApp(BahamasConstituent());
 }

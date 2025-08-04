@@ -21,12 +21,14 @@ class _HomeScreenState extends State<HomeScreen> {
   // String userLocation = '';
   @override
   void initState() {
-        final homeProvider = Provider.of<HomeProvider>(context, listen: false);
-        homeProvider.fetchHome(context);
+
+
      WidgetsBinding.instance.addPostFrameCallback((_)async {
+       final homeProvider = Provider.of<HomeProvider>(context, listen: false);
        final userId = sp?.getString(LocalConfig.userId);
+       homeProvider.fetchHome(context);
        final chatProvider = Provider.of<ChatProvider>(context, listen: false);
-       chatProvider.getUserUnreadCount(userId);
+       chatProvider.getUserUnreadCount(userId??"");
        final provider = Provider.of<NotificationProvider>(context, listen: false);
        provider.fetchNotifications();
         final DateTime date = DateTime.now();

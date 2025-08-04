@@ -1,5 +1,7 @@
 import 'dart:developer';
 import 'package:bahamas_constituent/data/services/repository/auth_repo.dart';
+import 'package:bahamas_constituent/screens/faqs/page/faq_screen.dart';
+import 'package:bahamas_constituent/screens/home/pages/dashboard_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../utils/app_imports.dart';
 
@@ -98,52 +100,79 @@ prefs.setBool(LocalConfig.isRememberMeChecked, false);
     }
 }
   Future<void> login(BuildContext context) async {
-    bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
-    final fcmtoken = sp?.getString(LocalConfig.fcmToken) ?? "";
-    final email = emailController.text;
-    final password = passwordController.text;
-    final fcmToken = sp?.getString(LocalConfig.fcmToken);
-  final plateform = platformType();
-    final authRepo = AuthRepository();
-log("this is device type : $plateform");
-    setLoading(true);
-    final Map<String, dynamic> data = {
-      "email" : email,
-      "password" : password,
-      "device_token" : fcmToken,
-      "device_type" : plateform
-    };
+    try {
+      setLoading(true);
 
-        Map<String, String> headers = {
-          "Content-Type": "application/json",
-          "Connection": "Keep-Alive",
-        };
+      final isRemember = sp?.getBool(LocalConfig.isRememberMeChecked) ?? false;
+      final fcmtoken = sp?.getString(LocalConfig.fcmToken) ?? "";
+      final email = emailController.text.trim();
+      final password = passwordController.text;
+      final platform = platformType();
+      final authRepo = AuthRepository();
+
+      log("Device Type: $platform");
+
+      final data = {
+        "email": email,
+        "password": password,
+        "device_token": fcmtoken,
+        "device_type": platform,
+      };
+
+      final headers = {
+        "Content-Type": "application/json",
+        "Connection": "Keep-Alive",
+      };
+
       final response = await authRepo.signInApi(data, headers);
       final token = response?.token ?? "";
-      log("this is login Token ==>  $token and this is message ${response?.message} and statustext ${response?.statusText}");
-      if(response?.message == "Welcome! Login Successfully"){
-        setLoading(false);
-        final User = UserModel.fromJson(response?.body['user']);
-        log("this is User Data ${User.name}");
+
+      log("Login Token: $token | Message: ${response?.message} | StatusText: ${response?.statusText}");
+
+      if (response?.message == "Welcome! Login Successfully") {
+        final user = UserModel.fromJson(response?.body['user']);
         sp?.putString(LocalConfig.token, token);
-       Utils.greenToastMessage("SuccessFully LoggedIn");
-        await saveUserToFirestore(User, fcmtoken).then((value) {
-  Navigator.pushNamedAndRemoveUntil(NavigatorService.navigatorKey.currentContext!, AppRoutes.dashboard, (route) => false,);
-        },);
-        if(isremember == true){
-          log("remember me saved");
+        log("User Data: ${user.name}");
+        log("Successfully Logged In");
+
+        if (isRemember) {
           sp?.putString(LocalConfig.rememberEmail, email);
           sp?.putString(LocalConfig.rememberPassword, password);
+          log("Remember Me saved");
         }
+
         cleanLoginCred();
         notifyListeners();
-      }
-      else {
-        setLoading(false);
+
+        // 🔑 Ensure UI is updated on main thread
+        // WidgetsBinding.instance.addPostFrameCallback((_) async {
+        //   await saveUserToFirestore(user, fcmtoken);
+        //   Navigator.pushNamedAndRemoveUntil(
+        //     NavigatorService.navigatorKey.currentContext!,
+        //     AppRoutes.dashboard,
+        //         (route) => false,
+        //   );
+        // });
+
+        await saveUserToFirestore(user, fcmtoken);
+        Navigator.pushNamedAndRemoveUntil(
+          NavigatorService.navigatorKey.currentContext!,
+          AppRoutes.dashboard,
+              (route) => false,
+        );
+
+      } else {
         Utils.toastMessage(response?.message ?? "Failed to Login");
-        notifyListeners();
       }
+      log('finish');
+    } catch (e, stack) {
+      log("Login Exception: $e");
+      log("StackTrace: $stack");
+      Utils.toastMessage("Something went wrong. Try again.");
+    } finally {
+      setLoading(false);
       notifyListeners();
+    }
   }
   void _showErrorDialog(BuildContext context, String title, String message) {
     showDialog(

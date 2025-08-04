@@ -301,21 +301,27 @@ setLoading(bool value){
     notifyListeners();
   }
   Future<void> fetchProfile() async {
-    setLoading(true);
-    final result = await profileRepo.fetchProfileData();
-    log("fetchprofile status & message - status code ==> ${result?.status} ${result?.message} ${result?.statusText}");
-    if ( result?.message == "Profile Fetched Successfully") {
-      _profile = UserModel.fromJson(result?.body['data']);
-      sp?.putString(LocalConfig.userId, _profile!.id);
+    try {
+      setLoading(true);
+      final result = await profileRepo.fetchProfileData();
+      log("fetchprofile status & message - status code ==> ${result?.status} ${result?.message} ${result?.statusText}");
+
+      if (result?.message == "Profile Fetched Successfully") {
+        _profile = UserModel.fromJson(result?.body['data']);
+        sp?.putString(LocalConfig.userId, _profile?.id ?? "");
+      } else {
+        Utils.toastMessage("Failed To Load Profile");
+      }
+    } catch (e, stackTrace) {
+      log("Error fetching profile: $e");
+      log("StackTrace: $stackTrace");
+      Utils.toastMessage("An error occurred while fetching profile");
+    } finally {
+      setLoading(false);
       notifyListeners();
     }
-        else {
-      setLoading(false);
-      Utils.toastMessage("Failed To Load Profile");
-    }
-notifyListeners();
-
   }
+
 
 }
 class ApiResponseImage {
