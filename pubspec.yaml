@@ -67,6 +67,8 @@ dependencies:
   syncfusion_flutter_charts:
   url_launcher:
 
+
+
 #  firebase
   flutter_local_notifications: ^19.3.0
   firebase_core:
