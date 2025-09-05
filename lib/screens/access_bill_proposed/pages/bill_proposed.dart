@@ -20,6 +20,7 @@ class _BillProposedScreenState extends State<BillProposedScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<BillProposalProvider>(context, listen : false);
       provider.fetchIssueList();
+      provider.clearFilterQuery();
     // provider.fetchIssueList();
     });
     super.initState();
@@ -347,6 +348,8 @@ class _BillProposedScreenState extends State<BillProposedScreen> {
                 child: RefreshIndicator(
                   onRefresh: () async {
                     await billProposalProvider.fetchIssueList();
+                    billProposalProvider.clearFilterQuery();
+
                   },
                   child: billProposalProvider.isLoading ? Center(child: CircularProgressIndicator()):
                   billProposalProvider.filteredIssueList == null ||

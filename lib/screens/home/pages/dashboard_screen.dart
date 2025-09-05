@@ -23,62 +23,116 @@ class  DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver{
+  // Future<void> location() async {
+  //   bool serviceEnabled;
+  //   currentLocation.PermissionStatus permissionGranted;
+  //   currentLocation.LocationData locationData;
+  //   serviceEnabled = await currentLocation.Location().serviceEnabled();
+  //   if (!serviceEnabled) {
+  //     serviceEnabled =
+  //     await currentLocation.Location().requestService();
+  //     if (!serviceEnabled) {
+  //       return;
+  //     }
+  //   }
+  //
+  //   permissionGranted =
+  //   await currentLocation.Location().hasPermission();
+  //   if (permissionGranted == currentLocation.PermissionStatus.denied) {
+  //     permissionGranted =
+  //     await currentLocation.Location().requestPermission();
+  //     if (permissionGranted !=
+  //         currentLocation.PermissionStatus.granted) {
+  //       return;
+  //     }
+  //   }
+  //
+  //   locationData = await currentLocation.Location().getLocation();
+  //   var place =
+  //   locationData.latitude == null || locationData.longitude == null
+  //       ? []
+  //       : await placemarkFromCoordinates(
+  //       locationData.latitude!, locationData.longitude!);
+  //   setState(() {
+  //     userLocation = place.isEmpty
+  //         ? 'N/a'
+  //         : '${place.first.locality!}, ${place.first.country!}';
+  //   });
+  //   final provider =  Provider.of<ProfileProvider>(context, listen: false);
+  //   provider.locationSet('${place.first.locality!}, ${place.first.country!}');
+  //   // WidgetsBinding.instance.addPostFrameCallback((_) async {
+  //   //   // var role = sp?.getStringList(LocalConfig.roles);
+  //   //
+  //   // });
+  //
+  // }
   Future<void> location() async {
-    bool serviceEnabled;
-    currentLocation.PermissionStatus permissionGranted;
-    currentLocation.LocationData locationData;
-    serviceEnabled = await currentLocation.Location().serviceEnabled();
-    if (!serviceEnabled) {
-      serviceEnabled =
-      await currentLocation.Location().requestService();
+    final loc = currentLocation.Location();
+    try {
+      // 1. Check if location service is enabled
+      bool serviceEnabled = await loc.serviceEnabled();
       if (!serviceEnabled) {
+        serviceEnabled = await loc.requestService();
+        if (!serviceEnabled) {
+          debugPrint("Location service not enabled.");
+          return;
+        }
+      }
+
+      // 2. Check and request permission
+      currentLocation.PermissionStatus permissionGranted = await loc.hasPermission();
+      if (permissionGranted == currentLocation.PermissionStatus.denied) {
+        permissionGranted = await loc.requestPermission();
+        if (permissionGranted != currentLocation.PermissionStatus.granted) {
+          debugPrint("Location permission not granted.");
+          return;
+        }
+      }
+
+      // 3. Get location
+      final locationData = await loc.getLocation();
+
+      if (locationData.latitude == null || locationData.longitude == null) {
+        debugPrint("Location data is null.");
         return;
       }
-    }
 
-    permissionGranted =
-    await currentLocation.Location().hasPermission();
-    if (permissionGranted == currentLocation.PermissionStatus.denied) {
-      permissionGranted =
-      await currentLocation.Location().requestPermission();
-      if (permissionGranted !=
-          currentLocation.PermissionStatus.granted) {
-        return;
+      // 4. Reverse geocode
+      final place = await placemarkFromCoordinates(
+        locationData.latitude!,
+        locationData.longitude!,
+      );
+
+      final address = place.isNotEmpty
+          ? '${place.first.locality ?? 'Unknown'}, ${place.first.country ?? ''}'
+          : 'N/A';
+
+      // 5. Update UI safely
+      if (mounted) {
+        setState(() {
+          userLocation = address;
+        });
       }
+
+      // 6. Update provider
+      final provider = Provider.of<ProfileProvider>(context, listen: false);
+      provider.locationSet(address);
+    } catch (e) {
+      debugPrint("Error fetching location: $e");
+      // Optionally show an alert or toast
     }
-
-    locationData = await currentLocation.Location().getLocation();
-    var place =
-    locationData.latitude == null || locationData.longitude == null
-        ? []
-        : await placemarkFromCoordinates(
-        locationData.latitude!, locationData.longitude!);
-    setState(() {
-      userLocation = place.isEmpty
-          ? 'N/a'
-          : '${place.first.locality!}, ${place.first.country!}';
-    });
-    final provider =  Provider.of<ProfileProvider>(context, listen: false);
-    provider.locationSet('${place.first.locality!}, ${place.first.country!}');
-    // WidgetsBinding.instance.addPostFrameCallback((_) async {
-    //   // var role = sp?.getStringList(LocalConfig.roles);
-    //
-    // });
-
   }
-
 
   @override
   void initState() {
-    Future.wait([
-      location()
-    ]);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
-      profileProvider.fetchProfile();
-      final provider = Provider.of<NotificationProvider>(context, listen: false);
-      provider.fetchNotifications();
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+
+      // await   location();
+      // final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+      context.read<ProfileProvider>().fetchProfile();
+      // // final provider = Provider.of<NotificationProvider>(context, listen: false);
+      context.read<NotificationProvider>().fetchNotifications();
     });
     super.initState();
     WidgetsBinding.instance.addObserver(this);
@@ -112,7 +166,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         extendBody: true,
          bottomNavigationBar: Container(
            height: 80.h,
-           margin: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+           // margin: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
            decoration: BoxDecoration(
             border: Border(
               top: BorderSide(width: 1, color: AppColors.grey.withOpacity(0.3)),

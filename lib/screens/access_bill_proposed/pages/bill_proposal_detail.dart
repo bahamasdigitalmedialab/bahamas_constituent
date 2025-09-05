@@ -155,275 +155,278 @@ class _BillDetailScreenState extends State<BillDetailScreen> with WidgetsBinding
     final provider = Provider.of<BillProposalProvider>(context, listen : false);
     return Scaffold(
       appBar: CommonAppbar(title: "Bill Proposed"),
-      body: Consumer<BillProposalProvider>(
-        builder: (context, value, child) {
-          final issueDetail = provider.issueDetail;
-          // String getFileNameFromUrl(String url) {
-          //   return Uri.parse(url).path.split('/').last;
-          // }
-          //
-          // final filename = getFileNameFromUrl(issueDetail.attachments.toString());
-       return value.isLoading ? Center(child: CircularProgressIndicator(),) : Column(
-         children: [
-           ListView(
-             shrinkWrap: true,
-             children: [
-               if(issueDetail == null)
-                 Center(child: BahamasTextWidget(text: "No Detail Found"),),
-               if(issueDetail != null)
-                 Padding(
-                   padding: const EdgeInsets.all(15.0),
-                   child:Column(
-                     children: [
-                       hSizedBox1,
-                       Container(
-                         // width: 326,
-                         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                         decoration: BoxDecoration(
-                           borderRadius: BorderRadius.circular(10),
-                           color: Colors.white,
-                           boxShadow: [
-                             BoxShadow(blurRadius: 4, color: AppColors.shadow)
-                           ],
-                         ),
-                         child: Column(
-                           children: [
-                             Row(
-                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                               children: [
-                                 BahamasTextWidget(
-                                   text: "Proposal ID",
-                                   fontWeight: FontWeight.w700,
-                                   fontSize: 14,
-                                 ),
-                                 BahamasTextWidget(
-                                   text: issueDetail.titleId ?? "N/a",
-                                   fontWeight: FontWeight.w500,
-                                   color: AppColors.grey,
-                                   fontSize: 13,
-                                 ),
-                               ],
-                             ),
-                             hSizedBox,
-                             Row(
-                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                               children: [
-                                 BahamasTextWidget(
-                                   text: "Reported On",
-                                   fontWeight: FontWeight.w700,
-                                   fontSize: 14,
-                                 ),
-                                 BahamasTextWidget(
-                                   text: changeDateFormatDHA(issueDetail.dateReported),
-                                   fontWeight: FontWeight.w500,
-                                   color: AppColors.grey,
-                                   fontSize: 13,
-                                 ),
-                               ],
-                             ),
-                             hSizedBox,
-                             Row(
-                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                               children: [
-                                 BahamasTextWidget(
-                                   text: "Current Stage",
-                                   fontWeight: FontWeight.w700,
-                                   fontSize: 14,
-                                 ),
-                                 Container(
-                                   padding: EdgeInsets.symmetric(
-                                       vertical: 2, horizontal: 10),
-                                   decoration: BoxDecoration(
-                                     color: issueDetail.status == "Resolved" ?  AppColors.green:
-                                     issueDetail.status == "Received" ?AppColors.secondary :
-                                     Color(0xFFFF9533),
-                                     borderRadius: BorderRadius.circular(28),
+      body: SingleChildScrollView(
+        child: Consumer<BillProposalProvider>(
+          builder: (context, value, child) {
+            final issueDetail = provider.issueDetail;
+            // String getFileNameFromUrl(String url) {
+            //   return Uri.parse(url).path.split('/').last;
+            // }
+            //
+            // final filename = getFileNameFromUrl(issueDetail.attachments.toString());
+         return value.isLoading ? Center(child: CircularProgressIndicator(),) : Column(
+           children: [
+             ListView(
+               shrinkWrap: true,
+               children: [
+                 if(issueDetail == null)
+                   Center(child: BahamasTextWidget(text: "No Detail Found"),),
+                 if(issueDetail != null)
+                   Padding(
+                     padding: const EdgeInsets.all(15.0),
+                     child:Column(
+                       children: [
+                         hSizedBox1,
+                         Container(
+                           // width: 326,
+                           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                           decoration: BoxDecoration(
+                             borderRadius: BorderRadius.circular(10),
+                             color: Colors.white,
+                             boxShadow: [
+                               BoxShadow(blurRadius: 4, color: AppColors.shadow)
+                             ],
+                           ),
+                           child: Column(
+                             children: [
+                               Row(
+                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                 children: [
+                                   BahamasTextWidget(
+                                     text: "Proposal ID",
+                                     fontWeight: FontWeight.w700,
+                                     fontSize: 14,
                                    ),
-                                   child: BahamasTextWidget(
-                                     text: issueDetail.status == "Open" ? "Recieved" : issueDetail.status ?? "",
+                                   BahamasTextWidget(
+                                     text: issueDetail.titleId ?? "N/a",
+                                     fontWeight: FontWeight.w500,
+                                     color: AppColors.grey,
                                      fontSize: 13,
-                                     fontWeight: FontWeight.w600,
-                                     color: issueDetail.status == "Resolved" ? AppColors.white:AppColors.black,
                                    ),
-                                 )
-                               ],
-                             ),
-                           ],
-                         ),
-                       ),
-                       hSizedBox2,
-                       Container(
-                         padding: const EdgeInsets.symmetric(horizontal: 10),
-                         child:
-                         Stack(
-                           children: [
-                             Positioned(
-                               top: 5,
-                               left: 7,
-                               child: Column(
-                                 children: List.generate(16, (value) {
-                                   return BahamasTextWidget(
-                                     text: "|",
-                                     fontSize: 5,
-                                     fontWeight: FontWeight.w900,
-                                   );
-                                 }),
+                                 ],
                                ),
-                             ),
-                             Column(
-                               children: [
-                                 DotsProgress(
-                                     title: "Received",
-                                     time:  issueDetail.logs?.open !=null ?changeDateFormatUDHA(issueDetail.logs?.open??DateTime.now().toString()) : changeDateFormatUDHA(issueDetail.dateReported),
-                                     status: "Received",
-                                     dotColor: issueDetail.logs?.open !=null ? AppColors.primary :AppColors.greenLight),
-                                 DotsProgress(
-                                     title: "In Progress",
-                                     time: issueDetail.logs?.inProgress !=null ?value.getTimeAgoShort(issueDetail.dateReported, issueDetail.logs?.inProgress) : "",
-                                     status: issueDetail.logs?.resolved !=null ?"Processed" :issueDetail.logs?.inProgress !=null ? "Ongoing" : "Pending" ,
-                                     dotColor: issueDetail.logs?.inProgress !=null ? AppColors.primary :AppColors.greenLight,
-
-                                     statusColor: AppColors.greenLight),
-                                 DotsProgress(
-                                     title: "Resolved",
-                                     time: issueDetail.logs?.resolved !=null ?value.getTimeAgoShort(issueDetail.logs?.inProgress, issueDetail.logs?.resolved) : "",
-                                     status: issueDetail.logs?.resolved !=null ?"Resolved" : "Pending",
-                                     dotColor: issueDetail.logs?.resolved !=null ? AppColors.primary :AppColors.greenLight,
-
-                                     statusColor:AppColors.greenLight,
-                                     height: 30),
-                               ],
-                             ),
-
-                           ],
-                         ),
-                       ),
-                       hSizedBox2,
-                       Container(
-                         width: w,
-                         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                         decoration: BoxDecoration(
-                           borderRadius: BorderRadius.circular(10),
-                           color: Colors.white,
-                           boxShadow: [
-                             BoxShadow(blurRadius: 4, color: AppColors.shadow)
-                           ],
-                         ),
-                         child: Column(
-                           crossAxisAlignment: CrossAxisAlignment.start,
-                           children: [
-                             Row(
-                               children: [
-                                 ClipRRect(
-                                   borderRadius: BorderRadius.circular(100),
-                                   child: CachedNetworkImage(
-                                    imageUrl:  issueDetail.reportedBy?.image ?? "",
-                                     height: 30,
-                                     width: 30,
-                                     fit: BoxFit.cover,
-                                       placeholder: (context, url) => Container(
-                                         height: 30,
-                                         width: 30,
-                                         color: Color(0xffEAF7FB),
-                                         child: Icon(
-                                           Icons.person,
-                                           size: 30,
-                                           color: AppColors.primary,
-                                         ),
-                                       ),
-                                       errorWidget: (context, url, error) =>
-                                           Container(
-                                             height: 30,
-                                             width: 30,
-                                             color: Color(0xffEAF7FB),
-                                             child: Icon(
-                                               Icons.person,
-                                               size: 30,
-                                               color: AppColors.primary,
-                                             ),
-                                           ),
-                                     // errorBuilder: (context, error, stackTrace) => Icon(Icons.error_outline_outlined),
-
+                               hSizedBox,
+                               Row(
+                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                 children: [
+                                   BahamasTextWidget(
+                                     text: "Reported On",
+                                     fontWeight: FontWeight.w700,
+                                     fontSize: 14,
                                    ),
-                                 ),
-                                 wSizedBox1,
-                                 BahamasTextWidget(
-                                   text: issueDetail.reportedBy?.name ?? "N/a",
-                                   fontSize: 14,
-                                   fontWeight: FontWeight.w700,
-                                 )
-                               ],
-                             ),
-                             hSizedBox1,
-                             BahamasTextWidget(
-                               text: "Uploaded Images",
-                               fontSize: 14,
-                               fontWeight: FontWeight.w700,
-                             ),
-                             hSizedBox,
-                             issueDetail.attachments != null ?Column(children: issueDetail.attachments!.map((image) {
-                               return  ImageWidget(image);
-                             }).toList(),) : Center(child: CircularProgressIndicator(),),
-                             // ImageWidget(),
-                             hSizedBox,
-                             BahamasTextWidget(
-                               text: "Location",
-                               fontSize: 14,
-                               fontWeight: FontWeight.w700,
-                             ),
-                             hSizedBox1,
-                             BahamasTextWidget(
-                               textAlign: TextAlign.left,
-                               text: issueDetail.location ?? "Not Found",
-                               fontSize: 13,
-                               color: AppColors.grey,
-                               fontWeight: FontWeight.w500,
-                             ),
-                             hSizedBox1,
-                             BahamasTextWidget(
-                               text: "Title",
-                               fontSize: 14,
-                               fontWeight: FontWeight.w700,
-                             ),
-                             hSizedBox1,
-                             BahamasTextWidget(
-                               textAlign: TextAlign.left,
-                               text:
-                               issueDetail.title ?? "No Title Found",
-                               fontSize: 13,
-                               color: AppColors.grey,
-                               fontWeight: FontWeight.w500,
-                             ),   hSizedBox1,
-                             BahamasTextWidget(
-                               text: "Description",
-                               fontSize: 14,
-                               fontWeight: FontWeight.w700,
-                             ),
-                             hSizedBox1,
-                             BahamasTextWidget(
-                               textAlign: TextAlign.left,
-                               text:
-                               issueDetail.description ?? "No Description Found",
-                               fontSize: 13,
-                               color: AppColors.grey,
-                               fontWeight: FontWeight.w500,
-                             ),
-                           ],
+                                   BahamasTextWidget(
+                                     text: changeDateFormatDHA(issueDetail.dateReported),
+                                     fontWeight: FontWeight.w500,
+                                     color: AppColors.grey,
+                                     fontSize: 13,
+                                   ),
+                                 ],
+                               ),
+                               hSizedBox,
+                               Row(
+                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                 children: [
+                                   BahamasTextWidget(
+                                     text: "Current Stage",
+                                     fontWeight: FontWeight.w700,
+                                     fontSize: 14,
+                                   ),
+                                   Container(
+                                     padding: EdgeInsets.symmetric(
+                                         vertical: 2, horizontal: 10),
+                                     decoration: BoxDecoration(
+                                       color: issueDetail.status == "Resolved" ?  AppColors.green:
+                                       issueDetail.status == "Received" ?AppColors.secondary :
+                                       Color(0xFFFF9533),
+                                       borderRadius: BorderRadius.circular(28),
+                                     ),
+                                     child: BahamasTextWidget(
+                                       text: issueDetail.status == "Open" ? "Recieved" : issueDetail.status ?? "",
+                                       fontSize: 13,
+                                       fontWeight: FontWeight.w600,
+                                       color: issueDetail.status == "Resolved" ? AppColors.white:AppColors.black,
+                                     ),
+                                   )
+                                 ],
+                               ),
+                             ],
+                           ),
                          ),
-                       ),
-                     ],
+                         hSizedBox2,
+                         Container(
+                           padding: const EdgeInsets.symmetric(horizontal: 10),
+                           child:
+                           Stack(
+                             children: [
+                               Positioned(
+                                 top: 5,
+                                 left: 7,
+                                 child: Column(
+                                   children: List.generate(16, (value) {
+                                     return BahamasTextWidget(
+                                       text: "|",
+                                       fontSize: 5,
+                                       fontWeight: FontWeight.w900,
+                                     );
+                                   }),
+                                 ),
+                               ),
+                               Column(
+                                 children: [
+                                   DotsProgress(
+                                       title: "Received",
+                                       time:  issueDetail.logs?.open !=null ?changeDateFormatUDHA(issueDetail.logs?.open??DateTime.now().toString()) : changeDateFormatUDHA(issueDetail.dateReported),
+                                       status: "Received",
+                                       dotColor: issueDetail.logs?.open !=null ? AppColors.primary :AppColors.greenLight),
+                                   DotsProgress(
+                                       title: "In Progress",
+                                       time: issueDetail.logs?.inProgress !=null ?value.getTimeAgoShort(issueDetail.dateReported, issueDetail.logs?.inProgress) : "",
+                                       status: issueDetail.logs?.resolved !=null ?"Processed" :issueDetail.logs?.inProgress !=null ? "Ongoing" : "Pending" ,
+                                       dotColor: issueDetail.logs?.inProgress !=null ? AppColors.primary :AppColors.greenLight,
+        
+                                       statusColor: AppColors.greenLight),
+                                   DotsProgress(
+                                       title: "Resolved",
+                                       time: issueDetail.logs?.resolved !=null ?value.getTimeAgoShort(issueDetail.logs?.inProgress, issueDetail.logs?.resolved) : "",
+                                       status: issueDetail.logs?.resolved !=null ?"Resolved" : "Pending",
+                                       dotColor: issueDetail.logs?.resolved !=null ? AppColors.primary :AppColors.greenLight,
+        
+                                       statusColor:AppColors.greenLight,
+                                       height: 30),
+                                 ],
+                               ),
+        
+                             ],
+                           ),
+                         ),
+                         hSizedBox2,
+                         Container(
+                           width: w,
+                           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                           decoration: BoxDecoration(
+                             borderRadius: BorderRadius.circular(10),
+                             color: Colors.white,
+                             boxShadow: [
+                               BoxShadow(blurRadius: 4, color: AppColors.shadow)
+                             ],
+                           ),
+                           child: Column(
+                             crossAxisAlignment: CrossAxisAlignment.start,
+                             children: [
+                               Row(
+                                 children: [
+                                   ClipRRect(
+                                     borderRadius: BorderRadius.circular(100),
+                                     child: CachedNetworkImage(
+                                      imageUrl:  issueDetail.reportedBy?.image ?? "",
+                                       height: 30,
+                                       width: 30,
+                                       fit: BoxFit.cover,
+                                         placeholder: (context, url) => Container(
+                                           height: 30,
+                                           width: 30,
+                                           color: Color(0xffEAF7FB),
+                                           child: Icon(
+                                             Icons.person,
+                                             size: 30,
+                                             color: AppColors.primary,
+                                           ),
+                                         ),
+                                         errorWidget: (context, url, error) =>
+                                             Container(
+                                               height: 30,
+                                               width: 30,
+                                               color: Color(0xffEAF7FB),
+                                               child: Icon(
+                                                 Icons.person,
+                                                 size: 30,
+                                                 color: AppColors.primary,
+                                               ),
+                                             ),
+                                       // errorBuilder: (context, error, stackTrace) => Icon(Icons.error_outline_outlined),
+        
+                                     ),
+                                   ),
+                                   wSizedBox1,
+                                   BahamasTextWidget(
+                                     text: issueDetail.reportedBy?.name ?? "N/a",
+                                     fontSize: 14,
+                                     fontWeight: FontWeight.w700,
+                                   )
+                                 ],
+                               ),
+                               hSizedBox1,
+                               BahamasTextWidget(
+                                 text: "Uploaded Images",
+                                 fontSize: 14,
+                                 fontWeight: FontWeight.w700,
+                               ),
+                               hSizedBox,
+                               issueDetail.attachments != null ?Column(children: issueDetail.attachments!.map((image) {
+                                 return  ImageWidget(image);
+                               }).toList(),) : Center(child: CircularProgressIndicator(),),
+                               // ImageWidget(),
+                               hSizedBox,
+                               BahamasTextWidget(
+                                 text: "Location",
+                                 fontSize: 14,
+                                 fontWeight: FontWeight.w700,
+                               ),
+                               hSizedBox1,
+                               BahamasTextWidget(
+                                 textAlign: TextAlign.left,
+                                 text: issueDetail.location ?? "Not Found",
+                                 fontSize: 13,
+                                 color: AppColors.grey,
+                                 fontWeight: FontWeight.w500,
+                               ),
+                               hSizedBox1,
+                               BahamasTextWidget(
+                                 text: "Title",
+                                 fontSize: 14,
+                                 fontWeight: FontWeight.w700,
+                               ),
+                               hSizedBox1,
+                               BahamasTextWidget(
+                                 textAlign: TextAlign.left,
+                                 text:
+                                 issueDetail.title ?? "No Title Found",
+                                 fontSize: 13,
+                                 color: AppColors.grey,
+                                 fontWeight: FontWeight.w500,
+                               ),   hSizedBox1,
+                               BahamasTextWidget(
+                                 text: "Description",
+                                 fontSize: 14,
+                                 fontWeight: FontWeight.w700,
+                               ),
+                               hSizedBox1,
+                               BahamasTextWidget(
+                                 textAlign: TextAlign.left,
+                                 text:
+                                 issueDetail.description ?? "No Description Found",
+                                 fontSize: 13,
+                                 color: AppColors.grey,
+                                 fontWeight: FontWeight.w500,
+                               ),
+                             ],
+                           ),
+                         ),
+                       ],
+                     ),
                    ),
-                 ),
-
-
-
-
-             ],
-           ),
-         ],
-       );
-        },
-
+        
+        
+        
+        
+               ],
+             ),
+             SizedBox(height: MediaQuery.of(context).padding.bottom,)
+           ],
+         );
+          },
+        
+        ),
       ),
     );
   }

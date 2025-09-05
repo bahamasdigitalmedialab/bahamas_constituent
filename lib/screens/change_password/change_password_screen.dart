@@ -20,12 +20,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   //   provider.clearControllers();
   //   super.didChangeDependencies();
   // }
+  final provider= Provider.of<ChangePasswordProvider>(NavigatorService.navigatorKey.currentContext!, listen: false);
+
   @override
   void dispose() {
-    final provider= Provider.of<ChangePasswordProvider>(context, listen: false);
     provider.clearControllers();
-    // TODO: implement dispose
     super.dispose();
+    // TODO: implement dispose
   }
   @override
   Widget build(BuildContext context) {
@@ -39,7 +40,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
           child: Consumer<ChangePasswordProvider>(
             builder: (BuildContext context, controller, Widget? child) {
-
               return Form(
                 key: _formKey,
                 child: Column(

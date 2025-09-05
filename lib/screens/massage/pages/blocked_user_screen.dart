@@ -1,3 +1,5 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../components/bahamas_text_widget.dart';
 import '../../../small-widgets/app_assets.dart';
 import '../../../small-widgets/app_colors.dart';
@@ -79,8 +81,10 @@ class _BlockedUserScreenState extends State<BlockedUserScreen> {
                                 placeholder:
                                     (context, url) => Center(
                                       child: Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: CircularProgressIndicator(),
+                                        padding: const EdgeInsets.all(15.0),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
                                       ),
                                     ),
                                 errorWidget:
@@ -102,9 +106,11 @@ class _BlockedUserScreenState extends State<BlockedUserScreen> {
                             contentPadding: EdgeInsets.symmetric(horizontal: 5),
                             title: Text(snapshot.data!.data()!['name']),
                             subtitle: Text(snapshot.data!.data()!['email']),
+                            titleTextStyle: TextStyle(fontSize: 20.sp, color: AppColors.black, fontWeight: FontWeight.w500),
+                            subtitleTextStyle: TextStyle(fontSize: 14.sp, color: AppColors.black),
                             trailing: Container(
-                              height: 30,
-                              width: 100,
+                              height: 27,
+                              width: 90,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 border: Border.all(),
@@ -167,15 +173,15 @@ class _BlockedUserScreenState extends State<BlockedUserScreen> {
                                                 ],
                                               ),
                                               Text(
-                                                'Are you Sure Unblock arlene mcCoy?',
+                                                'Are you Sure ',
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(fontSize: 20),
                                               ),
                                               SizedBox(height: 10),
                                               Text(
-                                                'Are you sure you want to unblock to Arlene McCoy your account?',
+                                                'Are you sure you want to unblock ${snapshot.data!.data()!['name']}',
                                                 textAlign: TextAlign.center,
-                                                style: TextStyle(fontSize: 15),
+                                                style: TextStyle(fontSize: 16),
                                               ),
                                               SizedBox(height: 10),
                                               InkWell(
@@ -186,8 +192,8 @@ class _BlockedUserScreenState extends State<BlockedUserScreen> {
                                                     ),
                                                 child: Container(
                                                   padding: EdgeInsets.symmetric(
-                                                    vertical: 10,
-                                                    horizontal: 30,
+                                                    vertical: 10.sp,
+                                                    horizontal: 20.sp,
                                                   ),
                                                   decoration: BoxDecoration(
                                                     borderRadius:
@@ -199,7 +205,7 @@ class _BlockedUserScreenState extends State<BlockedUserScreen> {
                                                   child: Text(
                                                     'Unblock',
                                                     style: TextStyle(
-                                                      fontSize: 15,
+                                                      fontSize: 15.sp,
                                                       fontWeight:
                                                           FontWeight.w700,
                                                       color: Colors.white,

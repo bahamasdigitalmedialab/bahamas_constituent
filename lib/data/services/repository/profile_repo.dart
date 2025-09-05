@@ -1,4 +1,6 @@
 
+import 'dart:developer';
+
 import 'package:bahamas_constituent/data/services/network/networkapiServices.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../utils/utils.dart';
@@ -21,7 +23,9 @@ class ProfileRepo {
     try {
       ResponseHelper? response = await _apiServices.getGetApiResponse(url ,headers, showMessage: false);
       return response;
-    } catch (e) {
+    } catch (e,stacktrace) {
+      print("stacktrace ==>$stacktrace");
+      log("stacktrace ==>$stacktrace");
       // rethrow;
       return ResponseHelper(null, "failed", null, "failed", "failed");
     }

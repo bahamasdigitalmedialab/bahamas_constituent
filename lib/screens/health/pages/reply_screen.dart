@@ -185,12 +185,11 @@ provider.fetchThreadDetail(widget.threadID);
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-
+mainAxisAlignment : MainAxisAlignment.start,
                             children: [
-
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(35.r),
                                 child: threadDetails.createdBy.image.isEmpty ??false ?Center(child: Icon(Icons.person_outline_rounded),) :

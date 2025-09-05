@@ -13,8 +13,10 @@ class _FaqQuestionsScreenState extends State<FaqQuestionsScreen> {
   @override
   void initState() {
     // TODO: implement initState
-    final provider = Provider.of<FaqProvider>(context , listen : false);
-    provider.fetchFaqQuestionList(widget.faqCategory);
+WidgetsBinding.instance.addPostFrameCallback((timeStamp){
+  final provider = Provider.of<FaqProvider>(context , listen : false);
+  provider.fetchFaqQuestionList(widget.faqCategory);
+},);
     super.initState();
   }
   @override

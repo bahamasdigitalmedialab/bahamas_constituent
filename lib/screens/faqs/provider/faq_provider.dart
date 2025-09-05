@@ -40,11 +40,12 @@ setLoading(bool value){
   }
 
   Future<void> fetchFaqQuestionList(String category) async {
-    setLoading(true);
 Map<String, dynamic> data = {
   "category" :category
 };
-    final result = await faqRepo.fetchFaqQuestionList(data);
+setLoading(true);
+
+final result = await faqRepo.fetchFaqQuestionList(data);
     log("this is result status ${result?.status} and statustext : ${result?.statusText}");
     if (result?.status && result?.statusText == "SUCCESS") {
       setLoading(false);

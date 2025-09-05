@@ -1,4 +1,4 @@
-package com.example.bahamas_constituent
+package com.app.bahamasconstituent
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

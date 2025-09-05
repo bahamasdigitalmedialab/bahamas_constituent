@@ -118,6 +118,7 @@ class AccessForumsWidget extends StatelessWidget {
                     ],
                   ),
                 ),
+                if(newThreadsNumber != "0")
                 Container(
                   padding: EdgeInsets.symmetric(vertical: 2, horizontal: 10),
                   decoration: BoxDecoration(

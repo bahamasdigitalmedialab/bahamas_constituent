@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAe-oW1G8T4CEfWOY9OeWC6eINKPYrSeuI',
-    appId: '1:266100789584:android:1db291c786d40335319c55',
+    appId: '1:266100789584:android:ebc86c6918f3189b319c55',
     messagingSenderId: '266100789584',
     projectId: 'bahamas-2626d',
     storageBucket: 'bahamas-2626d.firebasestorage.app',
@@ -59,10 +59,10 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBWFxtbH4Yj_aYaldcq6pDas0IjuZREyeE',
-    appId: '1:266100789584:ios:d9a7ce699ed09b82319c55',
+    appId: '1:266100789584:ios:aefb9fea6a101462319c55',
     messagingSenderId: '266100789584',
     projectId: 'bahamas-2626d',
     storageBucket: 'bahamas-2626d.firebasestorage.app',
-    iosBundleId: 'com.example.bahamasConstituent',
+    iosBundleId: 'com.app.bahamasconstituent',
   );
 }

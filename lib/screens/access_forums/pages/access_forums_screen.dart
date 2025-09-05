@@ -92,7 +92,9 @@ provider.fetchForum(context);
                  onTap: () => Navigator.pushNamed(context,AppRoutes.threadList, arguments: {
                    "title" : forumData?.name,
                    "forumID" : forumData?.id,
+
                  }),
+                    category: forumData?.categoryId.name,
                   );
                 },);
               },

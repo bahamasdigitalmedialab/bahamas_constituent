@@ -46,7 +46,6 @@ class ChangePasswordProvider extends ChangeNotifier {
     newPasswordContoller.clear();
     reEnterNewPassController.clear();
     log("controller cleared");
-
     // notifyListeners();
   }
   Future<void> changePassword() async {

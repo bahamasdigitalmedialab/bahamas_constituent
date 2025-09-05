@@ -55,31 +55,36 @@ class AppRoutes {
 
   /// Calender Event
   static const liveEventDetailScreen = "/liveEventDetailScreen";
+
   // static const liveEventDetails = "/liveEventDetails";
   static const rsvpSubmitScreen = "/rsvpSubmitScreen";
   static const createNewEventScreen = "/createNewEventScreen";
   static const completedEventDetails = "/completedEventDetails";
+
+  // static const reviewPage = "/reviewPage";
   static const reviewScreen = "/reviewScreen";
   static const rateScreen = "/rateScreen";
 
 
   /// Location and Map Picker
   static const mapPickerScreen = "/mapPickerScreen";
-  // static const reviewPage = "/reviewPage";
 
 
   ///Profile
   static const myProfile = "/myProfile";
   static const editProfile = "/editProfile";
 
+/// Chat - Messages
+  static const blockedUserScreen = "/blockedUserScreen";
 
   /// policy
   static const policyListScreen = "/policyListScreen";
   static const policyDetailScreen = "/policyDetailScreen";
+
   /// Term And Policy
   static const termsAndPoliciesScreen = "/termsAndPoliciesScreen";
   static const aboutUsScreen = "/aboutUsScreen";
   static const termsAndConditionScreen = "/termsAndConditionScreen";
   static const privacyPolicyScreen = "/privacyPolicyScreen";
-///
+
 }

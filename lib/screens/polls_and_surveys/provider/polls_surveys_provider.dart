@@ -670,7 +670,7 @@ Future<void> fetchOwnList() async {
     notifyListeners();
     final result = await PollsRepository().fetchOwnListApi();
     if (result != null && result.status == 200) {
-      log('this is Fetch polls response ==> ${result.data?.toJson().toString()}');
+      // log('this is Fetch polls response ==> ${result.data?.toJson().toString()}');
 
       _ownListModel = result.data;
       _filteredSurveys = _surveysModel?.data;
