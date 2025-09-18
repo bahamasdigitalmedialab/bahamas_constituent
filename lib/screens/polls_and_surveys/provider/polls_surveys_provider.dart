@@ -72,6 +72,7 @@ valiator(){
   // drop down Que type
   List questionTypeList = ["SingleChoice","MultipleChoice","Text"];
 
+
   String? questionType;
   void changeQueType(String que){
     questionType = que;
@@ -283,8 +284,11 @@ setButtonLoading(bool value){
   PollsAndSurveysData? get pollsModel => _pollsModel;
   PollsAndSurveysModel? _surveysModel;
   PollsAndSurveysModel? get surveysModel => _surveysModel;
+
   PollsAndSurveysData? _filteredPolls;
   PollsAndSurveysData? get filteredPolls => _filteredPolls;
+  PollsAndSurveysData? _filteredOwn;
+  PollsAndSurveysData? get filteredOwn => _filteredOwn;
   PollsAndSurveysData? _filteredSurveys;
   PollsAndSurveysData? get filteredSurveys => _filteredSurveys;
 
@@ -342,6 +346,9 @@ setButtonLoading(bool value){
 optionsClear(){
   _options = [];
   notifyListeners();
+}options1Clear(){
+  _options1 = [];
+  notifyListeners();
 }
   void setQuestionType(String value) {
     _questionType = value;
@@ -351,17 +358,20 @@ optionsClear(){
     _questionType1 = value;
     notifyListeners();
   }
-
-
   final List<CreatedPollQuestion> _questions = [];
+  final List<NewQuestion> _newQuestions = [];
+  List<NewQuestion> get newQuestions => _newQuestions;
   final List<Question> _questions1 = [];
   List<Question> get questions1 => _questions1;
-
-
   List<CreatedPollQuestion> get questions => _questions;
 
+  void updateAddQuestion(NewQuestion question) {
+    _newQuestions.add(question);
+    log("new questions ==> $newQuestions");
+    notifyListeners();
+  }
   void addQuestion(CreatedPollQuestion question) {
- 
+
     _questions.add(question);
     log("questions ==> $questions");
     notifyListeners();
@@ -380,8 +390,12 @@ optionsClear(){
   void addQuestion1(Question question) {
     _questions1.add(question);
     log("questions ==> $questions");
+    // notifyListeners();
+  }
+  void clearQuestion1() {
+    _questions1.clear();
+    _newQuestions.clear();
     notifyListeners();
-
   }
   void removeQuestion1(String questionId) {
     log("remove question removed");
@@ -389,8 +403,23 @@ optionsClear(){
 
     notifyListeners();
 
+  }
+  String? launchDateError;
+  String? closingDateError;
+  String? resultError;
+  void setLaunchDateError(String? error) {
+    launchDateError = error;
+    notifyListeners();
+  }
 
+  void setClosingDateError(String? error) {
+    closingDateError = error;
+    notifyListeners();
+  }
 
+  void setResultError(String? error) {
+    resultError = error;
+    notifyListeners();
   }
   void addOption1(String option) {
     if (option.isNotEmpty && !_options1.contains(option)) {
@@ -420,8 +449,8 @@ optionsClear(){
   // }
 
   void addOption(String option) {
-    if (option.isNotEmpty && !_options.contains(option)) {
-      _options.add(option);
+    if (option.isNotEmpty && !_options1.contains(option)) {
+      _options1.add(option);
       notifyListeners();
     }
   }
@@ -436,6 +465,7 @@ optionsClear(){
     pollNameController.text = "";
     pollNameController.clear();
     descriptionController.clear();
+    textCount = 0;
     questions.clear();
     // result = "";
     questionController.clear();
@@ -554,14 +584,28 @@ void filteredPollsSurveys(){
     if(isSingleQue == "All"){
       _filteredPolls = _pollsModel;
       _filteredSurveys = _surveysModel?.data;
+      _filteredOwn = _ownListModel;
+
     }
 
     if(isSingleQue == "Single") {
+      List<PollOrSurvey> ownList = _ownListModel?.docs.where((element) => element.filtered_questions == 1 ,).toList() ?? [];
       List<PollOrSurvey> pollsList = _pollsModel?.docs.where((element) => element.filtered_questions == 1 ,).toList() ?? [];
       List<PollOrSurvey> surveyList = _surveysModel?.data?.docs.where((element) => element.filtered_questions == 1 ,).toList() ?? [];
       log("this is filteredPolls ==>  $pollsList");
 
-      _filteredPolls = PollsAndSurveysData(
+      _filteredOwn = PollsAndSurveysData(
+        docs: ownList,
+        hasNextPage: _ownListModel!.hasNextPage,
+        hasPrevPage: _ownListModel!.hasPrevPage,
+        limit: _ownListModel!.limit,
+        page: _ownListModel!.page,
+        pagingCounter:_ownListModel!.pagingCounter ,
+        totalDocs: _ownListModel!.totalDocs,
+        totalPages: _ownListModel!.totalPages,
+        nextPage: _ownListModel!.nextPage,
+        prevPage: _ownListModel!.prevPage,
+      );    _filteredPolls = PollsAndSurveysData(
         docs: pollsList,
         hasNextPage: _pollsModel!.hasNextPage,
         hasPrevPage: _pollsModel!.hasPrevPage,
@@ -588,9 +632,21 @@ void filteredPollsSurveys(){
       notifyListeners();
     }
     if(isSingleQue == "Multi"){
+      List<PollOrSurvey> ownList = _ownListModel?.docs.where((element) => element.filtered_questions > 1 ,).toList() ?? [];
       List<PollOrSurvey> pollsList = _pollsModel?.docs.where((element) => element.filtered_questions > 1 ,).toList() ?? [];
       List<PollOrSurvey> surveyList = _surveysModel?.data?.docs.where((element) => element.filtered_questions > 1 ,).toList() ?? [];
-
+      _filteredOwn = PollsAndSurveysData(
+        docs: ownList,
+        hasNextPage: _ownListModel!.hasNextPage,
+        hasPrevPage: _ownListModel!.hasPrevPage,
+        limit: _ownListModel!.limit,
+        page: _ownListModel!.page,
+        pagingCounter:_ownListModel!.pagingCounter ,
+        totalDocs: _ownListModel!.totalDocs,
+        totalPages: _ownListModel!.totalPages,
+        nextPage: _ownListModel!.nextPage,
+        prevPage: _ownListModel!.prevPage,
+      );
       _filteredPolls = PollsAndSurveysData(
         docs: pollsList,
         hasNextPage: _pollsModel!.hasNextPage,
@@ -621,6 +677,7 @@ void filteredPollsSurveys(){
 
 
       );
+
 
       notifyListeners();
     }
@@ -673,7 +730,7 @@ Future<void> fetchOwnList() async {
       // log('this is Fetch polls response ==> ${result.data?.toJson().toString()}');
 
       _ownListModel = result.data;
-      _filteredSurveys = _surveysModel?.data;
+      _filteredOwn = _ownListModel;
       notifyListeners();
       setLoading(false);
     } else {
@@ -775,16 +832,7 @@ if(questionType?.isEmpty ?? true){
   else  if (questions.isEmpty) {
       Utils.toastMessage("Please add at least one question");
       return;
-    } else if(launchDate.isEmpty){
-  Utils.toastMessage("Select A Launching Date");
-    return ;
-}else if(closingDate.isEmpty)
-{
-  Utils.toastMessage("Select A Closing Date");
-}
-  else if(selectResult == null && selectResult == ""){
-  Utils.toastMessage("Please Select Show Results Value");
-}
+    }
   else {
   setButtonLoading(true);
   Map<String, dynamic> toJson() {
@@ -856,7 +904,7 @@ Future<void> editPollSurvey(String id) async {
         "start_date": _launchDate,
         "end_date": _closingDate,
         "show_results": selectResult,
-        "questions": _questions1.map((q) => q.toJson()).toList(),
+        "questions": _newQuestions.map((q) => q.toJson()).toList(),
       };
       final result = await PollsRepository().editPollSurvey(data , id);
       if (result != null && result.status == 200) {

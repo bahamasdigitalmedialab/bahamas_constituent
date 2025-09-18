@@ -207,7 +207,6 @@ eventId: arguments["eventId"],
       );
     },
 
-
   AppRoutes.addNewPollScreen: (context) => AddNewPollScreen(),
   AppRoutes.ownPollsScreen: (context) => OwnPollsScreen(),
   AppRoutes.addNewSurveyScreen: (context) => const AddNewSurveyScreen(),

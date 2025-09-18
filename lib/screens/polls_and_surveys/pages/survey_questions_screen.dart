@@ -126,7 +126,7 @@ class _SurveyQuestionScreenState extends State<SurveyQuestionScreen> {
                             if(qna?.type =="SingleChoice")
                   SingleSelectQuestionWidget(qna : qna),
                             if(qna?.type =="MultipleChoice")
-                              MutliSelectQuestionWidget(qna: qna),
+                              MultiSelectQuestionWidget(qna: qna),
                             if(qna?.type =="Text")
                               TextQuestionWidget(qna: qna),
                           ],

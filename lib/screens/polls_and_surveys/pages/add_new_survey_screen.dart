@@ -105,7 +105,19 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                               }).toList(),
                               onChanged: (value) {
                                 log("this is new value ==> $value");
-                                controller.changeQueType((value ?? "").toString());
+                                if(value == "Single Choice") {
+                                  controller.changeQueType(
+                                    ("SingleChoice"),
+                                  );
+                                }else if (value == "Multi Choice"){
+                                  controller.changeQueType(
+                                    ("SingleChoice"),
+                                  );
+                                } else  {
+                                  controller.changeQueType(
+                                    ("Text"),
+                                  );
+                                }
                               },
                             ),
                           ),

@@ -125,7 +125,7 @@ class _PollsQuestionScreenState extends State<PollsQuestionScreen> {
                         if(qna?.type == "SingleChoice")
                         SingleSelectQuestionWidget(qna: qna),
                         if(qna?.type == "MultipleChoice")
-                          MutliSelectQuestionWidget(qna: qna,),
+                          MultiSelectQuestionWidget(qna: qna,),
                         if(qna?.type == "Text")
                         TextQuestionWidget(qna: qna)
                           // ListView.builder(

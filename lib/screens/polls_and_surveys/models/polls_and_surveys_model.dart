@@ -282,35 +282,80 @@ class PollOrSurvey {
 class Question {
   final String id;
   final String text;
-  final String type; // e.g., "SingleChoice", "Text", etc.
+  final String? type; // nullable now
   final List<String> options;
 
   Question({
     required this.id,
     required this.text,
-    required this.type,
+    this.type, // optional
     required this.options,
   });
 
   factory Question.fromJson(Map<String, dynamic> json) {
     var optionsList = json['options'] as List?;
-    List<String> options = optionsList?.map((item) => item.toString()).toList() ?? [];
+    List<String> options =
+        optionsList?.map((item) => item.toString()).toList() ?? [];
 
     return Question(
-      id: json['_id'],
-      text: json['text'],
-      type: json['type'],
+      id: json['_id'] ?? "", // fallback to empty string if missing
+      text: json['text'] ?? "",
+      type: json['type'], // can be null
       options: options,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      '_id': id,
+  /// Add flag [includeId] → true means send `_id`, false means exclude it
+  Map<String, dynamic> toJson({bool includeId = false}) {
+    final map = {
       'text': text,
-      'type': type,
+      'type': type ?? "", // fallback to "" if null
       'options': options,
     };
+
+    if (includeId) {
+      map['_id'] = id;
+    }
+
+    return map;
+  }
+}
+class NewQuestion {
+  final String text;
+  final String? type; // nullable now
+  final List<String> options;
+
+  NewQuestion({
+
+    required this.text,
+    this.type, // optional
+    required this.options,
+  });
+
+  factory NewQuestion.fromJson(Map<String, dynamic> json) {
+    var optionsList = json['options'] as List?;
+    List<String> options =
+        optionsList?.map((item) => item.toString()).toList() ?? [];
+
+    return NewQuestion(
+
+      text: json['text'] ?? "",
+      type: json['type'], // can be null
+      options: options,
+    );
+  }
+
+  /// Add flag [includeId] → true means send `_id`, false means exclude it
+  Map<String, dynamic> toJson({bool includeId = false}) {
+    final map = {
+      'text': text,
+      'type': type ?? "", // fallback to "" if null
+      'options': options,
+    };
+
+
+
+    return map;
   }
 }
 class CreatedBy {

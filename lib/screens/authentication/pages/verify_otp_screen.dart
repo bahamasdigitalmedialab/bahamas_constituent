@@ -41,15 +41,15 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     final defaultPinTheme = PinTheme(
       width: 80,
       height: 60,
-      textStyle: TextStyle(fontSize: 20, color: Colors.black87),
+      textStyle: TextStyle(fontSize: 20, color: Colors.black87, fontWeight: FontWeight.w600),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade300),
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black12,
-            blurRadius: 4,
+            color: Colors.black26,
+            blurRadius: 7,
             offset: Offset(0, 2),
           ),
         ],
@@ -60,7 +60,13 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       decoration: defaultPinTheme.decoration!.copyWith(
 
         border: Border.all(color: AppColors.primary, width: 2),
-        boxShadow: [],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black38,
+            blurRadius: 7,
+            offset: Offset(0, 10),
+          ),
+        ],
       ),
     );
 

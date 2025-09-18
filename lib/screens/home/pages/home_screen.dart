@@ -22,8 +22,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
         final homeProvider = Provider.of<HomeProvider>(context, listen: false);
-        homeProvider.fetchHome(context);
      WidgetsBinding.instance.addPostFrameCallback((_)async {
+        homeProvider.fetchHome(context);
        final userId = sp?.getString(LocalConfig.userId);
        final chatProvider = Provider.of<ChatProvider>(context, listen: false);
        chatProvider.getUserUnreadCount(userId);
@@ -104,6 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
+                    overflow: TextOverflow.ellipsis
                   ),
                 ),
                 subtitle: widget.location.isEmpty ? SizedBox.shrink():Row(

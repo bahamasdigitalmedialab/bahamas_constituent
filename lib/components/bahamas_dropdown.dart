@@ -118,7 +118,7 @@ class BahamasDropDown extends StatelessWidget {
 
                     initialItem: initialItem,
                     // initialItem: initialItem ?? items?[0],
-                    excludeSelected: false,
+                    excludeSelected: true,
 
                     hintText: hintText ?? 'hint text',
 
@@ -166,12 +166,11 @@ class BahamasDropDown extends StatelessWidget {
                         blurRadius: 4,
                         offset: Offset(0, 0),
                       ),
-
                     ],
                   ),
                   child: CustomDropdown<String>(
                     decoration: CustomDropdownDecoration(
-
+                      closedBorder: BoxBorder.symmetric(),
                       closedFillColor: AppColors.white,
                       expandedFillColor: AppColors.white,
                       headerStyle: Theme.of(context)
@@ -200,12 +199,13 @@ class BahamasDropDown extends StatelessWidget {
                           .textTheme
                           .titleLarge
                           ?.copyWith(
+
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
                               color: AppColors.red),
                     ),
                     initialItem: initialItem,
-                    excludeSelected: false,
+                    excludeSelected: true,
                     hintText: hintText ?? 'hint text',
                     items: items,
                     onChanged: onChanged, // No change needed here

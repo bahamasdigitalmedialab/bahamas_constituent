@@ -17,22 +17,27 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
+  final _formKeyProfile = GlobalKey<FormState>();
   @override
   void initState() {
     // TODO: implement initState
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+      final profileProvider = Provider.of<ProfileProvider>(
+        context,
+        listen: false,
+      );
       profileProvider.fetchProfile();
       profileProvider.setProfileFields();
-    },);
+    });
     super.initState();
   }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     DateTime selectedDate = DateTime.now();
-final List<String> types = ["Male" , "Female" , "Other"];
+    final List<String> types = ["Male", "Female", "Other"];
     return Scaffold(
       appBar: CommonAppbar(title: "Edit Profile"),
       body: Consumer<ProfileProvider>(
@@ -40,7 +45,10 @@ final List<String> types = ["Male" , "Female" , "Other"];
           final profileData = profileProvider.profile;
           return SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04, vertical: screenHeight * 0.024),
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.04,
+                vertical: screenHeight * 0.024,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -53,24 +61,26 @@ final List<String> types = ["Male" , "Female" , "Other"];
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(100),
-                            child:CachedNetworkImage(imageUrl:profileData?.image ?? "",
+                            child: CachedNetworkImage(
+                              imageUrl: profileData?.image ?? "",
                               height: 100,
                               width: 100,
                               // height: screenHeight * 0.123,
                               // width: screenWidth * 0.256,
                               fit: BoxFit.cover,
-                              placeholder: (context, url) => Container(
-                                height: 60,
-                                width: 60,
-                                color: Color(0xffEAF7FB),
-                                child: Icon(
-                                  Icons.person,
-                                  size: 40,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              errorWidget: (context, url, error) =>
-                                  Container(
+                              placeholder:
+                                  (context, url) => Container(
+                                    height: 60,
+                                    width: 60,
+                                    color: Color(0xffEAF7FB),
+                                    child: Icon(
+                                      Icons.person,
+                                      size: 40,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                              errorWidget:
+                                  (context, url, error) => Container(
                                     height: 60,
                                     width: 60,
                                     color: Color(0xffEAF7FB),
@@ -87,9 +97,6 @@ final List<String> types = ["Male" , "Female" , "Other"];
                               //   fit: BoxFit.cover,
                               // ) ,
                             ),
-
-
-
                           ),
                           Positioned(
                             right: 0,
@@ -100,54 +107,82 @@ final List<String> types = ["Male" , "Female" , "Other"];
                                   context: context,
                                   builder: (context) {
                                     return AlertDialog(
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 15..w,vertical: 30.h),
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 15..w,
+                                        vertical: 30.h,
+                                      ),
                                       backgroundColor: AppColors.white,
                                       content: SizedBox(
-                                          height: 130.h,
-                                          child:Column(
-                                            children: [
-                                              InkWell(
-                                                onTap: (){
-                                                  // issueProvider.pickImage(ImageSource.camera);
-                                      profileProvider.getImageCamera(context);
-                                                  // controller.getImageCamera(context);
-                                                  Navigator.pop(context);
-                                                },
-                                                child: Container(
-                                                  height: 55.h,
-                                                  width: double.infinity,
-                                                  decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(10.r),
-                                                      color:   AppColors.primary ,
-                                                      border: Border.all(color: AppColors.grey)),
-                                                  child: Center(
-                                                    child: BahamasTextWidget(text: "Camera", fontSize: 15.sp,
-                                                        fontWeight: FontWeight.w700, color:   AppColors.white),
+                                        height: 130.h,
+                                        child: Column(
+                                          children: [
+                                            InkWell(
+                                              onTap: () {
+                                                // issueProvider.pickImage(ImageSource.camera);
+                                                profileProvider.getImageCamera(
+                                                  context,
+                                                );
+                                                // controller.getImageCamera(context);
+                                                Navigator.pop(context);
+                                              },
+                                              child: Container(
+                                                height: 55.h,
+                                                width: double.infinity,
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        10.r,
+                                                      ),
+                                                  color: AppColors.primary,
+                                                  border: Border.all(
+                                                    color: AppColors.grey,
+                                                  ),
+                                                ),
+                                                child: Center(
+                                                  child: BahamasTextWidget(
+                                                    text: "Camera",
+                                                    fontSize: 15.sp,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.white,
                                                   ),
                                                 ),
                                               ),
-                                              SizedBox(height: 20.h),
-                                              InkWell(
-                                                onTap: (){
-                                                  // issueProvider.pickImage(ImageSource.gallery);
-    profileProvider.getImageGallery(context);
-                                                  // controller.getImageGallery(context);
-                                                  Navigator.pop(context);
-
-                                                },
-                                                child: Container(
-                                                  height: 55.h,
-                                                  width: double.infinity,
-                                                  decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(10.r),
-                                                      color:   AppColors.primary , border: Border.all(color: AppColors.grey)),
-                                                  child: Center(
-                                                    child: BahamasTextWidget(text: "Gallery", fontSize: 15.sp, fontWeight: FontWeight.w700, color:  AppColors.white ),
+                                            ),
+                                            SizedBox(height: 20.h),
+                                            InkWell(
+                                              onTap: () {
+                                                // issueProvider.pickImage(ImageSource.gallery);
+                                                Navigator.pop(context);
+                                                profileProvider.getImageGallery(
+                                                  context,
+                                                );
+                                                // controller.getImageGallery(context);
+                                              },
+                                              child: Container(
+                                                height: 55.h,
+                                                width: double.infinity,
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        10.r,
+                                                      ),
+                                                  color: AppColors.primary,
+                                                  border: Border.all(
+                                                    color: AppColors.grey,
                                                   ),
                                                 ),
-                                              )
-                                            ],
-                                          )
+                                                child: Center(
+                                                  child: BahamasTextWidget(
+                                                    text: "Gallery",
+                                                    fontSize: 15.sp,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.white,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     );
                                   },
@@ -211,7 +246,10 @@ final List<String> types = ["Male" , "Female" , "Other"];
                               child: Container(
                                 height: 30,
                                 width: 30,
-                                decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
                                 child: Icon(
                                   Icons.camera_alt_outlined,
                                   color: AppColors.white,
@@ -228,22 +266,43 @@ final List<String> types = ["Male" , "Female" , "Other"];
                     label: "Full Name",
                     hintText: "Enter Your Name",
                     controller: profileProvider.fullNameCController,
+                    inputFormatters: [LengthLimitingTextInputFormatter(20)],
                   ),
-                  BahamasTextFormField(
-                    readOnly: true,
-                    label: "Email Address",
-                    hintText: "Enter Your Name",
-                    controller: profileProvider.emailController,
+                  Form(
+                    key: _formKeyProfile,
+                    child: BahamasTextFormField(
+                      readOnly: false,
+                      label: "Email Address",
+                      hintText: "Enter Your Name",
+                      controller: profileProvider.emailController,
+                      validator: (val) {
+                        if ((val ?? "").isEmpty) {
+                          return "Please enter your email";
+                        }
+                        if (!RegExp(
+                          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+                        ).hasMatch(val!)) {
+                          return "Please enter a valid email";
+                        }
+                        return null;
+                      },
+                    ),
                   ),
+
                   BahamasDropDown(
-                    label: BahamasTextWidget(text: "Gender", fontSize: 14,
+                    label: BahamasTextWidget(
+                      text: "Gender",
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
-
-                      color: AppColors.blackBlue,),
-
+                      color: AppColors.blackBlue,
+                    ),
                     items: types,
+                    borderColor: AppColors.black,
                     hintText: "Select Gender",
-                    initialItem: profileProvider.selectedGender.isEmpty ? null : profileProvider.selectedGender,
+                    initialItem:
+                        profileProvider.selectedGender.isEmpty
+                            ? null
+                            : profileProvider.selectedGender,
                     onChanged: (value) {
                       profileProvider.selectedGender == value;
                       profileProvider.setGenderValue(value!);
@@ -263,34 +322,43 @@ final List<String> types = ["Male" , "Female" , "Other"];
                     readOnly: true,
                     label: "Date of Birth",
                     hintText: "Pick Your Date of Birth",
+                    isDense: false,
                     suffixIcon: InkWell(
-                        onTap: () async {
-                          DateFormat format = DateFormat("dd/MM/yyyy");
-
-                          DateTime? date = profileProvider.dobController.text.isEmpty ? null : format.parse(profileProvider.dobController.text);
-                          final pickedDate = await showDatePicker(
-                            context: context,
-                            initialDate: date,
-                            firstDate: DateTime(1900),
-                            lastDate: DateTime.now(),
+                      onTap: () async {
+                        DateFormat format = DateFormat("dd/MM/yyyy");
+                        DateTime? date =
+                            profileProvider.dobController.text.isEmpty
+                                ? null
+                                : format.parse(
+                                  profileProvider.dobController.text,
+                                );
+                        final pickedDate = await showDatePicker(
+                          context: context,
+                          initialDate: date,
+                          firstDate: DateTime(1900),
+                          lastDate: DateTime.now(),
+                        );
+                        if (pickedDate != null) {
+                          log(
+                            "this is picked Date ${changeDateFormatUTCTODOB(pickedDate.toString())}",
                           );
-                          if(pickedDate != null){
-                          log("this is picked Date ${changeDateFormatUTCTODOB(pickedDate.toString())}");
-                          final formatedDate = changeDateFormatUTCTODOB(pickedDate.toString());
-                          profileProvider.dobController.text =formatedDate;}
-                        },
-                        child: Icon(Icons.calendar_month_outlined)),
+                          final formatedDate = changeDateFormatUTCTODOB(
+                            pickedDate.toString(),
+                          );
+                          profileProvider.dobController.text = formatedDate;
+                        }
+                      },
+                      child: Icon(Icons.calendar_month_outlined),
+                    ),
                   ),
                   // BahamasTextFormField(
                   //   label: "Interests   ",
                   //   controller: profileProvider.interestController,
                   // ),
-                  
-                  
-                  
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 10),
-                    child: BahamasTextWidget(text: "Interests",
+                    child: BahamasTextWidget(
+                      text: "Interests",
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppColors.blackBlue,
@@ -308,69 +376,59 @@ final List<String> types = ["Male" , "Female" , "Other"];
                       ],
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 15.w),
-                        child:
-                        CustomDropdown<String>.multiSelect(
-                          hintText: "Select Interests",
-                        initialItems: profileProvider.Interests,
-                          onListChanged: (values) {
-                            log("Selected roles: $values");
-                            profileProvider.selectedMultiRole = values;
-                            // log("Selected roles: ${policyProvider.categoryTags}");// Make sure you have this field
-                          },
-
-                          // controller: mpTeamProvider.roleMultiSelectController,
-                          // listValidator: (selected) =>
-                          // selected.isEmpty ? "Please select Interests" : null,
-                          items: ["HealthCare", "Education", "Infrastructure", ],
-                          // policyProvider.categoryList,
-                          //   onChanged: (p0) {
-                          //   log("this is selected value $p0");
-                          //   mpTeamProvider.roleController.text = p0!;
-                          //   mpTeamProvider.selectedRole = p0;
-                          //   // mpTeamProvider.setSelectedRole(p0!);
-                          // },
-                        )
-                      // DropdownButton(
-                      //   hint: Text('Radio'),
-                      //   isExpanded: true,
-                      //   underline: SizedBox(),
-                      //   value:'',
-                      //   icon: Icon(Icons.keyboard_arrow_down_outlined, color: AppColors.blackBlue, size: 27.r),
-                      //   items: [
-                      //
-                      //   ],
-                      //   onChanged: (value) {
-                      //
-                      //   },
-                      // ),
+                    child: CustomDropdown<String>.multiSelect(
+                      hintText: "Select Interests",
+                      initialItems: profileProvider.Interests,
+                      onListChanged: (values) {
+                        log("Selected roles: $values");
+                        profileProvider.selectedMultiRole = values;
+                        // log("Selected roles: ${policyProvider.categoryTags}");// Make sure you have this field
+                      },
+                      // controller: mpTeamProvider.roleMultiSelectController,
+                      // listValidator: (selected) =>
+                      // selected.isEmpty ? "Please select Interests" : null,
+                      items: ["HealthCare", "Education", "Infrastructure"],
+                      // policyProvider.categoryList,
+                      //   onChanged: (p0) {
+                      //   log("this is selected value $p0");
+                      //   mpTeamProvider.roleController.text = p0!;
+                      //   mpTeamProvider.selectedRole = p0;
+                      //   // mpTeamProvider.setSelectedRole(p0!);
+                      // },
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.036),
-                profileProvider.isButtonLoading ? Center(child: SizedBox(
-                    height: 28.sp,
-                    width: 28.sp,
-                    child: CircularProgressIndicator(strokeWidth: 3,)),):  BahamasButton(
-                    textStyle: GoogleFonts.montserrat(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: screenWidth * 0.050,
-                    ),
-                    radius: BorderRadius.circular(screenWidth * 0.25),
-                    onTap: () {
-
-                      profileProvider.updateProfile(context);
-                    },
-                    buttonText: 'Save Change', width: null, height: null,)
+                  profileProvider.isButtonLoading
+                      ? Center(
+                        child: SizedBox(
+                          height: 28.sp,
+                          width: 28.sp,
+                          child: CircularProgressIndicator(strokeWidth: 3),
+                        ),
+                      )
+                      : BahamasButton(
+                        textStyle: GoogleFonts.montserrat(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: screenWidth * 0.050,
+                        ),
+                        radius: BorderRadius.circular(screenWidth * 0.25),
+                        onTap: () {
+                          if (_formKeyProfile.currentState?.validate() ??
+                              false) {
+                            profileProvider.updateProfile(context);
+                          }
+                        },
+                        buttonText: 'Save Change',
+                        width: null,
+                        height: null,
+                      ),
                 ],
               ),
             ),
           );
         },
-
       ),
     );
   }
 }
-

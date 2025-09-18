@@ -26,12 +26,16 @@ class _OwnPollsScreenState extends State<OwnPollsScreen> {
   //   },);
   //   super.initState();
   // }
+
+
+  // When user select launching date   if user add 24 august 2025 as start date then 27 aug 2025 as end date then user select can select  21 aug 2025 as end date
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Consumer<PollsAndSurveysProvider>(
         builder: (context, pollsAndSurveysProvider, _) {
-          final survey =pollsAndSurveysProvider.ownListModel?.docs ?? [];
+          final survey =pollsAndSurveysProvider.filteredOwn?.docs ?? [];
           final polls = survey.where((item) => item.type == 'Polls').toList();
           final surveys = survey.where((item) => item.type == 'Survey').toList();
           return pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),):Padding(

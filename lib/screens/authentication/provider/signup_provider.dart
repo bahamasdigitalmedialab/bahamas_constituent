@@ -33,28 +33,21 @@ class SignUpProvider with ChangeNotifier {
     isLoading = status;
     notifyListeners();
   }
-  String hideEmail( String email ,{int visibleChars = 2}) {
-    // Split email into local-part and domain
-    // final email = "devesh31@yopmail.com";
+  String hideEmail(String email) {
     final parts = email.split('@');
-    if (parts.length != 2) return email; // Invalid email
+    if (parts.length != 2 || parts[0].isEmpty) return email;
 
-    final localPart = parts[0];
+    final local = parts[0];
     final domain = parts[1];
 
-    // Determine how much to show
-    final shownPart = localPart.length > visibleChars
-        ? localPart.substring(0, visibleChars)
-        : localPart;
+    final hideCount = (local.length / 2).ceil(); // Number of chars to hide at the end
+    final showCount = local.length - hideCount;  // Number of chars to keep visible at start
 
-    // Replace the rest with stars
-    final hiddenPartLength = localPart.length - shownPart.length;
-    final hiddenPart = '*' * hiddenPartLength;
+    final String shownPart = showCount > 0 ? local.substring(0, showCount) : '';
+    final String hiddenPart = '*' * hideCount;
 
     return '$shownPart$hiddenPart@$domain';
   }
-
-
   // Text editing controllers for the password fields
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController = TextEditingController();

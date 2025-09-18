@@ -18,7 +18,7 @@ class MyProfileScreen extends StatelessWidget {
       return size * (screenWidth / 375);
     }
     return Scaffold(
-      appBar: const CommonAppbar(title: 'My Profile Screen'),
+      appBar: const CommonAppbar(title: 'My Profile'),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -142,7 +142,6 @@ interests:  profileData.interests.isEmpty ?["Not Found"] :profileData.interests,
 // interests: ["HealthCare", "Education"],
                    ),
                   const SizedBox(height: 50),
-
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       shape: RoundedRectangleBorder(
@@ -156,7 +155,7 @@ interests:  profileData.interests.isEmpty ?["Not Found"] :profileData.interests,
                     },
                     child:  Text(
                       'Edit Profile',
-                      style: TextStyle(color: Colors.white, fontSize: 22,fontFamily: GoogleFonts.montserrat().fontFamily),
+                      style: TextStyle(color: Colors.white, fontSize: 22,fontFamily: GoogleFonts.montserrat().fontFamily, fontWeight: FontWeight.w700),
                     ),
                   ),
                 ],

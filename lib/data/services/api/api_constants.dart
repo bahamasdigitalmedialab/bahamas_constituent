@@ -16,8 +16,6 @@ class BhamasaApiConstant {
   static final resouceCategoryListApi = "${BASE_URL}constituent/resource-centre/category-list";
   static final resourceDetailApi = "${BASE_URL}constituent/resource-centre/list-by-category";
 
-
-
   /// Event
   static final submitEventFeedBack = "${BASE_URL}constituent/event/submit-feedback/";
   static final getRsvpList = "${BASE_URL}constituent/event/RSVP-list/";
@@ -32,7 +30,6 @@ class BhamasaApiConstant {
   static final pollSurveyQuestionListApi = "${BASE_URL}constituent/polls-surveys/questions-list/";
   static final pollResultApi = "${BASE_URL}constituent/polls-surveys/question-options-average/";
   static final submitQnaResponseApi = "${BASE_URL}constituent/polls-surveys/submit-response/";
-
 
   // Auth Endpoints
   static final loginApiUrl = "${BASE_URL}constituent/auth/login";

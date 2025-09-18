@@ -44,7 +44,6 @@ class BahamasTextFormField extends StatelessWidget {
   final Widget? prefixIcon;
   final bool? enabled;
   final int? maxLines;
-  // final Key? textFieldKey;
   final FocusNode? focusNode;
   final Function()? onVisibilityIconTap;
   final void Function()? ontap;
@@ -64,7 +63,7 @@ class BahamasTextFormField extends StatelessWidget {
     this.keyboardType,
     this.focusNode,
     this.ontap,
-    this.isValidator =true,
+    this.isValidator = true,
     this.readOnly,
     this.obscureText = false,
     this.showBorder = true,
@@ -84,7 +83,6 @@ class BahamasTextFormField extends StatelessWidget {
     this.enabled,
     this.maxLines = 1,
     this.hintText,
-    // this.textFieldKey,
     this.onVisibilityIconTap,
     this.fillColor = Colors.white,
     this.filled = true,
@@ -97,142 +95,147 @@ class BahamasTextFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () {
-        // Request focus when the container is tapped
-        if (focusNode != null) {
-          focusNode!.requestFocus();
-        } else if (ontap != null) {
-          ontap!();
+    return FormField<String>(
+      autovalidateMode: autoValidateMode,
+      validator: isValidator
+          ? (value) {
+        if (validator != null) return validator!(value);
+        if (value == null || value.trim().isEmpty) {
+          return 'This field cannot be empty';
         }
-      },
-      child: Container(
-        padding: EdgeInsets.only(bottom: 5),
-        // margin: EdgeInsets.only(bottom: 5),
-        decoration: BoxDecoration(
-            color: AppColors.transparent,
-            borderRadius: BorderRadius.only(
-              topRight: Radius.circular(radiusTop!),
-              topLeft: Radius.circular(radiusTop!),
-              bottomLeft: Radius.circular(radiusBottom!),
-              bottomRight: Radius.circular(radiusBottom!),
-            )),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            hSizedBox,
-            if (label != null)
-              Padding(
-                padding: const EdgeInsets.only(right: 12, top: 6, bottom: 8),
-                child: BahamasTextWidget(
-                  text: label!,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.blackBlue,
-                ),
-              ),
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.4),
-                    blurRadius: 4,
-                    offset: Offset(0, 0),
-                  ),
-                ],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: TextFormField(
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.black),
-                readOnly: readOnly ?? false,
-                onTap: ontap,
-                // key: textFieldKey,
-                textAlign: textAlign,
-                controller: controller,
-                cursorColor: cursorColor,
-                keyboardType: keyboardType,
-                obscureText: obscureText,
-                validator:isValidator ? (value) {
-                  if (validator != null) {
-                    return validator!(value);
-                  }
-                  if (value == null || value.trim().isEmpty) {
-                    return 'This field cannot be empty';
-                  }
-                  return null;
-                }: null,
-
-                enabled: enabled,
-                maxLines: maxLines,
-                onChanged: onChanged,
-                autovalidateMode: autoValidateMode,
-                inputFormatters: [
-                  NoLeadingSpaceFormatter(),
-                  if (inputFormatters != null) ...inputFormatters!,
-                ],
-
-                textInputAction: textInputAction,
-                textAlignVertical: TextAlignVertical.center,
-                expands: false,
-                decoration: InputDecoration(
-                  isDense: isDense,
-                  border: border,
-                  filled: filled,
-                  fillColor: fillColor,
-                  errorMaxLines: 3,
-                  hintText: hintText,
-
-                  hintStyle: GoogleFonts.montserrat(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-
-                      color: AppColors.placeholder),
-                  suffixIcon: isPassword
-                      ? InkWell(
-                      onTap: onVisibilityIconTap,
-                      child: obscureText
-                          ? Icon(Icons.visibility_off_outlined,
-                          color: AppColors.black)
-                          : Icon(Icons.visibility_outlined,
-                          color: AppColors.black))
-                      : suffixIcon,
-                  prefixIcon: prefixIcon,
-                  prefixText: prefixText,
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.transparent),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.transparent),
-                  ),
-                  errorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.transparent),
-                  ),
-                  focusedErrorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.transparent),
-                  ),
-                  prefixStyle: const TextStyle(fontSize: 16),
-                  contentPadding: contentPadding ??
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                  isCollapsed: false,
-                  errorStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.red),
-                ),
+        return null;
+      }
+          : null,
+      builder: (fieldState) {
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () {
+            if (focusNode != null) {
+              focusNode!.requestFocus();
+            } else if (ontap != null) {
+              ontap!();
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.only(bottom: 5),
+            decoration: BoxDecoration(
+              color: AppColors.transparent,
+              borderRadius: BorderRadius.only(
+                topRight: Radius.circular(radiusTop!),
+                topLeft: Radius.circular(radiusTop!),
+                bottomLeft: Radius.circular(radiusBottom!),
+                bottomRight: Radius.circular(radiusBottom!),
               ),
             ),
-          ],
-        ),
-      ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                hSizedBox,
+                if (label != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12, top: 6, bottom: 8),
+                    child: BahamasTextWidget(
+                      text: label!,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.blackBlue,
+                    ),
+                  ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.4),
+                        blurRadius: 4,
+                        offset: const Offset(0, 0),
+                      ),
+                    ],
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: TextFormField(
+                    controller: controller,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.black),
+                    readOnly: readOnly ?? false,
+                    onTap: ontap,
+                    textAlign: textAlign,
+                    cursorColor: cursorColor,
+                    keyboardType: keyboardType,
+                    obscureText: obscureText,
+                    onChanged: (val) {
+                      onChanged?.call(val);
+                      fieldState.didChange(val);
+                    },
+                    enabled: enabled,
+                    maxLines: maxLines,
+                    inputFormatters: [
+                      NoLeadingSpaceFormatter(),
+                      if (inputFormatters != null) ...inputFormatters!,
+                    ],
+                    textInputAction: textInputAction,
+                    textAlignVertical: TextAlignVertical.center,
+                    expands: false,
+                    decoration: InputDecoration(
+                      isDense: isDense,
+                      border: border,
+                      filled: filled,
+                      fillColor: fillColor,
+                      hintText: hintText,
+                      hintStyle: GoogleFonts.montserrat(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.placeholder,
+                      ),
+                      suffixIcon: isPassword
+                          ? InkWell(
+                          onTap: onVisibilityIconTap,
+                          child: obscureText
+                              ? const Icon(Icons.visibility_off_outlined,
+                              color: AppColors.black)
+                              : const Icon(Icons.visibility_outlined,
+                              color: AppColors.black))
+                          : suffixIcon,
+                      prefixIcon: prefixIcon,
+                      prefixText: prefixText,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide:
+                        const BorderSide(color: Colors.transparent),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide:
+                        const BorderSide(color: Colors.transparent),
+                      ),
+                      errorStyle: const TextStyle(
+                          height: 0, color: Colors.transparent), // hide inline
+                      prefixStyle: const TextStyle(fontSize: 16),
+                      contentPadding: contentPadding ??
+                          const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 0),
+                      isCollapsed: false,
+                    ),
+                  ),
+                ),
+                if (fieldState.hasError)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, left: 8),
+                    child: Text(
+                      fieldState.errorText!,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.red),
+                    ),
+                  )
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

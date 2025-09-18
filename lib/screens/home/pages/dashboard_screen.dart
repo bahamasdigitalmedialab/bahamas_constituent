@@ -35,7 +35,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         return;
       }
     }
-
     permissionGranted =
     await currentLocation.Location().hasPermission();
     if (permissionGranted == currentLocation.PermissionStatus.denied) {
@@ -64,17 +63,13 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     //   // var role = sp?.getStringList(LocalConfig.roles);
     //
     // });
-
   }
 
 
   @override
   void initState() {
-    Future.wait([
-      location()
-    ]);
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      location();
       final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
       profileProvider.fetchProfile();
       final provider = Provider.of<NotificationProvider>(context, listen: false);
@@ -82,7 +77,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     });
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-
   }
 
   @override
